@@ -246,7 +246,9 @@ ro:{tab_match:"Meci",tab_video:"Video",
  v_tag:"Marchează pe video",v_tag_hint:"Apasă evenimentul în timp ce rulează video-ul. Momentul se ia de la apăsare, apoi alegi jucătorul.",
  v_pick:"Alege jucătorul",v_clips:"Clipuri",v_all_teams:"Ambele echipe",v_all_ev:"Toate fazele",v_all_pl:"Toți jucătorii",
  v_play_all:"Rulează toate ({0})",v_stop:"Oprește",v_no_clips:"Niciun clip încă. Marchează pe video sau înregistrează în ecranul Meci și setează sincronizarea.",
- v_start:"Început",v_end:"Final",v_len:"{0} s înainte · {1} s după",v_changed:"Video nou: sincronizarea a fost resetată.",v_nosync:"fără sincronizare",tab_log:"Jurnal",tab_setup:"Echipe",tab_config:"Setări",tab_export:"Export",
+ v_start:"Început",v_end:"Final",v_len:"{0} s înainte · {1} s după",v_changed:"Video nou: sincronizarea a fost resetată.",v_nosync:"fără sincronizare",
+ demo_btn:"Încarcă meciul de test",demo_q:"Încarci meciul de test?",demo_desc:"Două echipe de probă, câteva evenimente (goluri, cartonaș, corner) și video-ul de test de pe YouTube. Meciul curent se înlocuiește; echipele salvate rămân.",
+ demo_ok:"Meci de test încărcat. Rulează video-ul, oprește la fluierul de start și apasă „Aici” la Repriza 1.",tab_log:"Jurnal",tab_setup:"Echipe",tab_config:"Setări",tab_export:"Export",
  start:"Start",pause:"Pauză",end_period:"Final perioadă",min:"min",home_default:"Gazde",away_default:"Oaspeți",
  R1:"Repriza 1",R2:"Repriza 2",P1:"Prelungiri 1",P2:"Prelungiri 2",
  need_roster:"Adaugă cel puțin {0} jucători pentru fiecare echipă în ecranul Echipe.",go_setup:"Mergi la Echipe",fill_roster:"Completează lotul în Echipe.",
@@ -302,7 +304,9 @@ en:{tab_match:"Match",tab_video:"Video",
  v_tag:"Tag on video",v_tag_hint:"Tap the event while the video plays. The moment is taken from the tap, then you pick the player.",
  v_pick:"Pick the player",v_clips:"Clips",v_all_teams:"Both teams",v_all_ev:"All events",v_all_pl:"All players",
  v_play_all:"Play all ({0})",v_stop:"Stop",v_no_clips:"No clips yet. Tag on the video, or log on the Match screen and set the sync.",
- v_start:"Start",v_end:"End",v_len:"{0} s before · {1} s after",v_changed:"New video: the sync was reset.",v_nosync:"not synced",tab_log:"Log",tab_setup:"Teams",tab_config:"Settings",tab_export:"Export",
+ v_start:"Start",v_end:"End",v_len:"{0} s before · {1} s after",v_changed:"New video: the sync was reset.",v_nosync:"not synced",
+ demo_btn:"Load the test match",demo_q:"Load the test match?",demo_desc:"Two sample teams, a few events (goals, a card, a corner) and the YouTube test video. The current match is replaced; saved teams are kept.",
+ demo_ok:"Test match loaded. Play the video, pause at the kick-off whistle and tap \u201cHere\u201d for the 1st half.",tab_log:"Log",tab_setup:"Teams",tab_config:"Settings",tab_export:"Export",
  start:"Start",pause:"Pause",end_period:"End period",min:"min",home_default:"Home",away_default:"Away",
  R1:"1st half",R2:"2nd half",P1:"Extra time 1",P2:"Extra time 2",
  need_roster:"Add at least {0} players for each team on the Teams screen.",go_setup:"Go to Teams",fill_roster:"Complete the squad on the Teams screen.",
@@ -625,7 +629,8 @@ function renderSetup(){const I=S.info;
    <div class="two"><div><label>${t("date")}</label><input type="date" data-i="date" value="${esc(I.date)}"></div><div><label>${t("referee")}</label><input type="text" data-i="referee" value="${esc(I.referee)}"></div></div>
    <label>${t("venue")}</label><input type="text" data-i="venue" value="${esc(I.venue)}"></div>
    ${teamCard("home")}${teamCard("away")}
-   <div class="row"><button class="btn primary" id="go" style="flex:1">${t("go_match")}</button><button class="btn danger" id="reset">${t("new_match")}</button></div>`;
+   <div class="row"><button class="btn primary" id="go" style="flex:1">${t("go_match")}</button><button class="btn danger" id="reset">${t("new_match")}</button></div>
+   <div class="row"><button class="btn block" id="demo">${t("demo_btn")}</button></div>`;
   const V=$("#view");bindLang();
   V.querySelectorAll("[data-i]").forEach(el=>el.oninput=()=>{S.info[el.dataset.i]=el.value;persist()});
   V.querySelectorAll("[data-f]").forEach(el=>{const[side,f]=el.dataset.f.split(".");
@@ -634,6 +639,7 @@ function renderSetup(){const I=S.info;
   V.querySelectorAll("[data-load]").forEach(el=>el.onchange=()=>{if(el.value==="")return;S.teams[el.dataset.load]={...TEAMS[+el.value]};S.perm[el.dataset.load]=[];persist();render();toast(t("team_loaded"))});
   V.querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>{const T=S.teams[b.dataset.save];const i=TEAMS.findIndex(x=>x.name.toLowerCase()===T.name.toLowerCase());
     if(i>-1)TEAMS[i]={...T};else TEAMS.push({...T});store(TKEY,TEAMS);render();toast(i>-1?t("team_updated"):t("team_saved"))});
+  $("#demo").onclick=askDemo;
   $("#go").onclick=()=>{if(validate("home")&validate("away"))setTab("match")};
   $("#reset").onclick=()=>openSheet(`<h2>${t("new_q")}</h2><p>${t("new_desc")}</p>
    <div class="grid2"><button class="btn" data-x="close">${t("cancel")}</button><button class="btn danger" data-x="ok">${t("delete_match")}</button></div>`,
@@ -785,9 +791,23 @@ setInterval(()=>{if(!VP||S.tab!=="video")return;const x=VP.get();$("#vtime").tex
   const m=minuteAtVT(x);$("#vmin").innerHTML=m?`<b>${perLabel(SPORT.periods[periodAtVT(x)].id)} · ${fmtMin(m.min,m.add)}</b>`:esc(t("v_nosync"));
   if(VSTOP!=null&&x>=VSTOP){VSTOP=null;next()}},250);
 
+const DEMO_URL="https://www.youtube.com/live/yYHIiorQ7j4";
+function loadDemo(){const N=["Popescu","Ionescu","Stan","Dumitru","Matei","Constantin","Marin","Rusu","Lungu","Toma","Ilie","Barbu","Moldovan","Nistor","Pavel","Radu"];
+  const r=o=>N.map((n,i)=>`${i+1} ${N[(i+o)%N.length]}`).join("\n");
+  S.teams.home={name:"Test Albaștri",color:"#1D4E9E",coach:"",formation:"4-4-2",text:r(0)};
+  S.teams.away={name:"Test Roșii",color:"#C8102E",coach:"",formation:"4-3-3",text:r(5)};
+  S.perm={home:[],away:[]};S.info={...S.info,competition:S.lang==="ro"?"Meci de test":"Test match"};S.clock={p:0,running:false,acc:0,since:0};S.side="home";P=null;
+  const ev=(tp,team,pid,min,x={})=>({t:tp,team,pid,min,add:0,s:(min-1)*60+30,zone:null,inc:false,period:periodOfMin(min),id:"demo"+min+tp+Math.random().toString(36).slice(2,6),vt:null,...x});
+  S.events=[ev("corner","home","7",9),ev("goal","home","9",9,{p2:"7",p2team:"home"}),ev("yellow","away","4",21),ev("shot","away","10",30,{outcome:"on"}),
+    ev("goal","away","10",38),ev("goal","home","11",56,{p2:"10",p2team:"home"})];
+  S.video={...parseVideo(DEMO_URL),file:null,k:{}};VF={team:"",ev:"",pid:""};
+  persist();closeSheet();stopClip();mountVideo();S.tab="video";render();window.scrollTo(0,0);toast(t("demo_ok"))}
+function askDemo(){if(!S.events.length)return loadDemo();
+  openSheet(`<h2>${t("demo_q")}</h2><p>${t("demo_desc")}</p><div class="grid2"><button class="btn" data-x="close">${t("cancel")}</button><button class="btn primary" data-x="ok">${t("demo_btn")}</button></div>`,{ok:loadDemo})}
 function renderVideo(){const V=$("#view"),Vd=S.video;
   const src=`<div class="card"><h3>${t("v_source")}</h3><div class="row" style="margin-top:0"><input type="text" id="vurl" placeholder="${esc(t("v_url_ph"))}" value="${esc(Vd.src==="file"?"":Vd.url)}" style="flex:1"><button class="btn primary" id="vgo">${t("v_load")}</button></div>
-   <label for="vfile">${t("v_file")}</label><input type="file" id="vfile" accept="video/*">${Vd.src==="file"&&Vd.file?`<div class="hint">${esc(Vd.file.name)}</div>`:""}</div>`;
+   <label for="vfile">${t("v_file")}</label><input type="file" id="vfile" accept="video/*">${Vd.src==="file"&&Vd.file?`<div class="hint">${esc(Vd.file.name)}</div>`:""}
+   <div class="row"><button class="btn sm" id="vdemo">${t("demo_btn")}</button></div></div>`;
   const per=SPORT.periods.filter((p,i)=>i<2||Vd.k[p.id]!=null||S.events.some(e=>e.period===p.id)||S.clock.p>=i);
   const sync=`<div class="card"><h3>${t("v_sync")}</h3>${per.map(p=>{const k=Vd.k[p.id];return`<div class="sync"><div><div>${esc(perLabel(p.id))}</div>
      <div class="v ${k==null?"un":""}">${k==null?t("v_notset"):fmtT(k)}</div></div>
@@ -825,6 +845,7 @@ function renderVideo(){const V=$("#view"),Vd=S.video;
   V.querySelectorAll("[data-adj]").forEach(b=>b.onclick=()=>{const e=S.events.find(x=>x.id===b.dataset.e);const k=b.dataset.adj;
     if(k==="pre")e.vpre=Math.max(0,clipPre(e)+ +b.dataset.d);else e.vpost=Math.max(0,clipPost(e)+ +b.dataset.d);persist();playClip(e.id)});
   const on=(id,f)=>{const el=$(id);if(el)el.onclick=f};
+  on("#vdemo",askDemo);
   on("#vall",()=>{const ids=list.map(e=>e.id);VQ=ids.slice(1);playClip(ids[0])});on("#vstop",stopClip)}
 
 function setTab(x){if(x!=="match"){P=null;SWAP=false;SEL=null}S.tab=x;persist();render();window.scrollTo(0,0)}
