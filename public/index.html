@@ -178,7 +178,7 @@ input[type=color]{width:44px;height:38px;border:1px solid var(--line);border-rad
 .tpl{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-nav.tabs div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(7,1fr)}
+nav.tabs div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(8,minmax(0,1fr))}
 nav.tabs button{border:0;background:none;padding:12px 1px;font:600 14px var(--cond);color:var(--muted)}
 nav.tabs button[aria-current="page"]{color:var(--ink);box-shadow:inset 0 3px 0 var(--accent)}
 /* Video */
@@ -223,6 +223,24 @@ nav.tabs button[aria-current="page"]{color:var(--ink);box-shadow:inset 0 3px 0 v
   body.tv #view .vright .card{margin-top:0}
   body.tv nav.tabs div{max-width:1320px}
 }
+/* Guide */
+@media (max-width:420px){nav.tabs button{font-size:13px}}
+.guide details{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-top:10px;padding:0 14px;scroll-margin-top:130px}
+.guide summary{font:700 21px/1.15 var(--cond);padding:14px 0;cursor:pointer;display:flex;gap:10px;align-items:center;list-style:none}
+.guide summary::-webkit-details-marker{display:none}
+.guide summary::after{content:"+";margin-left:auto;font-size:24px;color:var(--muted)}
+.guide details[open] summary::after{content:"–"}
+.guide .lvl{display:inline-grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--bg);border:1px solid var(--line);font:700 17px var(--cond);flex:none}
+.guide .lvl.cur{background:var(--accent);border-color:var(--accent);color:#fff}
+.guide .gb{padding:0 0 14px;font-size:15px}
+.guide .gb p{margin:8px 0}
+.guide .gb ul,.guide .gb ol{margin:6px 0;padding-left:20px}
+.guide .gb li{margin:4px 0}
+.guide h4{font:600 18px var(--cond);margin:16px 0 6px}
+.guide .gz{max-width:320px}
+.guide .gz .zgrid button{min-height:34px;cursor:default}
+.guide .gm{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:8px 0}
+.guide .gmh{font:700 18px var(--cond);border-left:5px solid;padding-left:8px;margin:4px 0 6px}
 /* Tactics */
 .mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;margin-top:10px}
 .mgrid button{border:1px solid var(--line);border-left:7px solid var(--mc);background:var(--bg);border-radius:10px;padding:12px 10px;font:700 19px/1.1 var(--cond);text-align:left;min-height:58px}
@@ -264,6 +282,7 @@ nav.tabs button[aria-current="page"]{color:var(--ink);box-shadow:inset 0 3px 0 v
   <button data-tab="setup"></button>
   <button data-tab="config"></button>
   <button data-tab="export"></button>
+  <button data-tab="guide"></button>
 </div></nav>
 <div class="scrim" id="scrim"></div>
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
@@ -272,7 +291,7 @@ nav.tabs button[aria-current="page"]{color:var(--ink);box-shadow:inset 0 3px 0 v
 <script>
 /* ================= Language ================= */
 const DICT={
-ro:{tab_match:"Meci",tab_video:"Video",tab_pro:"Tactică",
+ro:{tab_match:"Meci",tab_video:"Video",tab_pro:"Tactică",tab_guide:"Ghid",
  v_source:"Sursa video",v_url_ph:"Link YouTube, Facebook sau .mp4",v_load:"Încarcă",v_file:"Sau deschide un fișier video de pe dispozitiv (rămâne doar la tine, nu se urcă nicăieri):",
  v_bad:"Link nerecunoscut. Folosește YouTube, Facebook sau un link direct .mp4.",
  v_blocked:"Playerul {0} nu s-a putut încărca. Verifică internetul și încearcă din nou, sau deschide un fișier video de pe dispozitiv.",
@@ -330,7 +349,7 @@ ro:{tab_match:"Meci",tab_video:"Video",tab_pro:"Tactică",
  p2:{assist:"Assist",fouled:"Jucător faultat",receiver:"Primitor"},
  out_:{saved:"Apărat",off:"Pe lângă",post:"Bară",on:"Pe poartă",blocked:"Blocat",ok:"Reușită",fail:"Ratată",okm:"Reușit",failm:"Ratat"},
  body_:{right:"Picior drept",left:"Picior stâng",head:"Cap",other:"Altă parte"}},
-en:{tab_match:"Match",tab_video:"Video",tab_pro:"Tactics",
+en:{tab_match:"Match",tab_video:"Video",tab_pro:"Tactics",tab_guide:"Guide",
  v_source:"Video source",v_url_ph:"YouTube, Facebook or .mp4 link",v_load:"Load",v_file:"Or open a video file from this device (it stays with you, nothing is uploaded):",
  v_bad:"Link not recognised. Use YouTube, Facebook or a direct .mp4 link.",
  v_blocked:"The {0} player could not load. Check your connection and try again, or open a video file from this device.",
@@ -1113,12 +1132,130 @@ function proCSV(){const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
     p.out||"",p.pl.join(";"),proRegain(p,L)??"",p.note||""].map(q).join(",")})].join("\n")}
 const proExportCard=()=>S.pro.length?`<div class="card"><h3>${tp("csv")}</h3><textarea id="pcsv" readonly>${esc(proCSV())}</textarea><div class="hint">${tp("csv_hint")}</div>
   <div class="row"><button class="btn primary" data-copy="pcsv">${t("copy_csv")}</button></div></div>`:"";
+/* ================= Guide (tab Ghid): by coverage level, then Video, Tactics, Export, FAQ ================= */
+const G=(ro,en)=>S.lang==="en"?en:ro;
+const GDEF={build_up:["Cum iese echipa din treimea proprie și de la mijloc.","How the team moves out of its own third and midfield."],
+ line_break:["Ce linie a adversarului a fost depășită cu o pasă sau o conducere.","Which opposition line was bypassed by a pass or a carry."],
+ off_ball:["Alergarea fără minge care a creat avantajul.","The off-ball run that created the advantage."],
+ loss_cause:["De ce s-a pierdut mingea.","Why the ball was lost."],
+ reaction:["Ce face echipa imediat după pierdere, în primele 5 secunde.","What the team does in the first 5 seconds after losing the ball."],
+ rest_defense:["Câți jucători erau în spatele mingii la pierdere, față de atacanții adversari.","How many players were behind the ball at the moment of loss, against the opposing attackers."],
+ block:["Înălțimea la care se așază echipa când apără.","How high the team sets its defensive shape."],
+ press_trigger:["Semnalul la care echipa pornește presingul.","The cue that starts the press."],
+ compactness:["Cât de bine se mută echipa ca un bloc, fără goluri între linii.","How well the team moves as one block, with no gaps between the lines."],
+ duel:["Acțiunea individuală decisivă din fază.","The decisive individual action."],
+ regain_method:["Unde și cum s-a câștigat mingea.","Where and how the ball was won."],
+ first_action:["Decizia din primele 2–3 secunde după recuperare.","The decision in the first 2–3 seconds after winning the ball."],
+ support:["Câți coechipieri aleargă să susțină contraatacul.","How many team-mates sprint forward to support the break."],
+ space:["Pe unde se atacă în tranziție.","Where the counter-attack goes."],
+ sp_type:["Ce fel de fază fixă.","Which kind of set piece."],
+ sp_side:["Faza e a echipei analizate (atac) sau a adversarului (apărare).","Whether the analysed team takes it (attacking) or defends it."],
+ sp_delivery:["Cum a fost executată.","How it was delivered."]};
+function guideLevelEvents(n){const ev=preset(n),prev=n>1?preset(n-1):null;
+  return CATALOG.filter(d=>ev[d.id].on&&(!prev||!prev[d.id].on||(n===3&&ev[d.id].player!==prev[d.id].player))).map(d=>evLabel(d.id)).join(", ")}
+function guideZones(){const sh=ZSHORT[S.lang]||ZSHORT.ro;
+  return`<div class="gz">${zgrid(null,"gzz")}<div class="hint" style="margin-top:4px">↑ ${G("echipa atacă în sus","the team attacks upwards")}</div></div>
+   <p>${sh.map((s,i)=>`<b>${s}</b> = ${t("lanes")[i]}`).join(" · ")}. ${G("Rândul de sus e treimea ofensivă, cel de jos treimea defensivă. Centrul treimii ofensive e cunoscut și ca „zona 14”.","The top row is the attacking third, the bottom row the defensive third. The centre of the attacking third is also known as “zone 14”.")}</p>`}
+function guideSections(){const lv=S.config.level==="custom"?S.config.base:S.config.level;
+  const L=(n,title,body)=>({id:"lv"+n,lv:n,title,body});
+  return[
+  {id:"start",title:G("Pornire rapidă","Quick start"),body:`<ol>
+   <li>${G("La <b>Echipe</b> completezi numele, culoarea tricoului, formația și lotul: un jucător pe rând, număr apoi nume. Primii 11 sunt titularii, în ordinea formației (portar, fundași, mijlocași, atacanți); restul sunt rezerve.","On <b>Teams</b> fill in the name, kit colour, formation and squad: one player per line, number then name. The first 11 are the starters, in formation order (goalkeeper, defenders, midfielders, forwards); the rest are substitutes.")}</li>
+   <li>${G("La <b>Setări</b> alegi nivelul de acoperire, de la 1 la 4. Cu cât nivelul e mai mare, cu atât marchezi mai multe lucruri.","On <b>Settings</b> pick the coverage level, 1 to 4. The higher the level, the more you tag.")}</li>
+   <li>${G("La <b>Meci</b> apeși Start la fluier, alegi evenimentul din bara de sus și atingi jucătorul pe teren.","On <b>Match</b> tap Start at the whistle, choose the event in the top bar, then tap the player on the pitch.")}</li>
+   <li>${G("Pentru clipuri folosești tabul <b>Video</b>, pentru analiză tactică tabul <b>Tactică</b>.","For clips use the <b>Video</b> tab, for tactical analysis the <b>Tactics</b> tab.")}</li></ol>
+   <p class="note">${G("Ca să vezi totul completat, apasă „Încarcă meciul de test” la Echipe.","To see everything filled in, tap “Load the test match” on Teams.")}</p>`},
+  L(1,G("Nivelul 1 – Rezultat","Level 1 – Result"),`<p><b>${G("Pentru cine:","Who it is for:")}</b> ${G("oricine are nevoie doar de foaia de joc (club, presă, părinți la juniori).","anyone who only needs the match sheet (club, press, parents at youth games).")}</p>
+   <p><b>${G("Ce marchezi:","What you tag:")}</b> ${guideLevelEvents(1)}.</p>
+   <ul><li>${G("Minutele se iau din cronometru, inclusiv prelungirile (45+2). Poți scrie și minutul de mână, deci merge și după meci.","Minutes come from the clock, stoppage time included (45+2). You can also type the minute, so it works after the match too.")}</li>
+   <li>${G("Validări automate: al doilea galben devine eliminare, un jucător eliminat sau schimbat nu mai primește evenimente, ești avertizat peste 5 schimbări.","Automatic checks: a second yellow becomes a red, a sent-off or substituted player gets no more events, you are warned after 5 substitutions.")}</li>
+   <li>${G("Greșeli: „Anulează ultimul” sau, în <b>Jurnal</b>, atingi evenimentul și corectezi minutul sau îl ștergi.","Mistakes: “Undo last”, or tap the event in the <b>Log</b> to correct the minute or delete it.")}</li></ul>
+   <p><b>${G("Ce primești:","What you get:")}</b> ${G("scorul calculat singur, rezumatul text gata de trimis și CSV-ul pentru Excel (tabul Export).","the score worked out for you, a text summary ready to send and a CSV for Excel (Export tab).")}</p>`),
+  L(2,G("Nivelul 2 – Echipă","Level 2 – Team"),`<p><b>${G("Pentru cine:","Who it is for:")}</b> ${G("o singură persoană care urmărește live și vrea statistici pe echipă.","one person watching live who wants team statistics.")}</p>
+   <p><b>${G("Ce adaugă:","What it adds:")}</b> ${guideLevelEvents(2)} – ${G("fără jucător, ca să fie rapid.","without the player, to keep it fast.")}</p>
+   <ul><li>${G("Atingi doar evenimentul; echipa e cea selectată sus (Gazde / Oaspeți).","Tap just the event; the team is the one selected at the top (Home / Away).")}</li>
+   <li>${G("La șuturi alegi rezultatul (pe poartă, pe lângă, blocat, bară).","For shots you pick the outcome (on target, off, blocked, woodwork).")}</li>
+   <li>${G("În Export apar statisticile pe echipe (ex. Cornere 6 – 3).","Export shows team statistics (e.g. Corners 6 – 3).")}</li></ul>`),
+  L(3,G("Nivelul 3 – Jucător","Level 3 – Player"),`<p><b>${G("Pentru cine:","Who it is for:")}</b> ${G("antrenori care vor statistici pe fiecare jucător.","coaches who want per-player statistics.")}</p>
+   <p><b>${G("Ce schimbă:","What changes:")}</b> ${G("aceleași evenimente, atribuite jucătorului: cine a executat cornerul, cine a faultat, pe cine.","the same events, assigned to a player: who took the corner, who fouled, who was fouled.")}</p>
+   <ul><li>${G("<b>Assist sugerat automat:</b> la gol, aplicația propune jucătorul care a dat cornerul, lovitura liberă, centrarea sau pasa în ultimele 60 de secunde.","<b>Suggested assist:</b> on a goal, the app proposes the player who took the corner, free kick, cross or pass in the previous 60 seconds.")}</li>
+   <li>${G("<b>„Completez după”:</b> dacă n-ai văzut jucătorul, salvezi fără el; în Jurnal apare „de completat”.","<b>“Fill in later”:</b> if you didn't see the player, save without one; the Log flags it “to complete”.")}</li>
+   <li>${G("<b>Pozițiile pe teren:</b> „Schimbă pozițiile jucătorilor” și atingi doi jucători ca să facă schimb.","<b>Positions:</b> “Swap player positions”, then tap two players to swap them.")}</li></ul>`),
+  L(4,G("Nivelul 4 – Analiză","Level 4 – Analysis"),`<p><b>${G("Pentru cine:","Who it is for:")}</b> ${G("analiști; recomandat după meci, pe video, sau live cu doi oameni.","analysts; best after the match on video, or live with two people.")}</p>
+   <p><b>${G("Ce adaugă:","What it adds:")}</b> ${guideLevelEvents(4)}; ${G("pentru fiecare eveniment zona din teren, rezultatul, partea corpului și al doilea jucător (primitorul pasei, jucătorul faultat).","for every event the pitch zone, the outcome, the body part and the second player (pass receiver, fouled player).")}</p>
+   <h4>${G("Zonele (15)","The zones (15)")}</h4>${guideZones()}
+   <p>${G("Zona e mereu din perspectiva echipei care face acțiunea: ea atacă în sus.","The zone is always seen from the team making the action: it attacks upwards.")}</p>
+   <h4>${G("Momentele de joc","Game moments")}</h4>
+   <p>${G("Deasupra barei de evenimente apare un rând cu cele 5 momente (În posesie, Tranziție negativă, Fără posesie, Tranziție pozitivă, Fază fixă). Le poți marca live, cu cronometrul; detaliile se completează la fel ca în tabul Tactică.","Above the event bar there is a row with the 5 moments (In possession, Att → Def, Out of possession, Def → Att, Set piece). Tag them live with the clock; details are filled in the same way as on the Tactics tab.")}</p>`),
+  {id:"video",title:G("Video – clipuri din evenimente","Video – clips from events"),body:`
+   <h4>${G("1. Alegi sursa","1. Choose the source")}</h4><ul>
+   <li>${G("<b>YouTube</b> (și nelistat) – cel mai sigur.","<b>YouTube</b> (unlisted too) – the most reliable.")}</li>
+   <li>${G("<b>Facebook</b> – video-ul trebuie să fie public, pe o pagină publică.","<b>Facebook</b> – the video must be public, on a public page.")}</li>
+   <li>${G("<b>Link direct .mp4</b> sau <b>fișier de pe dispozitiv</b> – fișierul rămâne la tine, nu se urcă nicăieri. Recomandat MP4.","<b>Direct .mp4 link</b> or a <b>file from this device</b> – the file stays with you, nothing is uploaded. MP4 recommended.")}</li></ul>
+   <h4>${G("2. Sincronizezi (o singură dată pe meci)","2. Sync (once per match)")}</h4>
+   <p>${G("Oprești video-ul exact la fluierul de start și apeși „Aici” la Repriza 1; la fel pentru Repriza 2. Cu −1s / +1s reglezi fin, iar „Mută toate marcajele” corectează totul deodată.","Pause the video exactly at the kick-off whistle and tap “Here” for the 1st half; the same for the 2nd half. −1s / +1s fine-tune it; “Shift all marks” corrects everything at once.")}</p>
+   <h4>${G("3. Marchezi sau importi","3. Tag or bring in events")}</h4>
+   <ul><li>${G("<b>Pe video:</b> apeși evenimentul cât rulează, apoi alegi jucătorul. Momentul e exact cel al apăsării.","<b>On the video:</b> tap the event while it plays, then pick the player. The moment is exactly when you tapped.")}</li>
+   <li>${G("<b>Din ecranul Meci sau din foaia de joc:</b> evenimentele cu minut devin clipuri după sincronizare.","<b>From the Match screen or the match sheet:</b> events with a minute become clips after the sync.")}</li></ul>
+   <h4>${G("4. Durata clipurilor","4. Clip length")}</h4>
+   <ul><li>${G("Eveniment știut doar după minut: minutul întreg + 30 s înainte + 30 s după (~2 minute), ca să nu pierzi faza.","Event known only by its minute: the whole minute + 30 s before + 30 s after (~2 minutes), so the action isn't missed.")}</li>
+   <li>${G("Eveniment marcat pe video: Gol 30 s înainte / 10 s după, restul 10 / 5.","Event tagged on the video: Goal 30 s before / 10 s after, others 10 / 5.")}</li>
+   <li>${G("La clipul care rulează: <b>Început</b> și <b>Final</b>, cu −10 / −5 / +5 / +10 s. Minus = mai devreme, plus = mai târziu.","On the clip that is playing: <b>Start</b> and <b>End</b>, with −10 / −5 / +5 / +10 s. Minus = earlier, plus = later.")}</li></ul>
+   <h4>${G("5. Revezi","5. Review")}</h4>
+   <p>${G("Filtrezi pe echipă, fază sau jucător și apeși „Rulează toate”. Filtrul pe jucător = toate fazele lui, gata de arătat.","Filter by team, event or player and tap “Play all”. The player filter gives all of their actions, ready to show.")}</p>
+   <p class="note">${G("Pe YouTube și Facebook clipurile sunt marcaje: aplicația sare la secundă și se oprește singură. Tăierea efectivă din MP4 vine într-o etapă următoare.","On YouTube and Facebook the clips are marks: the app jumps to the second and stops by itself. Actually cutting files from an MP4 comes in a later stage.")}</p>`},
+  {id:"pro",title:G("Tactică – cele 4 momente ale jocului","Tactics – the 4 moments of the game"),body:`
+   <p>${G("Fiecare marcaj e un clip cu: <b>moment</b> → <b>zonă</b> → <b>descriptori</b> → <b>rezultat</b> → <b>jucători</b>. Alegi întâi echipa analizată – poate fi și adversarul.","Each tag is a clip with: <b>moment</b> → <b>zone</b> → <b>descriptors</b> → <b>outcome</b> → <b>players</b>. First choose the team analysed – it can be the opponent.")}</p>
+   <h4>${G("Momentele","The moments")}</h4><ul>
+   <li><b>${LL(MOM[0].l)}</b> – ${G("echipa are mingea și își organizează atacul.","the team has the ball and organises its attack.")}</li>
+   <li><b>${LL(MOM[1].l)}</b> – ${G("primele secunde după ce echipa pierde mingea.","the first seconds after the team loses the ball.")}</li>
+   <li><b>${LL(MOM[2].l)}</b> – ${G("adversarul are mingea, echipa e așezată în apărare.","the opponent has the ball, the team is set defensively.")}</li>
+   <li><b>${LL(MOM[3].l)}</b> – ${G("primele secunde după ce echipa câștigă mingea.","the first seconds after the team wins the ball.")}</li>
+   <li><b>${LL(MOM[4].l)}</b> – ${G("cornere, lovituri libere, aruncări de la margine, penalty.","corners, free kicks, throw-ins, penalties.")}</li></ul>
+   <h4>${G("Cum lucrezi repede: două treceri","Working fast: two passes")}</h4>
+   <ol><li>${G("Prima trecere: apeși doar momentul (și, dacă vrei, rezultatul) și salvezi.","First pass: tap only the moment (and the outcome, if you like) and save.")}</li>
+   <li>${G("A doua trecere: atingi clipul în listă și completezi zona, descriptorii, jucătorii și nota.","Second pass: tap the clip in the list and fill in the zone, descriptors, players and note.")}</li></ol>
+   <p>${G("Cu „Oprește video-ul cât completez” bifat, video-ul stă cât alegi și pornește la loc după Salvează.","With “Pause the video while I fill in” ticked, the video waits while you choose and resumes after Save.")}</p>
+   <h4>${G("Descriptorii, pe moment","Descriptors, by moment")}</h4>
+   ${MOM.map(M=>`<div class="gm"><div class="gmh" style="border-left-color:${M.color}">${esc(LL(M.l))} <span class="hint">· ${G("zona","zone")} = ${esc(LL(M.z)).toLowerCase()} · ${G("clip","clip")} ${M.pre} s / ${M.post} s</span></div>
+     ${M.d.map(r=>`<p><b>${esc(LL(r.l))}</b> – ${esc(G(...GDEF[r.id]))}<br><span class="hint">${r.v.map(v=>esc(VL(v))).join(" · ")}</span></p>`).join("")}
+     <p><b>${tp("outcome")}</b><br><span class="hint">${M.o.map(v=>esc(VL(v))).join(" · ")}</span></p></div>`).join("")}
+   <h4>${G("Calcule automate","Automatic figures")}</h4>
+   <p>${G("Dacă marchezi pierderea (Tranziție negativă) și apoi recuperarea (Tranziție pozitivă) aceleiași echipe, aplicația scrie singură „recuperare după X s” și o pune în CSV (regain_s).","If you tag the loss (Att → Def) and then the regain (Def → Att) for the same team, the app writes “regained after X s” and puts it in the CSV (regain_s).")}</p>
+   <h4>${G("Filtre încrucișate – exemple de întrebări","Cross-filters – example questions")}</h4><ul>
+   <li>${G("<b>Unde pierdem mingea și ce urmează?</b> Rezumat → Tranziție negativă: harta zonelor + barele „Rezultat”.","<b>Where do we lose the ball and what follows?</b> Summary → Att → Def: the zone map + the “Outcome” bars.")}</li>
+   <li>${G("<b>Recuperările sus duc la ocazii?</b> Tranziție pozitivă → Presing sus → Pasă verticală → vezi rezultatele și „Rulează toate”.","<b>Do high regains lead to chances?</b> Def → Att → High regain → Vertical pass → check the outcomes and “Play all”.")}</li>
+   <li>${G("<b>Pregătirea meciului cu adversarul:</b> echipa analizată = adversarul; Fără posesie → Declanșator presing arată când presează.","<b>Preparing for an opponent:</b> team analysed = the opponent; Out of possession → Pressing trigger shows when they press.")}</li>
+   <li>${G("<b>Faze fixe:</b> Fază fixă → Împotrivă → Execuție: unde ne bat la cornere.","<b>Set pieces:</b> Set piece → Against → Delivery: where we get beaten at corners.")}</li></ul>
+   <h4>${G("Termeni","Terms")}</h4><ul>
+   <li><b>${G("Semi-spațiu","Half-space")}</b> – ${G("culoarul dintre bandă și centru; greu de apărat, de aici se creează multe ocazii.","the channel between the wing and the centre; hard to defend, many chances start there.")}</li>
+   <li><b>${G("Om trei","Third man")}</b> – ${G("A pasează la B, B la C care a pornit deja în spațiu.","A passes to B, B to C who is already running into space.")}</li>
+   <li><b>${G("Contrapresing","Counter-press")}</b> – ${G("presing imediat după pierderea mingii, ca s-o recâștigi în câteva secunde.","pressing straight after losing the ball to win it back within seconds.")}</li>
+   <li><b>${G("Echilibru defensiv","Rest defence")}</b> – ${G("jucătorii lăsați în spate cât echipa atacă, pregătiți pentru o pierdere.","the players kept behind the ball while attacking, ready for a turnover.")}</li>
+   <li><b>${G("Bloc sus / mediu / jos","High / mid / low block")}</b> – ${G("înălțimea la care echipa începe să apere.","the height at which the team starts defending.")}</li></ul>`},
+  {id:"export",title:G("Export","Export"),body:`<ul>
+   <li>${G("<b>Rezumat meci</b> – text gata de trimis: titulari, rezerve, goluri cu assist, cartonașe, schimbări, statistici.","<b>Match summary</b> – text ready to send: starters, substitutes, goals with assists, cards, substitutions, statistics.")}</li>
+   <li>${G("<b>CSV evenimente</b> – un rând pe eveniment; se lipește direct în Excel sau Google Sheets.","<b>Events CSV</b> – one row per event; paste straight into Excel or Google Sheets.")}</li>
+   <li>${G("<b>CSV analiză tactică</b> – un rând pe clip: clip_id, match_id, start_time / end_time (secunde din video), minute, team, game_moment, pitch_zone, o coloană pentru fiecare descriptor, outcome, players_involved, regain_s, note. Codurile sunt în engleză, ca să se poată compara meciuri și sezoane.","<b>Tactical analysis CSV</b> – one row per clip: clip_id, match_id, start_time / end_time (video seconds), minute, team, game_moment, pitch_zone, one column per descriptor, outcome, players_involved, regain_s, note. Codes are in English so matches and seasons can be compared.")}</li></ul>`},
+  {id:"faq",title:G("Întrebări frecvente","FAQ"),body:`
+   <p><b>${G("Unde se salvează datele?","Where is my data saved?")}</b><br>${G("Pe dispozitivul tău, în browser. Rămân și după ce închizi aplicația, dar nu trec singure pe alt telefon sau laptop (conturile vin într-o etapă următoare). Dacă ștergi datele browserului, se pierd – exportă CSV-ul după fiecare meci.","On your device, in the browser. They stay after you close the app but don't move to another phone or laptop by themselves (accounts come in a later stage). Clearing the browser data deletes them – export the CSV after every match.")}</p>
+   <p><b>${G("Merge fără internet?","Does it work offline?")}</b><br>${G("Meci, Jurnal, Echipe și Export da. Video-urile de pe YouTube și Facebook au nevoie de internet; un fișier de pe dispozitiv merge și fără.","Match, Log, Teams and Export do. YouTube and Facebook videos need the internet; a file from the device works without it.")}</p>
+   <p><b>${G("Cum o pun pe telefon ca aplicație?","How do I put it on my phone as an app?")}</b><br>${G("Android (Chrome): meniul ⋮ → „Adaugă pe ecranul de pornire”. iPhone (Safari): Partajează → „Adaugă pe ecranul principal”.","Android (Chrome): ⋮ menu → “Add to Home screen”. iPhone (Safari): Share → “Add to Home Screen”.")}</p>
+   <p><b>${G("Video-ul de pe Facebook nu pornește.","The Facebook video won't play.")}</b><br>${G("Trebuie să fie public, pe o pagină publică. Clipurile din grupuri private sau „doar prieteni” nu se pot afișa în alte aplicații.","It must be public, on a public page. Videos in private groups or set to “friends only” can't be shown in other apps.")}</p>
+   <p><b>${G("Nu văd ultimele modificări.","I don't see the latest changes.")}</b><br>${G("Pe laptop Ctrl+F5; pe telefon închizi aplicația și o deschizi din nou.","On a laptop Ctrl+F5; on a phone close the app and open it again.")}</p>
+   <p><b>${G("Cum încep un meci nou?","How do I start a new match?")}</b><br>${G("Echipe → „Meci nou”. Se șterg evenimentele, marcajele tactice și cronometrul; echipele salvate și setările rămân.","Teams → “New match”. Events, tactical tags and the clock are cleared; saved teams and settings stay.")}</p>`}]}
+function renderGuide(){const lv=S.config.level==="custom"?S.config.base:S.config.level,secs=guideSections();
+  $("#view").innerHTML=`<div class="card"><h3>${G("Ghid","Guide")}</h3>
+   <p class="hint" style="margin:0 0 8px">${G("Nivelul tău actual","Your current level")}: <b>${lv}</b>${S.config.level==="custom"?G(" (personalizat)"," (custom)"):""}. ${G("Alege secțiunea:","Jump to a section:")}</p>
+   <div class="seg">${secs.map(s=>`<button data-gj="${s.id}" class="${s.lv===lv?"sel":""}">${esc(s.lv?G("Nivel ","Level ")+s.lv:s.title.split(" – ")[0])}</button>`).join("")}</div></div>
+   <div class="guide">${secs.map(s=>`<details id="g-${s.id}" ${s.id==="start"||s.lv===lv?"open":""}><summary>${s.lv?`<span class="lvl ${s.lv===lv?"cur":""}">${s.lv}</span>`:""}${esc(s.title)}</summary><div class="gb">${s.body}</div></details>`).join("")}</div>`;
+  $("#view").querySelectorAll("[data-gj]").forEach(b=>b.onclick=()=>{const d=$("#g-"+b.dataset.gj);if(!d)return;d.open=true;d.scrollIntoView({behavior:"smooth",block:"start"})})}
 
 function setTab(x){if(x!=="match"){P=null;SWAP=false;SEL=null}S.tab=x;persist();render();window.scrollTo(0,0)}
 function render(){document.documentElement.lang=S.lang;renderBoard();
   document.querySelectorAll("nav.tabs button").forEach(b=>{b.textContent=t("tab_"+b.dataset.tab);b.setAttribute("aria-current",b.dataset.tab===S.tab?"page":"false")});
   const vt=S.tab==="video"||S.tab==="pro";$("#vbox").hidden=!vt;document.body.classList.toggle("tv",vt);$("#view").classList.toggle("vgrid",vt);
-  ({match:renderMatch,video:renderVideo,pro:renderPro,log:renderLog,setup:renderSetup,config:renderConfig,export:renderExport}[S.tab]||renderSetup)()}
+  ({match:renderMatch,video:renderVideo,pro:renderPro,guide:renderGuide,log:renderLog,setup:renderSetup,config:renderConfig,export:renderExport}[S.tab]||renderSetup)()}
 document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 setInterval(()=>{if(!S.clock.running)return;const c=$("#clk");if(c)c.textContent=clockText();const p=$("#per");const m=nowMinute();
   if(p)p.textContent=`${perLabel(SPORT.periods[S.clock.p].id)} · ${t("min")} ${fmtMin(m.min,m.add)}`},500);
