@@ -684,13 +684,13 @@ function teamCard(side){const T=S.teams[side];const opts=TEAMS.map((x,i)=>`<opti
    <div class="hint">${esc(t("players_hint",SPORT.starters))}</div>
    <div class="err" id="err-${side}"></div><div class="row"><button class="btn" data-save="${side}">${t("save_team")}</button></div></div>`}
 function renderSetup(){const I=S.info;
-  $("#view").innerHTML=`${langCard()}<div class="card"><h3>${t("match_card")}</h3><label>${t("competition")}</label><input type="text" data-i="competition" value="${esc(I.competition)}">
+  $("#view").innerHTML=`${langCard()}${importCard()}<div class="card"><h3>${t("match_card")}</h3><label>${t("competition")}</label><input type="text" data-i="competition" value="${esc(I.competition)}">
    <div class="two"><div><label>${t("date")}</label><input type="date" data-i="date" value="${esc(I.date)}"></div><div><label>${t("referee")}</label><input type="text" data-i="referee" value="${esc(I.referee)}"></div></div>
    <label>${t("venue")}</label><input type="text" data-i="venue" value="${esc(I.venue)}"></div>
    ${teamCard("home")}${teamCard("away")}
    <div class="row"><button class="btn primary" id="go" style="flex:1">${t("go_match")}</button><button class="btn danger" id="reset">${t("new_match")}</button></div>
    <div class="row"><button class="btn block" id="demo">${t("demo_btn")}</button></div>`;
-  const V=$("#view");bindLang();
+  const V=$("#view");bindLang();bindImport();
   V.querySelectorAll("[data-i]").forEach(el=>el.oninput=()=>{S.info[el.dataset.i]=el.value;persist()});
   V.querySelectorAll("[data-f]").forEach(el=>{const[side,f]=el.dataset.f.split(".");
     const h=()=>{if(f==="text"&&S.events.some(e=>e.team===side)&&!el.dataset.w){el.dataset.w=1;toast(t("warn_events"))}
@@ -1250,6 +1250,107 @@ function renderGuide(){const lv=S.config.level==="custom"?S.config.base:S.config
    <div class="seg">${secs.map(s=>`<button data-gj="${s.id}" class="${s.lv===lv?"sel":""}">${esc(s.lv?G("Nivel ","Level ")+s.lv:s.title.split(" – ")[0])}</button>`).join("")}</div></div>
    <div class="guide">${secs.map(s=>`<details id="g-${s.id}" ${s.id==="start"||s.lv===lv?"open":""}><summary>${s.lv?`<span class="lvl ${s.lv===lv?"cur":""}">${s.lv}</span>`:""}${esc(s.title)}</summary><div class="gb">${s.body}</div></details>`).join("")}</div>`;
   $("#view").querySelectorAll("[data-gj]").forEach(b=>b.onclick=()=>{const d=$("#g-"+b.dataset.gj);if(!d)return;d.open=true;d.scrollIntoView({behavior:"smooth",block:"start"})})}
+/* ================= Import from the match sheet (AI, via /api/sheet) ================= */
+const IT={ro:{title:"Import din foaia de joc (AI)",desc:"Încarci capturi de ecran sau un PDF cu foaia de joc (ex. Hai la fotbal) ori lipești textul. AI-ul citește loturile, golurile, cartonașele și schimbările, iar tu verifici înainte de import.",
+  files:"Capturi de ecran sau PDF",text:"…sau lipește aici textul foii de joc",read:"Citește foaia de joc",reading:"Citesc foaia de joc… durează 10–40 de secunde.",
+  err:"Nu am putut citi foaia de joc: {0}",none:"Adaugă cel puțin o poză, un PDF sau text.",review:"Verifică înainte de import",
+  score_ok:"Scorul din foaie, {0}, se potrivește cu golurile bifate.",score_bad:"Atenție: în foaie scorul e {0}, dar golurile bifate dau {1}. Verifică lista.",
+  starters:"titulari",subs:"rezerve",players:"Jucătorii",events:"Evenimente găsite",ev_hint:"Debifează ce nu e corect. Minutele le poți corecta după import, în Jurnal.",
+  import:"Importă",cancel:"Renunță",done:"Import gata: {0} jucători, {1} evenimente.",replace:"Importul înlocuiește meciul curent: echipele, evenimentele și marcajele tactice de acum.",
+  off:"funcția AI merge doar pe site (match-analyst.aplicatii-utile.ro)",no_key:"cheia AI nu e setată pe server",quota:"limita Gemini e atinsă, încearcă mai târziu",
+  too_big:"fișierele sunt prea mari",parse:"răspunsul AI n-a putut fi citit, încearcă din nou",empty:"n-am primit nimic de citit",nothing:"n-am găsit jucători sau evenimente în ce ai trimis",
+  coach:"antrenor",files_sel:"{0} fișiere alese",model:"citit cu {0}"},
+ en:{title:"Import from the match sheet (AI)",desc:"Upload screenshots or a PDF of the match sheet (e.g. Hai la fotbal) or paste the text. The AI reads the squads, goals, cards and substitutions, and you check them before importing.",
+  files:"Screenshots or PDF",text:"…or paste the match sheet text here",read:"Read the match sheet",reading:"Reading the match sheet… this takes 10–40 seconds.",
+  err:"Couldn't read the match sheet: {0}",none:"Add at least one picture, a PDF or some text.",review:"Check before importing",
+  score_ok:"The score on the sheet, {0}, matches the goals ticked.",score_bad:"Careful: the sheet says {0}, but the goals ticked give {1}. Check the list.",
+  starters:"starters",subs:"substitutes",players:"Players",events:"Events found",ev_hint:"Untick anything that's wrong. Minutes can be corrected after importing, in the Log.",
+  import:"Import",cancel:"Cancel",done:"Imported: {0} players, {1} events.",replace:"Importing replaces the current match: teams, events and tactical tags.",
+  off:"the AI feature only works on the website (match-analyst.aplicatii-utile.ro)",no_key:"the AI key isn't set on the server",quota:"the Gemini limit has been reached, try later",
+  too_big:"the files are too large",parse:"the AI answer couldn't be read, try again",empty:"nothing was received to read",nothing:"no players or events were found in what you sent",
+  coach:"coach",files_sel:"{0} files selected",model:"read with {0}"}};
+function ti(k,...a){const v=IT[S.lang||"ro"][k]??IT.ro[k]??k;return String(v).replace(/\{(\d)\}/g,(m,i)=>a[i])}
+let IMP_FILES=[],IMP=null;
+const b64=f=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(",")[1]);r.onerror=no;r.readAsDataURL(f)});
+async function filePart(f){if(f.type==="application/pdf")return{type:f.type,data:await b64(f)};
+  try{const img=await createImageBitmap(f);const sc=Math.min(1,1600/img.width,6000/img.height);const c=document.createElement("canvas");
+    c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext("2d").drawImage(img,0,0,c.width,c.height);
+    return{type:"image/jpeg",data:c.toDataURL("image/jpeg",.88).split(",")[1]}}catch(e){return{type:f.type||"image/png",data:await b64(f)}}}
+function importCard(){return`<div class="card"><h3>${ti("title")}</h3><p class="hint" style="margin-top:0">${ti("desc")}</p>
+  <label for="ifiles">${ti("files")}</label><input type="file" id="ifiles" accept="image/*,application/pdf" multiple>
+  <div class="hint" id="ifn">${IMP_FILES.length?esc(ti("files_sel",IMP_FILES.length)):""}</div>
+  <label for="itext">${ti("text")}</label><textarea id="itext" style="min-height:90px"></textarea>
+  <div class="row"><button class="btn primary" id="iread">${ti("read")}</button></div></div>`}
+function bindImport(){const f=$("#ifiles");if(!f)return;
+  f.onchange=()=>{IMP_FILES=[...f.files];$("#ifn").textContent=IMP_FILES.length?ti("files_sel",IMP_FILES.length):""};
+  $("#iread").onclick=readSheet}
+async function readSheet(){const text=($("#itext")||{}).value||"";if(!IMP_FILES.length&&!text.trim())return toast(ti("none"));
+  if(location.protocol!=="https:")return toast(ti("err",ti("off")));
+  const btn=$("#iread");btn.disabled=true;btn.textContent=ti("reading");
+  try{const files=[];for(const f of IMP_FILES)files.push(await filePart(f));
+    const r=await fetch("/api/sheet",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({files,text})});
+    const j=await r.json().catch(()=>({error:"parse"}));
+    if(!r.ok||!j.data)throw new Error(IT[S.lang||"ro"][j.error]?ti(j.error):(j.detail||j.error||r.status));
+    IMP=normImport(j.data);IMP.model=j.model;
+    if(!IMP.home.players.length&&!IMP.away.players.length&&!IMP.events.length)throw new Error(ti("nothing"));
+    importSheet()}
+  catch(e){toast(ti("err",e.message||ti("off")))}
+  finally{btn.disabled=false;btn.textContent=ti("read")}}
+/* tidy what the AI returned: strings, numbers, known event types */
+function normImport(d){const side=x=>{const p=(x&&Array.isArray(x.players)?x.players:[]).map(p=>({no:String(p.no??"").replace(/\D/g,""),name:String(p.name||"").trim(),starter:p.starter,pos:String(p.pos||"").toUpperCase()})).filter(p=>p.name||p.no);
+    let n=100;p.forEach(q=>{if(!q.no)q.no=String(n++)});
+    if(!p.some(q=>q.starter===true||q.starter===false))p.forEach((q,i)=>q.starter=i<SPORT.starters);
+    return{name:String(x&&x.name||"").trim(),coach:String(x&&x.coach||"").trim(),players:p}};
+  const TYPES=["goal","pen_goal","own_goal","pen_miss","yellow","red","second_yellow","sub"];
+  const ev=(Array.isArray(d.events)?d.events:[]).filter(e=>e&&TYPES.includes(e.type)&&(e.team==="home"||e.team==="away")).map((e,i)=>({
+    i,type:e.type,team:e.team,no:String(e.no??"").replace(/\D/g,""),name:String(e.name||""),min:Math.max(1,parseInt(e.min)||1),add:Math.max(0,parseInt(e.add)||0),
+    in_no:String(e.in_no??"").replace(/\D/g,""),in_name:String(e.in_name||""),assist_no:String(e.assist_no??"").replace(/\D/g,""),on:true}))
+    .sort((a,b)=>(a.min+a.add/100)-(b.min+b.add/100));
+  return{competition:String(d.competition||""),date:/^\d{4}-\d{2}-\d{2}$/.test(d.date||"")?d.date:"",score:d.score&&Number.isFinite(+d.score.home)?{home:+d.score.home,away:+d.score.away}:null,
+    home:side(d.home),away:side(d.away),events:ev}}
+const normName=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z ]/g," ").replace(/\s+/g," ").trim();
+function impNo(players,no,name){if(no&&players.some(p=>p.no===no))return no;const n=normName(name);if(!n)return null;
+  const hit=players.find(p=>normName(p.name)===n)||players.find(p=>{const q=normName(p.name);return q&&(q.includes(n)||n.includes(q))})
+    ||players.find(p=>{const a=new Set(normName(p.name).split(" "));return n.split(" ").filter(w=>w.length>2&&a.has(w)).length>=1});return hit?hit.no:null}
+function impScore(D){const s={home:0,away:0};D.events.filter(e=>e.on).forEach(e=>{if(e.type==="goal"||e.type==="pen_goal")s[e.team]++;else if(e.type==="own_goal")s[other(e.team)]++});return s}
+function impEvLabel(e,D){const P=D[e.team].players,nm=no=>{const p=P.find(x=>x.no===no);return p?`#${no} ${p.name}`:(no?"#"+no:"")};
+  const who=nm(impNo(P,e.no,e.name))||e.name||"?";
+  const base=`${fmtMin(e.min,e.add)} ${evLabel(e.type)} · ${D[e.team].name||t(e.team)} · ${who}`;
+  return e.type==="sub"?`${base} → ${nm(impNo(P,e.in_no,e.in_name))||e.in_name||"?"}`:base}
+function importSheet(){const D=IMP,sc=impScore(D),ss=`${sc.home}–${sc.away}`;
+  const team=s=>{const T=D[s],st=T.players.filter(p=>p.starter),sb=T.players.filter(p=>!p.starter);
+    return`<div class="two"><div><label>${t(s)}</label><input type="text" data-in="${s}" value="${esc(T.name)}"></div>
+     <div><label>${ti("players")}</label><div style="padding-top:8px">${st.length} ${ti("starters")} · ${sb.length} ${ti("subs")}</div></div></div>
+     <details style="margin-top:4px"><summary class="hint" style="cursor:pointer">${esc(T.players.map(p=>p.no+" "+p.name).slice(0,4).join(", "))}${T.players.length>4?"…":""}</summary>
+     <div class="hint">${T.players.map(p=>`${p.starter?"":"("}${esc(p.no)} ${esc(p.name)}${p.pos?" · "+esc(p.pos):""}${p.starter?"":")"}`).join("<br>")}${T.coach?`<br>${ti("coach")}: ${esc(T.coach)}`:""}</div></details>`};
+  openSheet(`<h2>${ti("review")}</h2><p>${esc([D.competition,D.date].filter(Boolean).join(" · "))}${D.model?` <span class="hint">· ${esc(ti("model",D.model))}</span>`:""}</p>
+   ${D.score?`<div class="${D.score.home===sc.home&&D.score.away===sc.away?"note":"warn"}">${esc(D.score.home===sc.home&&D.score.away===sc.away?ti("score_ok",ss):ti("score_bad",`${D.score.home}–${D.score.away}`,ss))}</div>`:""}
+   ${team("home")}${team("away")}
+   <h4>${ti("events")} (${D.events.filter(e=>e.on).length}/${D.events.length})</h4><p>${ti("ev_hint")}</p>
+   <div>${D.events.map(e=>`<label class="tick" style="display:flex!important;margin:4px 0!important;padding:8px"><input type="checkbox" data-x="ie" data-v="${e.i}" ${e.on?"checked":""}> ${esc(impEvLabel(e,D))}</label>`).join("")}</div>
+   <div class="warn" style="margin-top:12px">${ti("replace")}</div>
+   <div class="grid2 sbar"><button class="btn" data-x="close">${ti("cancel")}</button><button class="btn primary" data-x="iok">${ti("import")}</button></div>`,
+  {ie:(v,b)=>{const e=D.events.find(x=>x.i===+v);e.on=b.checked;const keep=$("#sheet").scrollTop;importSheet();$("#sheet").scrollTop=keep},
+   iok:()=>{document.querySelectorAll("#sheet [data-in]").forEach(i=>D[i.dataset.in].name=i.value.trim());applyImport(D)}});
+  document.querySelectorAll("#sheet [data-in]").forEach(i=>i.oninput=()=>{D[i.dataset.in].name=i.value})}
+function applyImport(D){const ORD={GK:0,DF:1,MF:2,FW:3};let nPl=0;
+  for(const s of["home","away"]){const T=D[s];if(!T.players.length&&!T.name)continue;
+    const st=T.players.filter(p=>p.starter).map((p,i)=>({...p,k:i})).sort((a,b)=>((ORD[a.pos]??1.5)-(ORD[b.pos]??1.5))||a.k-b.k),sb=T.players.filter(p=>!p.starter);
+    const cnt=k=>st.filter(p=>p.pos===k).length,key=`${cnt("DF")}-${cnt("MF")}-${cnt("FW")}`;
+    const formation=st.length===11&&cnt("GK")===1&&SPORT.formations[key]?key:S.teams[s].formation;
+    S.teams[s]={...S.teams[s],name:T.name||S.teams[s].name,coach:T.coach||S.teams[s].coach,formation,text:[...st,...sb].map(p=>`${p.no} ${p.name}`).join("\n")};
+    S.perm[s]=[];nPl+=T.players.length}
+  if(D.competition)S.info.competition=D.competition;if(D.date)S.info.date=D.date;
+  const evs=[],yel={};
+  D.events.filter(e=>e.on).forEach(e=>{const P=D[e.team].players,pid=impNo(P,e.no,e.name);let tp=e.type;
+    if(tp==="yellow"&&pid){if(yel[e.team+pid])tp="second_yellow";yel[e.team+pid]=1}
+    const x={t:tp,team:e.team,pid,min:e.min,add:e.add,s:(e.min-1+e.add)*60+30,zone:null,inc:!pid,period:periodOfMin(e.min),vt:null,
+      id:"im"+e.i+Math.random().toString(36).slice(2,6)};
+    if(tp==="sub"){x.inPid=impNo(P,e.in_no,e.in_name);if(!x.inPid||!pid)return}
+    const a=(tp==="goal")&&impNo(P,e.assist_no,"");if(a&&a!==pid){x.p2=a;x.p2team=e.team}
+    evs.push(x)});
+  S.events=evs;S.pro=[];S.clock={p:0,running:false,acc:0,since:0};P=null;IMP=null;IMP_FILES=[];
+  persist();closeSheet();S.tab="log";render();window.scrollTo(0,0);toast(ti("done",nPl,evs.length))}
 
 function setTab(x){if(x!=="match"){P=null;SWAP=false;SEL=null}S.tab=x;persist();render();window.scrollTo(0,0)}
 function render(){document.documentElement.lang=S.lang;renderBoard();
