@@ -1,0 +1,843 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Match Analyst – date și clipuri video din meciuri</title>
+<meta name="description" content="Înregistrezi evenimentele meciului și le transformi în clipuri video: YouTube, Facebook sau fișier de pe telefon. Pentru antrenori și analiști.">
+<meta name="theme-color" content="#14201A">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#EDF0EA;--surface:#FFFFFF;--ink:#18211C;--muted:#5E6B63;--line:#D5DBD3;
+  --grass:#2E7D4F;--grass2:#2A7349;--chalk:rgba(255,255,255,.7);
+  --board:#14201A;--board-ink:#F3F6F2;--yellow:#F2C230;--red:#D2352B;--accent:#2E7D4F;--zone:#F2C230;
+  --cond:"Barlow Condensed","Arial Narrow",Arial,sans-serif;
+  --body:"Barlow",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0F1511;--surface:#18201B;--ink:#E6ECE7;--muted:#93A198;--line:#2B352F;
+  --grass:#24603D;--grass2:#215838;--board:#0A100C;--accent:#4FA873;}}
+:root[data-theme="dark"]{--bg:#0F1511;--surface:#18201B;--ink:#E6ECE7;--muted:#93A198;--line:#2B352F;
+  --grass:#24603D;--grass2:#215838;--board:#0A100C;--accent:#4FA873;}
+*,*::before,*::after{box-sizing:inherit}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--body);-webkit-tap-highlight-color:transparent}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.wrap{max-width:560px;margin:0 auto;padding:0 12px 96px}
+
+/* Scoreboard */
+.board{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--board);color:var(--board-ink);margin:0 -12px;padding:10px 14px 12px}
+.score{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+.tname{font:600 17px/1.1 var(--cond);letter-spacing:.02em;display:flex;align-items:center;gap:8px;min-width:0}
+.tname span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tname.away{justify-content:flex-end;text-align:right}
+.swatch{width:12px;height:12px;border-radius:3px;flex:none;box-shadow:0 0 0 1px rgba(127,127,127,.5);display:inline-block}
+.digits{font:700 44px/1 var(--cond);letter-spacing:.04em;font-variant-numeric:tabular-nums}
+.clockrow{display:flex;align-items:center;justify-content:space-between;margin-top:8px;gap:8px}
+.clock{font:600 26px/1 var(--cond);font-variant-numeric:tabular-nums}
+.period{font:500 14px/1.2 var(--body);opacity:.75}
+.cbtns{display:flex;gap:6px}
+.cbtn{border:1px solid rgba(255,255,255,.25);background:transparent;color:var(--board-ink);border-radius:8px;padding:6px 12px;font:600 15px var(--cond);letter-spacing:.03em}
+.cbtn.go{background:var(--board-ink);color:var(--board)}
+
+.toggle{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:12px 0 8px}
+.toggle button{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:9px 8px;font:600 16px var(--cond);display:flex;align-items:center;justify-content:center;gap:8px}
+.toggle button[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+
+/* Recent strip */
+.recent{display:flex;gap:6px;align-items:center;overflow-x:auto;padding:2px 0 8px;font-size:13px}
+.recent span{white-space:nowrap;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:3px 8px}
+.recent span.inc{border-color:var(--red)}
+.recent button{margin-left:auto;white-space:nowrap;border:1px solid var(--line);background:var(--surface);border-radius:6px;padding:3px 8px;font-size:13px;font-weight:600}
+
+/* Event bar */
+.evbar{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin-bottom:10px}
+.evbar button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 4px;font:600 15px/1.1 var(--cond);
+  display:flex;align-items:center;gap:5px;justify-content:center;text-align:center;min-height:42px}
+.evbar button i,.ev i,.dot{width:8px;height:12px;border-radius:2px;flex:none;box-shadow:0 0 0 1px rgba(127,127,127,.5)}
+.evbar .core{background:var(--bg)}
+.banner{background:var(--board);color:var(--board-ink);border-radius:10px;padding:10px 12px;margin-bottom:10px}
+.banner .top{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.banner b{font:700 20px/1.1 var(--cond)}
+.banner input{width:64px;padding:4px 6px;border-radius:6px;border:1px solid rgba(255,255,255,.3);background:transparent;color:var(--board-ink);font:600 16px var(--cond);text-align:center}
+.banner .step{font-size:14px;opacity:.85;margin-top:4px}
+.banner .acts{display:flex;gap:6px;margin-top:8px}
+.banner .acts button{flex:1;border:1px solid rgba(255,255,255,.3);background:transparent;color:var(--board-ink);border-radius:8px;padding:7px;font-weight:600;font-size:14px}
+
+/* Pitch */
+.pitch{position:relative;aspect-ratio:4/5;border-radius:6px;overflow:hidden;touch-action:manipulation;
+  background:repeating-linear-gradient(0deg,var(--grass) 0 10%,var(--grass2) 10% 20%)}
+.pitch.swapping{outline:3px dashed var(--yellow);outline-offset:-3px}
+.pl button.shirt{border:0;padding:0;cursor:pointer}
+.pitch .ln{position:absolute;border:2px solid var(--chalk);pointer-events:none}
+.ln.out{inset:3%}
+.ln.half{left:3%;right:3%;top:50%;height:0;border-width:2px 0 0}
+.ln.circle{left:50%;top:50%;width:26%;aspect-ratio:1;border-radius:50%;transform:translate(-50%,-50%)}
+.ln.boxB{left:22%;right:22%;bottom:3%;height:15%;border-bottom:0}
+.ln.boxT{left:22%;right:22%;top:3%;height:15%;border-top:0}
+.ln.sixB{left:37%;right:37%;bottom:3%;height:5.5%;border-bottom:0}
+.ln.sixT{left:37%;right:37%;top:3%;height:5.5%;border-top:0}
+.dir{position:absolute;top:auto;bottom:0;left:50%;transform:translateX(-50%);font:600 12px var(--cond);color:rgba(255,255,255,.8);pointer-events:none;letter-spacing:.04em;font-size:11px}
+.zcell{position:absolute;border:1px dashed rgba(255,255,255,.35);background:transparent;padding:0;display:flex;align-items:flex-start;justify-content:flex-start}
+.zcell span{font:600 11px var(--cond);color:rgba(255,255,255,.6);padding:2px 4px}
+.zcell.on{background:rgba(242,194,48,.38);border:2px solid var(--zone)}
+.zcell.on span{color:#fff}
+.pl{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:4px;width:76px;z-index:2}
+.pl .shirt{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:700 19px var(--cond);
+  box-shadow:0 0 0 2px rgba(255,255,255,.85),0 2px 4px rgba(0,0,0,.25);position:relative;transition:background .15s,transform .15s}
+.pl .nm{font:600 13px/1.1 var(--cond);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6);max-width:76px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pl .tag{position:absolute;top:-4px;right:-6px;width:12px;height:16px;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.3)}
+.pl .ball{position:absolute;bottom:-4px;right:-8px;background:#fff;color:#111;border-radius:9px;font:700 11px/16px var(--cond);padding:0 4px;min-width:16px}
+.pl{pointer-events:none}.pl .shirt{pointer-events:auto}.picking .pl .shirt{pointer-events:none}
+.pl.off .shirt{opacity:.35}
+.pl.off .nm{text-decoration:line-through}
+.pl.dim .shirt{background:#8E9892 !important;color:#fff !important;box-shadow:0 0 0 2px rgba(255,255,255,.4)}
+.pl.dim .nm{opacity:.6}
+.pl.hot .shirt{transform:scale(1.12);box-shadow:0 0 0 3px var(--zone),0 2px 6px rgba(0,0,0,.35)}
+@media (prefers-reduced-motion:reduce){.pl .shirt{transition:none}}
+
+.sectionh{font:600 18px var(--cond);margin:16px 0 8px;display:flex;justify-content:space-between;align-items:baseline}
+.sectionh small{font:500 14px var(--body);color:var(--muted)}
+.bench{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:6px 10px;font-size:14px;display:flex;gap:6px;align-items:center}
+.chip b{font:700 16px var(--cond)}
+.chip.used{opacity:.5}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{border:1px solid var(--line);background:var(--surface);border-radius:10px;padding:10px 14px;font-weight:600}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn.danger{color:var(--red)}
+.btn.block{width:100%}
+.btn.sm{padding:6px 10px;font-size:14px}
+
+/* Sheet */
+.scrim{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:20;display:none}
+.scrim.open{display:block}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--surface);border-radius:16px 16px 0 0;
+  padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px));max-height:85vh;overflow:auto;
+  transform:translateY(100%);transition:transform .2s ease;max-width:560px;margin:0 auto}
+.sheet.open{transform:none}
+@media (prefers-reduced-motion:reduce){.sheet{transition:none}}
+.sheet h2{font:700 24px/1.1 var(--cond);margin:0 0 4px}
+.sheet h4{font:600 17px var(--cond);margin:14px 0 6px}
+.sheet p{margin:0 0 12px;color:var(--muted);font-size:14px}
+.minute{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.minute input{width:90px;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);font:600 18px var(--cond)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.ev{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:11px 10px;text-align:left;font-weight:600;display:flex;gap:8px;align-items:center}
+.ev.sel{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.ev.sug{border-color:var(--zone);box-shadow:inset 0 0 0 2px var(--zone)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 12px;font-weight:600;font-size:15px}
+.seg button.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+.warn{background:rgba(210,53,43,.1);color:var(--red);border-radius:8px;padding:8px 10px;font-size:14px;margin-bottom:10px}
+.note{background:rgba(242,194,48,.18);border-radius:8px;padding:8px 10px;font-size:14px;margin-bottom:8px}
+
+/* Log */
+.log{list-style:none;margin:0;padding:0}
+.log li{display:grid;grid-template-columns:54px 1fr;gap:10px;padding:10px 4px;border-bottom:1px solid var(--line);align-items:start}
+.log li.ph{display:block;border:0;padding:16px 4px 4px}
+.log .m{font:700 20px/1.1 var(--cond);font-variant-numeric:tabular-nums}
+.log .t{font-weight:600}
+.log .d{color:var(--muted);font-size:14px}
+.log .i{color:var(--red);font-size:14px;font-weight:600}
+.log button{all:unset;display:contents;cursor:pointer}
+.stripe{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.empty{color:var(--muted);padding:24px 0;text-align:center}
+
+/* Forms */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:12px}
+.card h3{font:700 20px var(--cond);margin:0 0 10px;display:flex;align-items:center;gap:8px}
+label{display:block;font-size:14px;color:var(--muted);margin:8px 0 4px}
+input[type=text],input[type=date],select,textarea{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg)}
+textarea{min-height:220px;font-size:15px;line-height:1.5}
+input[type=color]{width:44px;height:38px;border:1px solid var(--line);border-radius:8px;padding:2px;background:var(--bg)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.hint{font-size:13px;color:var(--muted);margin-top:4px}
+.err{color:var(--red);font-size:14px;margin-top:8px}
+.levels{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.levels button{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 4px;font:700 18px var(--cond)}
+.levels button.sel{background:var(--accent);border-color:var(--accent);color:#fff}
+.evrow{border-top:1px solid var(--line);padding:10px 0}
+.evrow:first-of-type{border-top:0}
+.evrow .h{display:flex;align-items:center;gap:8px;justify-content:space-between}
+.evrow .h label{margin:0;color:var(--ink);font-weight:600;display:flex;align-items:center;gap:8px}
+.evrow .opts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
+.evrow .opts select{width:auto;padding:5px 8px;font-size:14px}
+.tick{display:inline-flex !important;align-items:center;gap:5px;margin:0 !important;font-size:14px;color:var(--ink) !important;border:1px solid var(--line);border-radius:8px;padding:4px 8px}
+.evrow.offrow .h label{color:var(--muted)}
+.tpl{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav.tabs div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
+nav.tabs button{border:0;background:none;padding:12px 2px;font:600 15px var(--cond);color:var(--muted)}
+nav.tabs button[aria-current="page"]{color:var(--ink);box-shadow:inset 0 3px 0 var(--accent)}
+/* Video */
+#vbox{margin:12px 0 0}
+#vbox[hidden]{display:none}
+.vframe{position:relative;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
+.vframe>video,.vframe>iframe,.vframe>div{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vframe .fb-video,.vframe .fb-video span,.vframe .fb-video iframe{width:100%!important;height:100%!important}
+.vmsg{position:absolute;inset:0;display:grid;place-items:center;color:#fff;text-align:center;padding:16px;font-size:14px;background:#111}
+.vnow{display:flex;justify-content:space-between;align-items:center;font:600 15px var(--cond);color:var(--muted);margin-top:6px;gap:8px}
+.vnow b{color:var(--ink)}
+.sync{display:grid;grid-template-columns:1fr auto;gap:6px 8px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
+.sync:first-of-type{border-top:0}
+.sync .v{font:700 18px var(--cond);font-variant-numeric:tabular-nums}
+.sync .v.un{color:var(--muted);font-weight:500;font-size:15px}
+.sync .b{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+.filters{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.filters select{padding:7px 6px;font-size:14px}
+.clips{list-style:none;margin:8px 0 0;padding:0}
+.clips li{border-bottom:1px solid var(--line);padding:8px 2px}
+.clips .r{display:grid;grid-template-columns:48px 1fr auto;gap:8px;align-items:center}
+.clips .m{font:700 19px/1 var(--cond);font-variant-numeric:tabular-nums}
+.clips .t{font-weight:600}
+.clips .d{color:var(--muted);font-size:13px}
+.clips .play{border:1px solid var(--line);background:var(--surface);border-radius:50%;width:44px;height:44px;font-size:16px}
+.clips li.cur{background:rgba(242,194,48,.14)}
+.clips li.cur .play{background:var(--accent);border-color:var(--accent);color:#fff}
+.adj{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:14px;color:var(--muted)}
+.toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--board);color:var(--board-ink);
+  padding:8px 14px;border-radius:8px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="board" id="board"></header>
+  <section id="vbox" hidden><div class="vframe" id="vplayer"><div class="vmsg" id="vmsg"></div></div>
+    <div class="vnow"><span id="vtime">0:00</span><span id="vmin"></span></div></section>
+  <main id="view"></main>
+</div>
+<nav class="tabs"><div>
+  <button data-tab="match"></button>
+  <button data-tab="video"></button>
+  <button data-tab="log"></button>
+  <button data-tab="setup"></button>
+  <button data-tab="config"></button>
+  <button data-tab="export"></button>
+</div></nav>
+<div class="scrim" id="scrim"></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ================= Language ================= */
+const DICT={
+ro:{tab_match:"Meci",tab_video:"Video",
+ v_source:"Sursa video",v_url_ph:"Link YouTube, Facebook sau .mp4",v_load:"Încarcă",v_file:"Sau deschide un fișier video de pe dispozitiv (rămâne doar la tine, nu se urcă nicăieri):",
+ v_bad:"Link nerecunoscut. Folosește YouTube, Facebook sau un link direct .mp4.",
+ v_blocked:"Playerul {0} nu s-a putut încărca. Verifică internetul și încearcă din nou, sau deschide un fișier video de pe dispozitiv.",
+ v_media_err:"Video-ul nu poate fi redat. Verifică linkul sau formatul (recomandat MP4).",
+ v_reopen:"Redeschide fișierul „{0}” ca să vezi clipurile.",v_none:"Încarcă un video ca să legi evenimentele de clipuri.",v_loading:"Se încarcă playerul…",
+ v_sync:"Sincronizare",v_sync_hint:"Oprește video-ul exact la fluierul de start al perioadei și apasă „Aici”. Evenimentele înregistrate live în ecranul Meci se aliniază automat.",
+ v_here:"Aici",v_notset:"nesetat",v_shift:"Mută toate marcajele",
+ v_need_sync:"Setează mai întâi startul Reprizei 1 (Sincronizare), apoi marchează.",v_need_k:"Setează startul pentru {0} ca să vezi clipul.",v_noplayer:"Încarcă mai întâi un video.",
+ v_tag:"Marchează pe video",v_tag_hint:"Apasă evenimentul în timp ce rulează video-ul. Momentul se ia de la apăsare, apoi alegi jucătorul.",
+ v_pick:"Alege jucătorul",v_clips:"Clipuri",v_all_teams:"Ambele echipe",v_all_ev:"Toate fazele",v_all_pl:"Toți jucătorii",
+ v_play_all:"Rulează toate ({0})",v_stop:"Oprește",v_no_clips:"Niciun clip încă. Marchează pe video sau înregistrează în ecranul Meci și setează sincronizarea.",
+ v_start:"Început",v_end:"Final",v_len:"{0} s înainte · {1} s după",v_changed:"Video nou: sincronizarea a fost resetată.",v_nosync:"fără sincronizare",tab_log:"Jurnal",tab_setup:"Echipe",tab_config:"Setări",tab_export:"Export",
+ start:"Start",pause:"Pauză",end_period:"Final perioadă",min:"min",home_default:"Gazde",away_default:"Oaspeți",
+ R1:"Repriza 1",R2:"Repriza 2",P1:"Prelungiri 1",P2:"Prelungiri 2",
+ need_roster:"Adaugă cel puțin {0} jucători pentru fiecare echipă în ecranul Echipe.",go_setup:"Mergi la Echipe",fill_roster:"Completează lotul în Echipe.",
+ step_sub:"Atinge jucătorul care iese.",step_zone:"Atinge zona de pe teren unde s-a petrecut faza.",step_player:"Atinge jucătorul. Cei din zonă sunt evidențiați.",
+ later:"Completez după",no_player:"Fără jucător",cancel:"Renunță",attacks_up:"{0} atacă în sus ↑",
+ swap_btn:"Schimbă pozițiile jucătorilor",swap_done:"Gata",swap_reset:"Pozițiile din formație",swap_hint:"Atinge doi jucători ca să le schimbi locurile.",swapped:"Schimbat: #{0} ↔ #{1}",
+ bench:"Rezerve",subs_used:"schimbări {0}/{1}",no_bench:"Nicio rezervă.",out:"(ieșit)",undo_last:"Anulează ultimul",undone:"Anulat: {0}",
+ sent_off:"Jucătorul a fost eliminat.",pending_tag:"de completat",result:"Rezultat",body:"Partea corpului",none:"Fără",save:"Salvează",
+ suggestion:"Sugestie: {0}, din {1}.",sub_out:"Iese {0}",who_in:"Cine intră? ({0})",subs_warn:"Echipa a folosit deja {0} schimbări (limita: {1}).",no_subs_left:"Nu mai sunt rezerve disponibile.",
+ quick_hint:"Alege evenimentul. Poți începe și cu evenimentul, din bara de sus.",close:"Închide",
+ fix_player:"Completează jucătorul",minute_fix:"Minut corect",save_minute:"Salvează minutul",delete:"Șterge",bad_minute:"Minut invalid. Folosește 23 sau 45+2.",
+ deleted:"Eveniment șters.",assigned:"Jucător completat.",player_missing:"jucător necompletat",sub_desc:"Intră {0} · Iese {1}",
+ end_q:"Închei {0}?",end_desc:"Cronometrul trece la {0} și pornește de la {1}:00.",end_btn:"Închei perioada",last_period:"Este ultima perioadă.",
+ log_empty:"Niciun eveniment încă. Alege un eveniment din ecranul Meci, apoi jucătorul.",
+ inc_warn:n=>`${n} ${n===1?"eveniment are":"evenimente au"} jucătorul necompletat. Atinge-le ca să le completezi.`,
+ log_hint:"Atinge un eveniment ca să-i corectezi minutul, să-l completezi sau să-l ștergi.",to_complete:"De completat",
+ match_card:"Meci",competition:"Competiție",date:"Data",referee:"Arbitru",venue:"Stadion",home:"Gazde",away:"Oaspeți",saved_team:"Echipă salvată",choose:"Alege…",
+ team_name:"Nume echipă",kit:"Culoare tricou",coach:"Antrenor",formation:"Formație",players:"Jucători",
+ players_hint:"Un jucător pe rând: număr, apoi nume (sau doar inițiale, pentru juniori). Primii {0} sunt titulari, în ordinea formației: portar, fundași, mijlocași, atacanți. Restul sunt rezerve.",
+ save_team:"Salvează echipa",go_match:"Mergi la meci",new_match:"Meci nou",warn_events:"Atenție: meciul are deja evenimente pentru această echipă.",
+ team_loaded:"Echipă încărcată.",team_updated:"Echipă actualizată.",team_saved:"Echipă salvată.",
+ new_q:"Începi un meci nou?",new_desc:"Se șterg evenimentele și cronometrul. Echipele și setările rămân.",delete_match:"Șterge meciul",new_ready:"Meci nou pregătit.",
+ err_line:"Rândul {0} („{1}”) trebuie să înceapă cu numărul.",err_dup:"Numărul {0} apare de două ori.",err_count:"Sunt {0} jucători; trebuie cel puțin {1} titulari.",
+ language:"Limbă",coverage:"Nivel de acoperire",level:"Nivel {0}",custom_from:"Personalizat, pornit de la Nivelul {0}. {1}",
+ lv1:"Rezultat: scor, marcatori, assisturi, cartonașe, schimbări.",lv2:"Echipă: plus cornere, faulturi, șuturi, ofsaiduri, lovituri libere, fără jucător.",
+ lv3:"Jucător: aceleași evenimente, atribuite jucătorului (cine a executat cornerul, cine a faultat).",lv4:"Analiză: plus pase, centrări, dueluri și zona din teren pentru fiecare eveniment.",
+ events:"Evenimente",p_none:"Fără jucător",p_opt:"Jucător opțional",p_req:"Jucător obligatoriu",zone:"Zonă",
+ events_hint:"Orice modificare transformă nivelul în „Personalizat”. Zona e relativă la echipa care face acțiunea: aceasta atacă mereu în sus.",
+ new_event:"Eveniment nou",name:"Nume",colour:"Culoare",outcomes_opt:"Variante de rezultat (opțional)",outcomes_hint:"Separă variantele prin virgulă.",add_event:"Adaugă evenimentul",
+ ph_event:"ex. Pasă cheie",ph_out:"ex. Reușită, Ratată",need_name:"Scrie un nume pentru eveniment.",event_added:"Eveniment adăugat.",
+ templates:"Șabloane",save_tpl:"Salvează setările curente ca șablon",ph_tpl:"ex. U15 campionat",use:"Folosește",no_tpl:"Niciun șablon salvat.",
+ tpl_name:"Scrie un nume pentru șablon.",tpl_saved:"Șablon salvat.",tpl_applied:"Șablon aplicat.",level_applied:"Nivel {0} aplicat.",
+ summary:"Rezumat meci",copy_sum:"Copiază rezumatul",csv:"Jurnal CSV",csv_hint:"Lipește în Excel sau Google Sheets; coloanele se separă automat.",copy_csv:"Copiază CSV",
+ copied:"Copiat.",selected:"Selectat. Apasă lung și alege Copiază.",starters:"Titulari",subs_l:"Rezerve",goals:"Goluri",cards:"Cartonașe",subs:"Schimbări",
+ coach_l:"antrenor",referee_l:"arbitru",pen:"(pen.)",og:"(autogol)",stats_h:"Statistici ({0} – {1})",card_y:"G",card_r:"R",card_2:"G2/R",
+ csv_head:"Minut,Perioada,Echipa,Numar,Jucator,Eveniment,Rezultat,Parte corp,Zona,Jucator 2,Echipa jucator 2,Intra,Incomplet",yes:"da",
+ thirds:["treimea defensivă","treimea defensivă","mijlocul terenului","mijlocul terenului","treimea ofensivă","treimea ofensivă"],lanes:["stânga","centru","dreapta"],
+ ev:{goal:"Gol",pen_goal:"Gol penalty",own_goal:"Autogol",pen_miss:"Penalty ratat",yellow:"Galben",red:"Roșu",sub:"Schimbare",shot:"Șut",save:"Paradă",corner:"Corner",
+  free_kick:"Lov. liberă",foul:"Fault",offside:"Ofsaid",goal_kick:"Lov. de poartă",throw_in:"Aruncare",pass:"Pasă",cross:"Centrare",dribble:"Dribling",tackle:"Tackling",
+  interception:"Interceptare",clearance:"Degajare",loss:"Minge pierdută",second_yellow:"Al doilea galben (eliminat)"},
+ p2:{assist:"Assist",fouled:"Jucător faultat",receiver:"Primitor"},
+ out_:{saved:"Apărat",off:"Pe lângă",post:"Bară",on:"Pe poartă",blocked:"Blocat",ok:"Reușită",fail:"Ratată",okm:"Reușit",failm:"Ratat"},
+ body_:{right:"Picior drept",left:"Picior stâng",head:"Cap",other:"Altă parte"}},
+en:{tab_match:"Match",tab_video:"Video",
+ v_source:"Video source",v_url_ph:"YouTube, Facebook or .mp4 link",v_load:"Load",v_file:"Or open a video file from this device (it stays with you, nothing is uploaded):",
+ v_bad:"Link not recognised. Use YouTube, Facebook or a direct .mp4 link.",
+ v_blocked:"The {0} player could not load. Check your connection and try again, or open a video file from this device.",
+ v_media_err:"The video cannot be played. Check the link or the format (MP4 recommended).",
+ v_reopen:"Reopen the file \u201c{0}\u201d to see the clips.",v_none:"Load a video to link events to clips.",v_loading:"Loading the player…",
+ v_sync:"Sync",v_sync_hint:"Pause the video exactly at the kick-off whistle of the period and tap \u201cHere\u201d. Events logged live on the Match screen line up automatically.",
+ v_here:"Here",v_notset:"not set",v_shift:"Shift all marks",
+ v_need_sync:"Set the 1st half kick-off first (Sync), then tag.",v_need_k:"Set the kick-off for {0} to see this clip.",v_noplayer:"Load a video first.",
+ v_tag:"Tag on video",v_tag_hint:"Tap the event while the video plays. The moment is taken from the tap, then you pick the player.",
+ v_pick:"Pick the player",v_clips:"Clips",v_all_teams:"Both teams",v_all_ev:"All events",v_all_pl:"All players",
+ v_play_all:"Play all ({0})",v_stop:"Stop",v_no_clips:"No clips yet. Tag on the video, or log on the Match screen and set the sync.",
+ v_start:"Start",v_end:"End",v_len:"{0} s before · {1} s after",v_changed:"New video: the sync was reset.",v_nosync:"not synced",tab_log:"Log",tab_setup:"Teams",tab_config:"Settings",tab_export:"Export",
+ start:"Start",pause:"Pause",end_period:"End period",min:"min",home_default:"Home",away_default:"Away",
+ R1:"1st half",R2:"2nd half",P1:"Extra time 1",P2:"Extra time 2",
+ need_roster:"Add at least {0} players for each team on the Teams screen.",go_setup:"Go to Teams",fill_roster:"Complete the squad on the Teams screen.",
+ step_sub:"Tap the player coming off.",step_zone:"Tap the area of the pitch where it happened.",step_player:"Tap the player. Players in the zone are highlighted.",
+ later:"Fill in later",no_player:"No player",cancel:"Cancel",attacks_up:"{0} attacking upwards ↑",
+ swap_btn:"Swap player positions",swap_done:"Done",swap_reset:"Reset to formation",swap_hint:"Tap two players to swap their places.",swapped:"Swapped: #{0} ↔ #{1}",
+ bench:"Substitutes",subs_used:"subs {0}/{1}",no_bench:"No substitutes.",out:"(off)",undo_last:"Undo last",undone:"Undone: {0}",
+ sent_off:"This player has been sent off.",pending_tag:"to complete",result:"Outcome",body:"Body part",none:"None",save:"Save",
+ suggestion:"Suggestion: {0}, from {1}.",sub_out:"Off: {0}",who_in:"Who comes on? ({0})",subs_warn:"The team has already made {0} substitutions (limit: {1}).",no_subs_left:"No substitutes available.",
+ quick_hint:"Choose the event. You can also start with the event, from the bar at the top.",close:"Close",
+ fix_player:"Assign the player",minute_fix:"Correct minute",save_minute:"Save minute",delete:"Delete",bad_minute:"Invalid minute. Use 23 or 45+2.",
+ deleted:"Event deleted.",assigned:"Player assigned.",player_missing:"player not assigned",sub_desc:"On {0} · Off {1}",
+ end_q:"End {0}?",end_desc:"The clock moves to {0} and starts at {1}:00.",end_btn:"End period",last_period:"This is the last period.",
+ log_empty:"No events yet. Pick an event on the Match screen, then the player.",
+ inc_warn:n=>`${n} ${n===1?"event has":"events have"} no player assigned. Tap to complete.`,
+ log_hint:"Tap an event to correct its minute, complete it or delete it.",to_complete:"To complete",
+ match_card:"Match",competition:"Competition",date:"Date",referee:"Referee",venue:"Venue",home:"Home",away:"Away",saved_team:"Saved team",choose:"Choose…",
+ team_name:"Team name",kit:"Kit colour",coach:"Coach",formation:"Formation",players:"Players",
+ players_hint:"One player per line: number, then name (or initials only, for youth teams). The first {0} are starters, in formation order: goalkeeper, defenders, midfielders, forwards. The rest are substitutes.",
+ save_team:"Save team",go_match:"Go to match",new_match:"New match",warn_events:"Note: this match already has events for this team.",
+ team_loaded:"Team loaded.",team_updated:"Team updated.",team_saved:"Team saved.",
+ new_q:"Start a new match?",new_desc:"Events and the clock are cleared. Teams and settings are kept.",delete_match:"Delete match",new_ready:"New match ready.",
+ err_line:"Line {0} (\"{1}\") must start with the shirt number.",err_dup:"Number {0} appears twice.",err_count:"There are {0} players; at least {1} starters are needed.",
+ language:"Language",coverage:"Coverage level",level:"Level {0}",custom_from:"Custom, based on Level {0}. {1}",
+ lv1:"Result: score, scorers, assists, cards, substitutions.",lv2:"Team: plus corners, fouls, shots, offsides and free kicks, without players.",
+ lv3:"Player: the same events, assigned to a player (who took the corner, who committed the foul).",lv4:"Analysis: plus passes, crosses, duels and the pitch zone for every event.",
+ events:"Events",p_none:"No player",p_opt:"Player optional",p_req:"Player required",zone:"Zone",
+ events_hint:"Any change turns the level into \"Custom\". Zones are relative to the team making the action, which always attacks upwards.",
+ new_event:"New event",name:"Name",colour:"Colour",outcomes_opt:"Outcome options (optional)",outcomes_hint:"Separate options with commas.",add_event:"Add event",
+ ph_event:"e.g. Key pass",ph_out:"e.g. Successful, Unsuccessful",need_name:"Enter a name for the event.",event_added:"Event added.",
+ templates:"Templates",save_tpl:"Save the current settings as a template",ph_tpl:"e.g. U15 league",use:"Use",no_tpl:"No saved templates.",
+ tpl_name:"Enter a name for the template.",tpl_saved:"Template saved.",tpl_applied:"Template applied.",level_applied:"Level {0} applied.",
+ summary:"Match summary",copy_sum:"Copy summary",csv:"CSV log",csv_hint:"Paste into Excel or Google Sheets; columns split automatically.",copy_csv:"Copy CSV",
+ copied:"Copied.",selected:"Selected. Long-press and choose Copy.",starters:"Starting XI",subs_l:"Substitutes",goals:"Goals",cards:"Cards",subs:"Substitutions",
+ coach_l:"coach",referee_l:"referee",pen:"(pen.)",og:"(o.g.)",stats_h:"Statistics ({0} – {1})",card_y:"Y",card_r:"R",card_2:"Y2/R",
+ csv_head:"Minute,Period,Team,Number,Player,Event,Outcome,Body part,Zone,Player 2,Player 2 team,On,Incomplete",yes:"yes",
+ thirds:["defensive third","defensive third","middle third","middle third","attacking third","attacking third"],lanes:["left","centre","right"],
+ ev:{goal:"Goal",pen_goal:"Penalty goal",own_goal:"Own goal",pen_miss:"Missed penalty",yellow:"Yellow",red:"Red",sub:"Substitution",shot:"Shot",save:"Save",corner:"Corner",
+  free_kick:"Free kick",foul:"Foul",offside:"Offside",goal_kick:"Goal kick",throw_in:"Throw-in",pass:"Pass",cross:"Cross",dribble:"Dribble",tackle:"Tackle",
+  interception:"Interception",clearance:"Clearance",loss:"Ball lost",second_yellow:"Second yellow (sent off)"},
+ p2:{assist:"Assist",fouled:"Fouled player",receiver:"Receiver"},
+ out_:{saved:"Saved",off:"Off target",post:"Woodwork",on:"On target",blocked:"Blocked",ok:"Successful",fail:"Unsuccessful",okm:"Successful",failm:"Unsuccessful"},
+ body_:{right:"Right foot",left:"Left foot",head:"Head",other:"Other"}}};
+function t(k,...a){const v=DICT[S.lang||"ro"][k]??DICT.ro[k]??k;return typeof v==="function"?v(...a):typeof v==="string"?v.replace(/\{(\d)\}/g,(m,i)=>a[i]):v}
+
+/* ================= Sport: football ================= */
+const SPORT={starters:11,maxSubs:5,
+  periods:[{id:"R1",start:0,len:45},{id:"R2",start:45,len:45},{id:"P1",start:90,len:15},{id:"P2",start:105,len:15}],
+  formations:{"4-4-2":[4,4,2],"4-3-3":[4,3,3],"4-2-3-1":[4,2,3,1],"3-5-2":[3,5,2],"3-4-3":[3,4,3],"5-3-2":[5,3,2]}};
+const BODY=["right","left","head","other"];
+const CATALOG=[
+  {id:"goal",color:"#FFFFFF",scores:"own",body:true,p2:{key:"assist",team:"own"}},
+  {id:"pen_goal",color:"#FFFFFF",scores:"own"},
+  {id:"own_goal",color:"#9AA39D",scores:"opp"},
+  {id:"pen_miss",color:"#9AA39D",outcomes:["saved","off","post"]},
+  {id:"yellow",color:"#F2C230"},{id:"red",color:"#D2352B"},{id:"sub",color:"#3B82C4",sub:true},
+  {id:"shot",color:"#4FA873",body:true,outcomes:["on","off","blocked","post"]},
+  {id:"save",color:"#7FB3D5"},{id:"corner",color:"#E08E3C"},{id:"free_kick",color:"#C77DBA"},
+  {id:"foul",color:"#B5651D",p2:{key:"fouled",team:"opp"}},
+  {id:"offside",color:"#8C7AE6"},{id:"goal_kick",color:"#A0A0A0"},{id:"throw_in",color:"#A0A0A0"},
+  {id:"pass",color:"#5DADE2",outcomes:["ok","fail"],p2:{key:"receiver",team:"own"}},
+  {id:"cross",color:"#48C9B0",outcomes:["ok","fail"]},
+  {id:"dribble",color:"#F1948A",outcomes:["okm","failm"]},{id:"tackle",color:"#AF7AC5",outcomes:["okm","failm"]},
+  {id:"interception",color:"#76D7C4"},{id:"clearance",color:"#BFC9CA"},{id:"loss",color:"#E74C3C"}];
+const DERIVED={second_yellow:{id:"second_yellow",color:"#D2352B"}};
+const CORE=["goal","pen_goal","own_goal","pen_miss","yellow","red","sub"];
+const L2=["shot","save","corner","free_kick","foul","offside","goal_kick"];
+const L4=["pass","cross","dribble","tackle","interception","clearance","loss"];
+const ASSIST_FROM=["corner","free_kick","cross","pass"];
+
+function preset(level){const ev={};
+  for(const d of CATALOG)ev[d.id]={on:false,player:"none",zone:false,outcome:false,body:false,p2:false};
+  for(const id of CORE)Object.assign(ev[id],{on:true,player:"req"});
+  ev.goal.p2=true;
+  if(level>=2){ev.pen_miss.outcome=true;L2.forEach(id=>Object.assign(ev[id],{on:true,player:level>=3?"req":"none",outcome:!!byId(id).outcomes}))}
+  if(level>=3){ev.foul.p2=true;ev.goal_kick.player="opt"}
+  if(level>=4){L4.forEach(id=>Object.assign(ev[id],{on:true,player:"req",outcome:!!byId(id).outcomes}));
+    ev.pass.p2=true;ev.goal.body=true;ev.shot.body=true;for(const id in ev)if(ev[id].on&&id!=="sub")ev[id].zone=true}
+  return ev}
+
+/* ================= Storage ================= */
+const KEY="ssr.v2.state",TKEY="ssr.v1.teams",PKEY="ssr.v2.templates";
+function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
+const blankTeam=(n,c)=>({name:n,color:c,coach:"",formation:"4-4-2",text:""});
+const navLang=(navigator.language||"ro").toLowerCase().startsWith("ro")?"ro":"en";
+function freshState(){const lang=navLang;return{lang,tab:"setup",side:"home",
+  info:{competition:"",date:new Date().toISOString().slice(0,10),venue:"",referee:""},
+  teams:{home:blankTeam(DICT[lang].home_default,"#C8102E"),away:blankTeam(DICT[lang].away_default,"#1D4E9E")},
+  events:[],clock:{p:0,running:false,acc:0,since:0},perm:{home:[],away:[]},config:{level:4,base:4,ev:null,custom:[]}}}
+let S=load(KEY,null);
+if(!S){S=freshState();const old=load("ssr.v1.state",null);
+  if(old){S.info=old.info||S.info;S.teams=old.teams||S.teams;S.clock=old.clock||S.clock;
+    S.events=(old.events||[]).map(e=>({...e,p2:e.assist,s:((e.min||1)-1+(e.add||0))*60}));}}
+if(!S.lang)S.lang=navLang;
+if(!S.perm)S.perm={home:[],away:[]};
+delete S.pos;
+if(!S.config.ev)S.config.ev=preset(S.config.base||4);
+/* older versions stored outcome / body part as Romanian text: convert to keys */
+const RO_OUT={"Apărat":"saved","Pe lângă":"off","Bară":"post","Pe poartă":"on","Blocat":"blocked","Reușită":"ok","Ratată":"fail","Reușit":"okm","Ratat":"failm"};
+const RO_BODY={"Picior drept":"right","Picior stâng":"left","Cap":"head","Altă parte":"other"};
+S.events.forEach(e=>{if(e.outcome&&RO_OUT[e.outcome]&&!(byId(e.t)||{}).custom)e.outcome=RO_OUT[e.outcome];if(e.body&&RO_BODY[e.body])e.body=RO_BODY[e.body]});
+let TEAMS=load(TKEY,[]),TPL=load(PKEY,[]);
+let P=null,SWAP=false,SEL=null;
+
+/* ================= Helpers ================= */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const other=x=>x==="home"?"away":"home";
+function ink(hex){const h=hex.replace("#","");const r=parseInt(h.substr(0,2),16),g=parseInt(h.substr(2,2),16),b=parseInt(h.substr(4,2),16);return(0.299*r+0.587*g+0.114*b)>150?"#111":"#fff"}
+function toast(m){const el=$("#toast");el.textContent=m;el.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>el.classList.remove("show"),2000)}
+function byId(id){return CATALOG.find(e=>e.id===id)||(S&&S.config&&S.config.custom.find(e=>e.id===id))||DERIVED[id]}
+const evLabel=id=>{const d=byId(id);return d&&d.custom?d.label:t("ev")[id]||id};
+const p2Label=d=>t("p2")[d.p2.key];
+const outLabel=(d,v)=>d&&d.custom?v:(t("out_")[v]||v);
+const bodyLabel=v=>t("body_")[v]||v;
+const perLabel=id=>t(id);
+function cfg(id){const k=id==="second_yellow"?"yellow":id;return S.config.ev[k]||{on:false,player:"none"}}
+const allDefs=()=>[...CATALOG,...S.config.custom];
+const activeDefs=()=>allDefs().filter(d=>cfg(d.id).on);
+
+function parsePlayers(text){const out=[],errs=[],seen=new Set();
+  text.split("\n").map(l=>l.trim()).filter(Boolean).forEach((l,i)=>{const m=l.match(/^(\d{1,3})[\s.\-:]+(.+)$/);
+    if(!m){errs.push(t("err_line",i+1,l));return}
+    if(seen.has(m[1])){errs.push(t("err_dup",m[1]));return}
+    seen.add(m[1]);out.push({no:m[1],name:m[2].trim()})});
+  return{players:out,errs}}
+const roster=side=>parsePlayers(S.teams[side].text).players;
+function pname(side,no){const p=roster(side).find(p=>p.no===no);return p?p.name:"?"}
+const plabel=(side,no)=>no?`#${no} ${pname(side,no)}`:t("player_missing");
+
+function lineup(side){const r=roster(side),n=SPORT.starters;
+  const slots=r.slice(0,n).map(p=>p.no),bench=r.slice(n).map(p=>p.no);
+  const out=new Set(),sentOff=new Set(),cameIn=new Set(),yellows={},goals={};let subs=0;
+  for(const e of S.events){if(e.team!==side)continue;
+    if(e.t==="sub"&&e.pid&&e.inPid){const i=slots.indexOf(e.pid);if(i>-1)slots[i]=e.inPid;out.add(e.pid);cameIn.add(e.inPid);subs++}
+    if(e.t==="yellow"&&e.pid)yellows[e.pid]=(yellows[e.pid]||0)+1;
+    if((e.t==="red"||e.t==="second_yellow")&&e.pid)sentOff.add(e.pid);
+    if((e.t==="goal"||e.t==="pen_goal")&&e.pid)goals[e.pid]=(goals[e.pid]||0)+1}
+  return{slots,bench,out,sentOff,cameIn,yellows,goals,subs}}
+function score(){const s={home:0,away:0};for(const e of S.events){const d=byId(e.t);if(d&&d.scores)s[d.scores==="own"?e.team:other(e.team)]++}return s}
+
+/* ================= Clock ================= */
+function elapsed(){const c=S.clock;return c.acc+(c.running?(Date.now()-c.since)/1000:0)}
+function nowMinute(){const p=SPORT.periods[S.clock.p];const m=Math.floor(elapsed()/60);return m>=p.len?{min:p.start+p.len,add:m-p.len+1}:{min:p.start+m+1,add:0}}
+const gameSec=()=>SPORT.periods[S.clock.p].start*60+elapsed();
+const fmtMin=(min,add)=>add?`${min}+${add}'`:`${min}'`;
+const minStr=(min,add)=>add?`${min}+${add}`:`${min}`;
+function parseMin(str){const m=String(str).trim().replace(/'/g,"").match(/^(\d{1,3})(?:\s*\+\s*(\d{1,2}))?$/);return m?{min:+m[1],add:m[2]?+m[2]:0}:null}
+function clockText(){const s=gameSec();return`${String(Math.floor(s/60)).padStart(2,"0")}:${String(Math.floor(s%60)).padStart(2,"0")}`}
+function toggleClock(){const c=S.clock;if(c.running){c.acc=elapsed();c.running=false}else{c.since=Date.now();c.running=true}persist();renderBoard()}
+function periodOfMin(min){let id=SPORT.periods[0].id;for(const p of SPORT.periods)if(min>p.start)id=p.id;return id}
+function nextPeriod(){const ps=SPORT.periods;if(S.clock.p>=ps.length-1){toast(t("last_period"));return}
+  const cur=perLabel(ps[S.clock.p].id),nx=ps[S.clock.p+1];
+  openSheet(`<h2>${esc(t("end_q",cur))}</h2><p>${esc(t("end_desc",perLabel(nx.id),nx.start))}</p>
+  <div class="grid2"><button class="btn" data-x="close">${t("cancel")}</button><button class="btn primary" data-x="np">${t("end_btn")}</button></div>`,
+  {np:()=>{S.clock={p:S.clock.p+1,running:false,acc:0,since:0};persist();closeSheet();renderBoard()}})}
+
+/* ================= Zones (18 zones, own goal at the bottom) ================= */
+const ZX=3,ZW=94/3,ZH=94/6;
+function zoneRect(z){const r=Math.floor((z-1)/3),c=(z-1)%3;return{left:ZX+c*ZW,top:97-(r+1)*ZH,w:ZW,h:ZH,r,c}}
+function zoneName(z){if(!z)return"";const{r,c}=zoneRect(z);return`Z${z} · ${t("thirds")[r]}, ${t("lanes")[c]}`}
+function nearZone(z,p){const R=zoneRect(z);return p.x>=R.left-R.w*.3&&p.x<=R.left+R.w*1.3&&p.y>=R.top-R.h*.6&&p.y<=R.top+R.h*1.6}
+function basePositions(side){const rows=[1,...(SPORT.formations[S.teams[side].formation]||[4,4,2])];const out=[];
+  rows.forEach((n,ri)=>{const y=90-ri*(76/(rows.length-1));for(let j=0;j<n;j++)out.push({x:(j+1)/(n+1)*100,y})});return out}
+/* perm[k] = which formation spot slot k occupies; swapping two players swaps their spots */
+function positions(side){const b=basePositions(side),pm=S.perm[side]||[];return b.map((_,k)=>b[pm[k]??k]||b[k])}
+function swapSlots(side,a,b){const n=basePositions(side).length;const pm=(S.perm[side]&&S.perm[side].length===n)?S.perm[side]:[...Array(n).keys()];
+  [pm[a],pm[b]]=[pm[b],pm[a]];S.perm[side]=pm;persist()}
+
+/* ================= Recording flow: event → (zone) → player → (details) ================= */
+const needZone=()=>P&&cfg(P.t).zone&&P.t!=="sub";
+function startEvent(id){if(roster(S.side).length<SPORT.starters){toast(t("fill_roster"));return}
+  const m=nowMinute();P={t:id,team:S.side,min:m.min,add:m.add,s:gameSec(),zone:null,pid:null};
+  if(cfg(id).player==="none"&&!cfg(id).zone)return proceed();renderMatch()}
+function cancelEvent(){P=null;renderMatch()}
+function chooseZone(z){if(!P)return;P.zone=z;if(cfg(P.t).player==="none"){P.pid=null;return proceed()}renderMatch()}
+function choosePlayer(no,k){
+  if(SWAP){if(SEL===null){SEL=k;renderMatch()}else if(SEL===k){SEL=null;renderMatch()}
+    else{const L=lineup(S.side);swapSlots(S.side,SEL,k);toast(t("swapped",L.slots[SEL],L.slots[k]));SEL=null;renderMatch()}return}
+  const L=lineup(S.side);if(!P)return quickSheet(no);
+  if(L.sentOff.has(no)){toast(t("sent_off"));return}
+  P.pid=no;P.inc=false;proceed()}
+function noPlayer(){if(!P||P.t==="sub")return;P.pid=null;P.inc=cfg(P.t).player==="req";proceed()}
+function proceed(){const c=cfg(P.t),d=byId(P.t);if(d.sub)return subSheet();
+  const needs=(c.outcome&&d.outcomes)||(c.body&&d.body)||(c.p2&&d.p2);
+  if(needs)return detailsSheet({outcome:c.outcome&&d.outcomes?d.outcomes[0]:null,body:null,p2:suggestP2()?.pid||""});commit()}
+function suggestP2(){if(!P||P.t!=="goal")return null;
+  for(let i=S.events.length-1;i>=0;i--){const e=S.events[i];if(e.team!==P.team)continue;
+    if(ASSIST_FROM.includes(e.t)&&e.pid&&e.pid!==P.pid&&(P.s-e.s)<=60)return{pid:e.pid,why:`${evLabel(e.t)} ${fmtMin(e.min,e.add)}`};return null}return null}
+function commit(extra={}){const e={t:P.t,team:P.team,pid:P.pid||null,vt:P.vt??null,min:P.min,add:P.add,s:P.s,zone:P.zone||null,inc:!!P.inc,...extra};
+  const L=lineup(e.team);if(e.t==="yellow"&&e.pid&&L.yellows[e.pid]>=1)e.t="second_yellow";
+  e.period=periodOfMin(e.min);e.id=Date.now()+Math.random().toString(36).slice(2,6);
+  S.events.push(e);persist();P=null;closeSheet();toast(`${evLabel(e.t)} · ${fmtMin(e.min,e.add)}${e.inc?" · "+t("pending_tag"):""}`);render()}
+
+/* ================= Sheets ================= */
+let acts={};
+function openSheet(html,a={}){$("#sheet").innerHTML=html;acts=a;$("#scrim").classList.add("open");$("#sheet").classList.add("open")}
+function closeSheet(){$("#scrim").classList.remove("open");$("#sheet").classList.remove("open")}
+$("#scrim").onclick=closeSheet;
+$("#sheet").addEventListener("click",ev=>{const b=ev.target.closest("[data-x]");if(!b)return;const k=b.dataset.x;if(k==="close")return closeSheet();if(acts[k])acts[k](b.dataset.v,b)});
+function detailsSheet(D){const c=cfg(P.t),d=byId(P.t);
+  let h=`<h2>${esc(evLabel(P.t))} · ${fmtMin(P.min,P.add)}</h2><p>${esc(plabel(P.team,P.pid))}${P.zone?" · "+esc(zoneName(P.zone)):""}</p>`;
+  if(c.outcome&&d.outcomes)h+=`<h4>${t("result")}</h4><div class="seg">${d.outcomes.map(o=>`<button data-x="o" data-v="${esc(o)}" class="${D.outcome===o?"sel":""}">${esc(outLabel(d,o))}</button>`).join("")}</div>`;
+  if(c.body&&d.body)h+=`<h4>${t("body")}</h4><div class="seg">${BODY.map(o=>`<button data-x="b" data-v="${o}" class="${D.body===o?"sel":""}">${esc(bodyLabel(o))}</button>`).join("")}</div>`;
+  if(c.p2&&d.p2){const t2=d.p2.team==="own"?P.team:other(P.team);const L=lineup(t2);const sug=suggestP2();
+    const list=L.slots.filter(n=>!(t2===P.team&&n===P.pid)&&!L.sentOff.has(n));
+    h+=`<h4>${esc(p2Label(d))}</h4>${sug?`<div class="note">${esc(t("suggestion",plabel(t2,sug.pid),sug.why))}</div>`:""}
+    <div class="seg" style="margin-bottom:6px"><button data-x="p" data-v="" class="${!D.p2?"sel":""}">${t("none")}</button></div>
+    <div class="grid2">${list.map(n=>`<button class="ev ${D.p2===n?"sel":sug&&sug.pid===n?"sug":""}" data-x="p" data-v="${esc(n)}"><b>#${esc(n)}</b> ${esc(pname(t2,n))}</button>`).join("")}</div>`}
+  h+=`<div class="grid2" style="margin-top:14px"><button class="btn" data-x="cancel">${t("cancel")}</button><button class="btn primary" data-x="save">${t("save")}</button></div>`;
+  openSheet(h,{o:v=>{D.outcome=v;detailsSheet(D)},b:v=>{D.body=D.body===v?null:v;detailsSheet(D)},p:v=>{D.p2=v;detailsSheet(D)},
+    cancel:()=>{P=null;closeSheet();render()},
+    save:()=>{const x={};if(D.outcome)x.outcome=D.outcome;if(D.body)x.body=D.body;if(D.p2){x.p2=D.p2;x.p2team=d.p2.team==="own"?P.team:other(P.team)}commit(x)}})}
+function subSheet(){const L=lineup(P.team);const avail=L.bench.filter(n=>!L.cameIn.has(n));
+  const warn=L.subs>=SPORT.maxSubs?`<div class="warn">${esc(t("subs_warn",L.subs,SPORT.maxSubs))}</div>`:"";
+  openSheet(`<h2>${esc(t("sub_out",plabel(P.team,P.pid)))}</h2><p>${esc(t("who_in",fmtMin(P.min,P.add)))}</p>${warn}
+   <div class="grid2">${avail.length?avail.map(n=>`<button class="ev" data-x="in" data-v="${esc(n)}"><b>#${esc(n)}</b> ${esc(pname(P.team,n))}</button>`).join(""):`<p>${t("no_subs_left")}</p>`}</div>
+   <button class="btn block" style="margin-top:12px" data-x="cancel">${t("cancel")}</button>`,{in:v=>commit({inPid:v}),cancel:()=>{P=null;closeSheet();render()}})}
+function quickSheet(no){const side=S.side,L=lineup(side);
+  if(L.sentOff.has(no)){openSheet(`<h2>${esc(plabel(side,no))}</h2><p>${t("sent_off")}</p><button class="btn block" data-x="close">${t("close")}</button>`);return}
+  openSheet(`<h2>${esc(plabel(side,no))}</h2><p>${t("quick_hint")}</p>
+   <div class="grid2">${activeDefs().filter(d=>cfg(d.id).player!=="none").map(d=>`<button class="ev" data-x="ev" data-v="${d.id}"><i style="background:${d.color}"></i>${esc(evLabel(d.id))}</button>`).join("")}</div>`,
+  {ev:id=>{const m=nowMinute();P={t:id,team:side,min:m.min,add:m.add,s:gameSec(),zone:null,pid:no};closeSheet();proceed()}})}
+function eventSheet(id){const e=S.events.find(x=>x.id===id);if(!e)return;const d=describe(e);
+  const fix=e.inc?`<h4>${t("fix_player")}</h4><div class="grid2">${roster(e.team).map(p=>`<button class="ev" data-x="pick" data-v="${esc(p.no)}"><b>#${esc(p.no)}</b> ${esc(p.name)}</button>`).join("")}</div>`:"";
+  openSheet(`<h2>${esc(d.title)} · ${fmtMin(e.min,e.add)}</h2><p>${esc(d.detail)}</p>
+   <div class="minute"><label for="em" style="margin:0">${t("minute_fix")}</label><input id="em" value="${minStr(e.min,e.add)}"></div>
+   <div class="grid2"><button class="btn" data-x="save">${t("save_minute")}</button><button class="btn danger" data-x="del">${t("delete")}</button></div>${fix}`,
+  {save:()=>{const m=parseMin($("#em").value);if(!m)return toast(t("bad_minute"));e.min=m.min;e.add=m.add;e.period=periodOfMin(m.min);e.s=(m.min-1+m.add)*60;persist();closeSheet();render()},
+   del:()=>{S.events=S.events.filter(x=>x.id!==id);persist();closeSheet();render();toast(t("deleted"))},
+   pick:v=>{e.pid=v;e.inc=false;persist();closeSheet();render();toast(t("assigned"))}})}
+function describe(e){const d=byId(e.t);let det=e.pid||cfg(e.t).player!=="none"?plabel(e.team,e.pid):S.teams[e.team].name;
+  if(e.t==="sub")det=t("sub_desc",plabel(e.team,e.inPid),plabel(e.team,e.pid));
+  const parts=[det];if(e.outcome)parts.push(outLabel(d,e.outcome));if(e.body)parts.push(bodyLabel(e.body));
+  if(e.p2)parts.push(`${d&&d.p2?p2Label(d).toLowerCase():""} ${plabel(e.p2team||e.team,e.p2)}`.trim());
+  if(e.zone)parts.push(zoneName(e.zone));return{title:evLabel(e.t),detail:parts.join(" · ")}}
+
+/* ================= Render ================= */
+function renderBoard(){const s=score(),h=S.teams.home,a=S.teams.away,p=SPORT.periods[S.clock.p],m=nowMinute();
+  $("#board").innerHTML=`<div class="score"><div class="tname"><i class="swatch" style="background:${h.color}"></i><span>${esc(h.name)}</span></div>
+   <div class="digits">${s.home}–${s.away}</div><div class="tname away"><span>${esc(a.name)}</span><i class="swatch" style="background:${a.color}"></i></div></div>
+   <div class="clockrow"><div><div class="clock" id="clk">${clockText()}</div><div class="period" id="per">${esc(perLabel(p.id))} · ${t("min")} ${fmtMin(m.min,m.add)}</div></div>
+   <div class="cbtns"><button class="cbtn ${S.clock.running?"":"go"}" id="ss">${S.clock.running?t("pause"):t("start")}</button><button class="cbtn" id="np">${t("end_period")}</button></div></div>`;
+  $("#ss").onclick=toggleClock;$("#np").onclick=nextPeriod}
+function renderMatch(){const V=$("#view");
+  if(roster("home").length<SPORT.starters||roster("away").length<SPORT.starters){
+    V.innerHTML=`<p class="empty">${esc(t("need_roster",SPORT.starters))}</p><button class="btn primary block" id="gs">${t("go_setup")}</button>`;$("#gs").onclick=()=>setTab("setup");return}
+  if(P&&P.team!==S.side)S.side=P.team;
+  const side=S.side,T=S.teams[side],L=lineup(side),pos=positions(side);
+  const recent=S.events.slice(-3).reverse().map(e=>`<span class="${e.inc?"inc":""}">${fmtMin(e.min,e.add)} ${esc(evLabel(e.t))}${e.pid?" #"+esc(e.pid):""}</span>`).join("");
+  let top;const zNeed=needZone();
+  if(P){const d=byId(P.t);const step=d.sub?t("step_sub"):zNeed&&!P.zone?t("step_zone"):t("step_player");
+    top=`<div class="banner"><div class="top"><b><i class="dot" style="display:inline-block;background:${d.color};margin-right:6px"></i>${esc(evLabel(P.t))} · ${esc(T.name)}</b>
+      <input id="pm" value="${minStr(P.min,P.add)}" aria-label="${t("min")}"></div>
+      <div class="step">${P.zone?esc(zoneName(P.zone))+" · ":""}${step}</div>
+      <div class="acts">${d.sub?"":`<button id="np2">${cfg(P.t).player==="req"?t("later"):t("no_player")}</button>`}<button id="cx">${t("cancel")}</button></div></div>`}
+  else if(SWAP){top=`<div class="banner"><div class="top"><b>${t("swap_btn")}</b></div><div class="step">${t("swap_hint")}</div>
+      <div class="acts"><button id="sd">${t("swap_done")}</button><button id="rp">${t("swap_reset")}</button></div></div>`}
+  else{const defs=activeDefs();const core=defs.filter(d=>CORE.includes(d.id)),rest=defs.filter(d=>!CORE.includes(d.id));
+    top=`<div class="evbar">${[...core,...rest].map(d=>`<button class="${CORE.includes(d.id)?"core":""}" data-ev="${d.id}"><i style="background:${d.color}"></i>${esc(evLabel(d.id))}</button>`).join("")}</div>`}
+  const zones=zNeed?Array.from({length:18},(_,i)=>{const z=i+1,R=zoneRect(z);
+    return`<button class="zcell ${P.zone===z?"on":""}" data-z="${z}" style="left:${R.left}%;top:${R.top}%;width:${R.w}%;height:${R.h}%" aria-label="${esc(zoneName(z))}"><span>${z}</span></button>`}).join(""):"";
+  let pl="";L.slots.forEach((no,k)=>{if(!no)return;const p=pos[k];const off=L.sentOff.has(no);let cls=off?"off":"";
+    if(P&&zNeed){if(!P.zone)cls+=" dim";else cls+=nearZone(P.zone,p)?" hot":" dim"}
+    if(SWAP&&SEL===k)cls+=" hot";if(SWAP&&SEL!==null&&SEL!==k)cls+="";
+    const tag=off?`<i class="tag" style="background:var(--red)"></i>`:L.yellows[no]?`<i class="tag" style="background:var(--yellow)"></i>`:"";
+    const g=L.goals[no]?`<span class="ball">${L.goals[no]>1?L.goals[no]+"×":"⚽"}</span>`:"";
+    pl+=`<div class="pl ${cls}" style="left:${p.x}%;top:${p.y}%"><button class="shirt" data-p="${esc(no)}" data-k="${k}" style="background:${T.color};color:${ink(T.color)}" aria-label="${esc(plabel(side,no))}">${esc(no)}${tag}${g}</button><span class="nm">${esc(pname(side,no))}</span></div>`});
+  const bench=[...L.bench.filter(n=>!L.cameIn.has(n)).map(n=>`<span class="chip"><b>${esc(n)}</b>${esc(pname(side,n))}</span>`),
+    ...[...L.out].map(n=>`<span class="chip used"><b>${esc(n)}</b>${esc(pname(side,n))} ${t("out")}</span>`)].join("");
+  V.innerHTML=`<div class="toggle">${["home","away"].map(x=>`<button data-side="${x}" aria-pressed="${x===side}" ${P||SWAP?"disabled":""}><i class="swatch" style="background:${S.teams[x].color}"></i>${esc(S.teams[x].name)}</button>`).join("")}</div>
+   ${S.events.length&&!P&&!SWAP?`<div class="recent">${recent}<button id="undo">${t("undo_last")}</button></div>`:""}
+   ${top}
+   <div class="pitch ${SWAP?"swapping":""} ${zNeed&&!P.zone?"picking":""}"><i class="ln out"></i><i class="ln half"></i><i class="ln circle"></i><i class="ln boxB"></i><i class="ln boxT"></i><i class="ln sixB"></i><i class="ln sixT"></i>
+    <span class="dir">${esc(t("attacks_up",T.name))}</span>${zones}${pl}</div>
+   ${P||SWAP?"":`<div class="row"><button class="btn sm" id="sw">${t("swap_btn")}</button></div>
+   <div class="sectionh">${t("bench")} <small>${t("subs_used",L.subs,SPORT.maxSubs)}</small></div><div class="bench">${bench||`<span class="hint">${t("no_bench")}</span>`}</div>`}`;
+  V.querySelectorAll("[data-side]").forEach(b=>b.onclick=()=>{S.side=b.dataset.side;persist();renderMatch()});
+  V.querySelectorAll("[data-ev]").forEach(b=>b.onclick=()=>startEvent(b.dataset.ev));
+  V.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>chooseZone(+b.dataset.z));
+  V.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>choosePlayer(b.dataset.p,+b.dataset.k));
+  const on=(id,f)=>{const el=$(id);if(el)el.onclick=f};
+  on("#undo",()=>{const e=S.events.pop();persist();render();if(e)toast(t("undone",evLabel(e.t)))});
+  on("#cx",cancelEvent);on("#np2",noPlayer);
+  on("#sw",()=>{SWAP=true;SEL=null;renderMatch()});on("#sd",()=>{SWAP=false;SEL=null;renderMatch()});
+  on("#rp",()=>{S.perm[side]=[];SEL=null;persist();renderMatch()});
+  const pm=$("#pm");if(pm)pm.onchange=()=>{const m=parseMin(pm.value);if(!m){toast(t("bad_minute"));pm.value=minStr(P.min,P.add);return}P.min=m.min;P.add=m.add;P.s=(m.min-1+m.add)*60}}
+
+function sortedEvents(){const o=Object.fromEntries(SPORT.periods.map((p,i)=>[p.id,i]));
+  return S.events.map((e,i)=>({e,i})).sort((a,b)=>(o[a.e.period]-o[b.e.period])||(a.e.min-b.e.min)||(a.e.add-b.e.add)||(a.i-b.i)).map(x=>x.e)}
+function renderLog(){const ev=sortedEvents();const inc=S.events.filter(e=>e.inc).length;
+  if(!ev.length){$("#view").innerHTML=`<p class="empty">${t("log_empty")}</p>`;return}
+  let lastP=null;
+  $("#view").innerHTML=`${inc?`<div class="warn" style="margin-top:12px">${esc(t("inc_warn",inc))}</div>`:""}
+   <ul class="log">${ev.map(e=>{const d=describe(e);
+    const ph=e.period!==lastP?`<li class="ph"><span class="sectionh" style="margin:0">${esc(perLabel(e.period))}</span></li>`:"";lastP=e.period;
+    return ph+`<li><button data-e="${e.id}"><span class="m">${fmtMin(e.min,e.add)}</span><span><span class="t"><i class="stripe" style="background:${S.teams[e.team].color}"></i>${esc(d.title)}</span><br><span class="d">${esc(d.detail)}</span>${e.inc?`<br><span class="i">${t("to_complete")}</span>`:""}</span></button></li>`}).join("")}</ul>
+   <p class="hint">${t("log_hint")}</p>`;
+  $("#view").querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>eventSheet(b.dataset.e))}
+
+function langCard(){return`<div class="card"><h3>${t("language")} / ${S.lang==="ro"?"Language":"Limbă"}</h3>
+  <div class="seg"><button data-lang="ro" class="${S.lang==="ro"?"sel":""}">Română</button><button data-lang="en" class="${S.lang==="en"?"sel":""}">English</button></div></div>`}
+function bindLang(){$("#view").querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>setLang(b.dataset.lang))}
+function setLang(l){const prev=S.lang;S.lang=l;
+  for(const side of["home","away"]){const d=DICT[prev][side+"_default"];if(S.teams[side].name===d)S.teams[side].name=DICT[l][side+"_default"]}
+  document.documentElement.lang=l;persist();render()}
+function teamCard(side){const T=S.teams[side];const opts=TEAMS.map((x,i)=>`<option value="${i}">${esc(x.name)}</option>`).join("");
+  return`<div class="card"><h3><i class="swatch" style="background:${T.color}"></i>${t(side)}</h3>
+   ${TEAMS.length?`<label>${t("saved_team")}</label><select data-load="${side}"><option value="">${t("choose")}</option>${opts}</select>`:""}
+   <div class="two"><div><label>${t("team_name")}</label><input type="text" data-f="${side}.name" value="${esc(T.name)}"></div><div><label>${t("kit")}</label><input type="color" data-f="${side}.color" value="${T.color}"></div></div>
+   <div class="two"><div><label>${t("coach")}</label><input type="text" data-f="${side}.coach" value="${esc(T.coach)}"></div>
+   <div><label>${t("formation")}</label><select data-f="${side}.formation">${Object.keys(SPORT.formations).map(f=>`<option ${f===T.formation?"selected":""}>${f}</option>`).join("")}</select></div></div>
+   <label>${t("players")}</label><textarea data-f="${side}.text" placeholder="1 Popescu&#10;2 Ionescu&#10;…">${esc(T.text)}</textarea>
+   <div class="hint">${esc(t("players_hint",SPORT.starters))}</div>
+   <div class="err" id="err-${side}"></div><div class="row"><button class="btn" data-save="${side}">${t("save_team")}</button></div></div>`}
+function renderSetup(){const I=S.info;
+  $("#view").innerHTML=`${langCard()}<div class="card"><h3>${t("match_card")}</h3><label>${t("competition")}</label><input type="text" data-i="competition" value="${esc(I.competition)}">
+   <div class="two"><div><label>${t("date")}</label><input type="date" data-i="date" value="${esc(I.date)}"></div><div><label>${t("referee")}</label><input type="text" data-i="referee" value="${esc(I.referee)}"></div></div>
+   <label>${t("venue")}</label><input type="text" data-i="venue" value="${esc(I.venue)}"></div>
+   ${teamCard("home")}${teamCard("away")}
+   <div class="row"><button class="btn primary" id="go" style="flex:1">${t("go_match")}</button><button class="btn danger" id="reset">${t("new_match")}</button></div>`;
+  const V=$("#view");bindLang();
+  V.querySelectorAll("[data-i]").forEach(el=>el.oninput=()=>{S.info[el.dataset.i]=el.value;persist()});
+  V.querySelectorAll("[data-f]").forEach(el=>{const[side,f]=el.dataset.f.split(".");
+    const h=()=>{if(f==="text"&&S.events.some(e=>e.team===side)&&!el.dataset.w){el.dataset.w=1;toast(t("warn_events"))}
+      S.teams[side][f]=el.value;if(f==="formation"||f==="text")S.perm[side]=[];persist();renderBoard();validate(side)};el.oninput=h;el.onchange=h});
+  V.querySelectorAll("[data-load]").forEach(el=>el.onchange=()=>{if(el.value==="")return;S.teams[el.dataset.load]={...TEAMS[+el.value]};S.perm[el.dataset.load]=[];persist();render();toast(t("team_loaded"))});
+  V.querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>{const T=S.teams[b.dataset.save];const i=TEAMS.findIndex(x=>x.name.toLowerCase()===T.name.toLowerCase());
+    if(i>-1)TEAMS[i]={...T};else TEAMS.push({...T});store(TKEY,TEAMS);render();toast(i>-1?t("team_updated"):t("team_saved"))});
+  $("#go").onclick=()=>{if(validate("home")&validate("away"))setTab("match")};
+  $("#reset").onclick=()=>openSheet(`<h2>${t("new_q")}</h2><p>${t("new_desc")}</p>
+   <div class="grid2"><button class="btn" data-x="close">${t("cancel")}</button><button class="btn danger" data-x="ok">${t("delete_match")}</button></div>`,
+   {ok:()=>{S.events=[];S.clock={p:0,running:false,acc:0,since:0};P=null;persist();closeSheet();render();toast(t("new_ready"))}});
+  validate("home");validate("away")}
+function validate(side){const{players,errs}=parsePlayers(S.teams[side].text);
+  if(players.length<SPORT.starters)errs.push(t("err_count",players.length,SPORT.starters));
+  const el=$("#err-"+side);if(el)el.innerHTML=errs.map(esc).join("<br>");return!errs.length}
+
+/* ================= Settings ================= */
+function renderConfig(){const C=S.config;const lv=C.level;
+  const rows=allDefs().map(d=>{const c=C.ev[d.id]||(C.ev[d.id]={on:false,player:"none",zone:false,outcome:false,body:false,p2:false});const core=CORE.includes(d.id);
+    return`<div class="evrow ${c.on?"":"offrow"}"><div class="h"><label><input type="checkbox" data-c="${d.id}.on" ${c.on?"checked":""} ${core?"disabled":""}><i class="dot" style="background:${d.color}"></i>${esc(evLabel(d.id))}</label>
+     ${d.custom?`<button class="btn sm danger" data-del="${d.id}">${t("delete")}</button>`:""}</div>
+     ${c.on?`<div class="opts"><select data-c="${d.id}.player" ${core?"disabled":""}>${[["none","p_none"],["opt","p_opt"],["req","p_req"]].map(([v,l])=>`<option value="${v}" ${c.player===v?"selected":""}>${t(l)}</option>`).join("")}</select>
+      ${d.id!=="sub"?`<label class="tick"><input type="checkbox" data-c="${d.id}.zone" ${c.zone?"checked":""}>${t("zone")}</label>`:""}
+      ${d.outcomes?`<label class="tick"><input type="checkbox" data-c="${d.id}.outcome" ${c.outcome?"checked":""}>${t("result")}</label>`:""}
+      ${d.body?`<label class="tick"><input type="checkbox" data-c="${d.id}.body" ${c.body?"checked":""}>${t("body")}</label>`:""}
+      ${d.p2?`<label class="tick"><input type="checkbox" data-c="${d.id}.p2" ${c.p2?"checked":""}>${esc(p2Label(d))}</label>`:""}</div>`:""}</div>`}).join("");
+  $("#view").innerHTML=`${langCard()}<div class="card"><h3>${t("coverage")}</h3>
+   <div class="levels">${[1,2,3,4].map(n=>`<button data-lv="${n}" class="${lv===n?"sel":""}">${t("level",n)}</button>`).join("")}</div>
+   <p class="hint" style="margin-top:8px">${lv==="custom"?esc(t("custom_from",C.base,t("lv"+C.base))):esc(t("lv"+lv))}</p></div>
+   <div class="card"><h3>${t("events")}</h3>${rows}<p class="hint">${t("events_hint")}</p></div>
+   <div class="card"><h3>${t("new_event")}</h3><div class="two"><div><label>${t("name")}</label><input type="text" id="cn" placeholder="${esc(t("ph_event"))}"></div><div><label>${t("colour")}</label><input type="color" id="cc" value="#2E86C1"></div></div>
+   <label>${t("outcomes_opt")}</label><input type="text" id="co" placeholder="${esc(t("ph_out"))}"><div class="hint">${t("outcomes_hint")}</div>
+   <div class="row"><button class="btn primary" id="cadd">${t("add_event")}</button></div></div>
+   <div class="card"><h3>${t("templates")}</h3><label>${t("save_tpl")}</label><div class="row" style="margin-top:0"><input type="text" id="tn" placeholder="${esc(t("ph_tpl"))}" style="flex:1"><button class="btn" id="tsave">${t("save")}</button></div>
+   ${TPL.map((x,i)=>`<div class="tpl"><span>${esc(x.name)}</span><span class="row" style="margin:0"><button class="btn sm" data-tl="${i}">${t("use")}</button><button class="btn sm danger" data-td="${i}">${t("delete")}</button></span></div>`).join("")||`<p class="hint">${t("no_tpl")}</p>`}</div>`;
+  const V=$("#view");bindLang();
+  V.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{const n=+b.dataset.lv;const ev=preset(n);
+    C.custom.forEach(d=>ev[d.id]=C.ev[d.id]||{on:true,player:"opt",zone:n>=4,outcome:!!d.outcomes,body:false,p2:false});
+    S.config={...C,level:n,base:n,ev};persist();renderConfig();toast(t("level_applied",n))});
+  V.querySelectorAll("[data-c]").forEach(el=>el.onchange=()=>{const[id,f]=el.dataset.c.split(".");
+    C.ev[id][f]=el.type==="checkbox"?el.checked:el.value;if(C.level!=="custom"){C.base=C.level;C.level="custom"}persist();renderConfig()});
+  V.querySelectorAll("[data-del]").forEach(b=>b.onclick=()=>{C.custom=C.custom.filter(d=>d.id!==b.dataset.del);delete C.ev[b.dataset.del];persist();renderConfig()});
+  $("#cadd").onclick=()=>{const name=$("#cn").value.trim();if(!name)return toast(t("need_name"));
+    const outs=$("#co").value.split(",").map(s=>s.trim()).filter(Boolean);const id="c_"+Date.now().toString(36);
+    C.custom.push({id,label:name,color:$("#cc").value,custom:true,outcomes:outs.length?outs:null});
+    C.ev[id]={on:true,player:"opt",zone:(C.base||4)>=4,outcome:outs.length>0,body:false,p2:false};
+    if(C.level!=="custom"){C.base=C.level;C.level="custom"}persist();renderConfig();toast(t("event_added"))};
+  $("#tsave").onclick=()=>{const n=$("#tn").value.trim();if(!n)return toast(t("tpl_name"));
+    const i=TPL.findIndex(x=>x.name.toLowerCase()===n.toLowerCase());const tp={name:n,config:JSON.parse(JSON.stringify(C))};
+    if(i>-1)TPL[i]=tp;else TPL.push(tp);store(PKEY,TPL);renderConfig();toast(t("tpl_saved"))};
+  V.querySelectorAll("[data-tl]").forEach(b=>b.onclick=()=>{S.config=JSON.parse(JSON.stringify(TPL[+b.dataset.tl].config));persist();renderConfig();toast(t("tpl_applied"))});
+  V.querySelectorAll("[data-td]").forEach(b=>b.onclick=()=>{TPL.splice(+b.dataset.td,1);store(PKEY,TPL);renderConfig()})}
+
+/* ================= Export ================= */
+function exportData(){const I=S.info,h=S.teams.home,a=S.teams.away,s=score(),ev=sortedEvents();
+  const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+  const csv=[t("csv_head")].concat(ev.map(e=>{const t2=e.p2team||e.team,d=byId(e.t);
+    return[fmtMin(e.min,e.add),perLabel(e.period),S.teams[e.team].name,e.pid||"",e.pid?pname(e.team,e.pid):"",evLabel(e.t),e.outcome?outLabel(d,e.outcome):"",e.body?bodyLabel(e.body):"",e.zone?"Z"+e.zone:"",
+      e.p2?`#${e.p2} ${pname(t2,e.p2)}`:"",e.p2?S.teams[t2].name:"",e.inPid?`#${e.inPid} ${pname(e.team,e.inPid)}`:"",e.inc?t("yes"):""].map(q).join(",")})).join("\n");
+  const pick=(side,f)=>ev.filter(e=>e.team===side&&f(e));
+  const line=side=>{const g=ev.filter(e=>(e.team===side&&(e.t==="goal"||e.t==="pen_goal"))||(e.team===other(side)&&e.t==="own_goal"))
+      .map(e=>`${e.pid?pname(e.team,e.pid):"?"} ${fmtMin(e.min,e.add)}${e.t==="pen_goal"?" "+t("pen"):""}${e.t==="own_goal"?" "+t("og"):""}${e.t==="goal"&&e.p2?` [assist ${pname(e.team,e.p2)}]`:""}`);
+    const c=pick(side,e=>["yellow","red","second_yellow"].includes(e.t)).map(e=>`${e.pid?pname(side,e.pid):"?"} ${fmtMin(e.min,e.add)} (${e.t==="yellow"?t("card_y"):e.t==="red"?t("card_r"):t("card_2")})`);
+    const sb=pick(side,e=>e.t==="sub").map(e=>`${fmtMin(e.min,e.add)} ${pname(side,e.inPid)} ↔ ${pname(side,e.pid)}`);const r=roster(side);
+    return`${S.teams[side].name}${S.teams[side].coach?` (${t("coach_l")}: ${S.teams[side].coach})`:""}
+${t("starters")}: ${r.slice(0,SPORT.starters).map(p=>`${p.no} ${p.name}`).join(", ")}
+${t("subs_l")}: ${r.slice(SPORT.starters).map(p=>`${p.no} ${p.name}`).join(", ")||"-"}
+${t("goals")}: ${g.join("; ")||"-"}
+${t("cards")}: ${c.join("; ")||"-"}
+${t("subs")}: ${sb.join("; ")||"-"}`};
+  const stats=allDefs().filter(d=>!["goal","pen_goal","own_goal","yellow","red","sub"].includes(d.id)).map(d=>{
+    const n=side=>S.events.filter(e=>e.team===side&&e.t===d.id);const H=n("home"),A=n("away");if(!H.length&&!A.length)return null;
+    let l=`${evLabel(d.id)}: ${H.length} – ${A.length}`;
+    if(d.outcomes){const o=d.outcomes[0];l+=` (${outLabel(d,o)}: ${H.filter(e=>e.outcome===o).length} – ${A.filter(e=>e.outcome===o).length})`}return l}).filter(Boolean);
+  const sum=`${h.name} ${s.home}–${s.away} ${a.name}
+${[I.competition,I.date,I.venue,I.referee?`${t("referee_l")} ${I.referee}`:""].filter(Boolean).join(", ")}
+
+${line("home")}
+
+${line("away")}${stats.length?`
+
+${t("stats_h",h.name,a.name)}
+${stats.join("\n")}`:""}`;
+  return{csv,sum}}
+function renderExport(){const{csv,sum}=exportData();
+  $("#view").innerHTML=`<div class="card"><h3>${t("summary")}</h3><textarea id="sum" readonly>${esc(sum)}</textarea><div class="row"><button class="btn primary" data-copy="sum">${t("copy_sum")}</button></div></div>
+   <div class="card"><h3>${t("csv")}</h3><textarea id="csv" readonly>${esc(csv)}</textarea><div class="hint">${t("csv_hint")}</div>
+   <div class="row"><button class="btn primary" data-copy="csv">${t("copy_csv")}</button></div></div>`;
+  $("#view").querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{const ta=$("#"+b.dataset.copy);
+    try{await navigator.clipboard.writeText(ta.value);toast(t("copied"))}catch(e){ta.focus();ta.select();toast(t("selected"))}})}
+
+/* ================= Video: one event log → clips ================= */
+const VPRE={goal:30,pen_goal:30,own_goal:30,pen_miss:20,red:20,second_yellow:20},VPOST={goal:10,pen_goal:10,own_goal:10};
+const clipPre=e=>e.vpre??VPRE[e.t]??10,clipPost=e=>e.vpost??VPOST[e.t]??5;
+if(!S.video)S.video={src:"",url:"",id:"",file:null,k:{}};
+if(!S.video.k)S.video.k={};
+let VP=null,VFILE=null,VQ=[],VCUR=null,VSTOP=null,VF={team:"",ev:"",pid:""};
+const fmtT=x=>{x=Math.max(0,Math.floor(x||0));const h=Math.floor(x/3600),m=Math.floor(x%3600/60),s=x%60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")};
+const parseT=str=>{const p=String(str).trim().split(":").map(Number);if(!p.length||p.some(n=>isNaN(n)||n<0))return null;return p.reduce((a,n)=>a*60+n,0)};
+function parseVideo(u){u=u.trim();let m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|live\/|shorts\/|embed\/))([\w-]{11})/);
+  if(m)return{src:"yt",id:m[1],url:u};
+  if(/(^|\/\/|\.)(facebook\.com|fb\.watch)\//i.test(u))return{src:"fb",id:"",url:u};
+  if(/^https?:\/\/\S+\.(mp4|webm|m4v|mov)(\?\S*)?$/i.test(u)||/^https?:\/\/(www\.)?dropbox\.com\//i.test(u))return{src:"mp4",id:"",url:u.replace(/([?&])dl=0/,"$1raw=1")};
+  return null}
+function vmsg(text){$("#vplayer").innerHTML=`<div class="vmsg">${esc(text)}</div>`}
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.async=true;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+function html5(src){$("#vplayer").innerHTML=`<video controls playsinline preload="metadata"></video>`;const v=$("#vplayer video");
+  v.onerror=()=>vmsg(t("v_media_err"));v.src=src;
+  return{get:()=>v.currentTime||0,seek:x=>{v.currentTime=x},play:()=>{const p=v.play();if(p)p.catch(()=>{})},pause:()=>v.pause()}}
+let ytReady=null;
+function ytPlayer(id){vmsg(t("v_loading"));const a={get:()=>0,seek:()=>{},play:()=>{},pause:()=>{}};
+  ytReady=ytReady||new Promise((ok,no)=>{window.onYouTubeIframeAPIReady=ok;loadScript("https://www.youtube.com/iframe_api").catch(no);setTimeout(()=>no(),9000)});
+  ytReady.then(()=>{$("#vplayer").innerHTML=`<div id="ytp"></div>`;
+    const p=new YT.Player("ytp",{videoId:id,playerVars:{playsinline:1,rel:0,modestbranding:1}});
+    Object.assign(a,{get:()=>p.getCurrentTime?p.getCurrentTime():0,seek:x=>p.seekTo&&p.seekTo(x,true),play:()=>p.playVideo&&p.playVideo(),pause:()=>p.pauseVideo&&p.pauseVideo()})})
+   .catch(()=>{ytReady=null;vmsg(t("v_blocked","YouTube"))});return a}
+let fbReady=null;
+function fbPlayer(url){vmsg(t("v_loading"));const a={get:()=>0,seek:()=>{},play:()=>{},pause:()=>{}};
+  fbReady=fbReady||new Promise((ok,no)=>{window.fbAsyncInit=()=>{FB.init({xfbml:false,version:"v19.0"});ok()};
+    loadScript("https://connect.facebook.net/"+(S.lang==="ro"?"ro_RO":"en_US")+"/sdk.js").catch(no);setTimeout(()=>no(),9000)});
+  fbReady.then(()=>{$("#vplayer").innerHTML=`<div><div class="fb-video" data-href="${esc(url)}" data-allowfullscreen="true" data-width="auto"></div></div>`;
+    FB.Event.subscribe("xfbml.ready",msg=>{if(msg.type!=="video")return;const p=msg.instance;
+      Object.assign(a,{get:()=>p.getCurrentPosition()||0,seek:x=>p.seek(x),play:()=>p.play(),pause:()=>p.pause()})});
+    FB.XFBML.parse($("#vplayer"))})
+   .catch(()=>{fbReady=null;vmsg(t("v_blocked","Facebook"))});return a}
+function mountVideo(){const V=S.video;VP=null;
+  if(V.src==="yt")VP=ytPlayer(V.id);else if(V.src==="fb")VP=fbPlayer(V.url);else if(V.src==="mp4")VP=html5(V.url);
+  else if(V.src==="file"){if(VFILE)VP=html5(URL.createObjectURL(VFILE));else vmsg(t("v_reopen",V.file?V.file.name:""))}
+  else vmsg(t("v_none"))}
+function setSource(next){const V=S.video;const same=V.src===next.src&&(next.src==="file"?V.file&&next.file&&V.file.name===next.file.name&&V.file.size===next.file.size:V.url===next.url);
+  if(!same&&Object.keys(V.k).length){V.k={};S.events.forEach(e=>{delete e.vt});toast(t("v_changed"))}
+  S.video={...next,k:V.k};persist();stopClip();mountVideo();renderVideo()}
+/* video time ↔ match time */
+function eventVT(e){if(e.vt!=null)return e.vt;const k=S.video.k[e.period];if(k==null)return null;const p=SPORT.periods.find(p=>p.id===e.period);return k+(e.s-p.start*60)}
+function periodAtVT(vt){let best=null;SPORT.periods.forEach((p,i)=>{const k=S.video.k[p.id];if(k!=null&&k<=vt)best=i});return best}
+function minuteAtVT(vt){const i=periodAtVT(vt);if(i==null)return null;const p=SPORT.periods[i],el=vt-S.video.k[p.id],m=Math.floor(el/60);
+  return{s:p.start*60+el,...(m>=p.len?{min:p.start+p.len,add:m-p.len+1}:{min:p.start+m+1,add:0})}}
+/* tagging on video */
+function vTag(id){if(!VP)return toast(t("v_noplayer"));if(roster(S.side).length<SPORT.starters)return toast(t("fill_roster"));
+  const vt=VP.get(),m=minuteAtVT(vt);if(!m)return toast(t("v_need_sync"));
+  P={t:id,team:S.side,min:m.min,add:m.add,s:m.s,zone:null,pid:null,vt};
+  if(cfg(id).player==="none")return proceed();vPickSheet()}
+function vPickSheet(){const L=lineup(P.team),d=byId(P.t);const list=L.slots.filter(n=>n&&!L.sentOff.has(n));
+  openSheet(`<h2>${esc(evLabel(P.t))} · ${fmtMin(P.min,P.add)}</h2><p>${esc(S.teams[P.team].name)} · ${d.sub?t("step_sub"):t("v_pick")}</p>
+   <div class="grid2">${list.map(n=>`<button class="ev" data-x="pp" data-v="${esc(n)}"><b>#${esc(n)}</b> ${esc(pname(P.team,n))}</button>`).join("")}</div>
+   <div class="grid2" style="margin-top:12px">${d.sub?"":`<button class="btn" data-x="np">${cfg(P.t).player==="req"?t("later"):t("no_player")}</button>`}<button class="btn" data-x="cancel">${t("cancel")}</button></div>`,
+  {pp:v=>{P.pid=v;P.inc=false;proceed()},np:()=>{P.pid=null;P.inc=cfg(P.t).player==="req";proceed()},cancel:()=>{P=null;closeSheet()}})}
+/* clip playback */
+function vClips(){return sortedEvents().filter(e=>(!VF.team||e.team===VF.team)&&(!VF.ev||e.t===VF.ev)&&(!VF.pid||(e.team+"|"+e.pid)===VF.pid||(e.p2&&(e.p2team||e.team)+"|"+e.p2===VF.pid)||(e.inPid&&e.team+"|"+e.inPid===VF.pid)))}
+function playClip(id){const e=S.events.find(x=>x.id===id);if(!e)return;if(!VP)return toast(t("v_noplayer"));
+  const vt=eventVT(e);if(vt==null){toast(t("v_need_k",perLabel(e.period)));return next()}
+  VCUR=id;VSTOP=vt+clipPost(e);VP.seek(Math.max(0,vt-clipPre(e)));VP.play();renderVideo()}
+function next(){if(VQ.length)playClip(VQ.shift());else stopClip()}
+function stopClip(){VQ=[];VSTOP=null;if(VCUR){VCUR=null;if(VP)VP.pause();if(S.tab==="video")renderVideo()}}
+setInterval(()=>{if(!VP||S.tab!=="video")return;const x=VP.get();$("#vtime").textContent=fmtT(x);
+  const m=minuteAtVT(x);$("#vmin").innerHTML=m?`<b>${perLabel(SPORT.periods[periodAtVT(x)].id)} · ${fmtMin(m.min,m.add)}</b>`:esc(t("v_nosync"));
+  if(VSTOP!=null&&x>=VSTOP){VSTOP=null;next()}},250);
+
+function renderVideo(){const V=$("#view"),Vd=S.video;
+  const src=`<div class="card"><h3>${t("v_source")}</h3><div class="row" style="margin-top:0"><input type="text" id="vurl" placeholder="${esc(t("v_url_ph"))}" value="${esc(Vd.src==="file"?"":Vd.url)}" style="flex:1"><button class="btn primary" id="vgo">${t("v_load")}</button></div>
+   <label for="vfile">${t("v_file")}</label><input type="file" id="vfile" accept="video/*">${Vd.src==="file"&&Vd.file?`<div class="hint">${esc(Vd.file.name)}</div>`:""}</div>`;
+  const per=SPORT.periods.filter((p,i)=>i<2||Vd.k[p.id]!=null||S.events.some(e=>e.period===p.id)||S.clock.p>=i);
+  const sync=`<div class="card"><h3>${t("v_sync")}</h3>${per.map(p=>{const k=Vd.k[p.id];return`<div class="sync"><div><div>${esc(perLabel(p.id))}</div>
+     <div class="v ${k==null?"un":""}">${k==null?t("v_notset"):fmtT(k)}</div></div>
+     <div class="b"><button class="btn sm primary" data-k="${p.id}">${t("v_here")}</button>${k==null?"":`<button class="btn sm" data-kn="${p.id}" data-d="-1">−1s</button><button class="btn sm" data-kn="${p.id}" data-d="1">+1s</button>`}</div></div>`}).join("")}
+   <p class="hint">${t("v_sync_hint")}</p>
+   ${Object.keys(Vd.k).length?`<div class="adj">${t("v_shift")}: <button class="btn sm" data-sh="-5">−5s</button><button class="btn sm" data-sh="-1">−1s</button><button class="btn sm" data-sh="1">+1s</button><button class="btn sm" data-sh="5">+5s</button></div>`:""}</div>`;
+  const defs=activeDefs();
+  const tag=`<div class="card"><h3>${t("v_tag")}</h3><div class="toggle" style="margin-top:0">${["home","away"].map(x=>`<button data-side="${x}" aria-pressed="${x===S.side}"><i class="swatch" style="background:${S.teams[x].color}"></i>${esc(S.teams[x].name)}</button>`).join("")}</div>
+   <div class="evbar" style="margin-bottom:0">${defs.map(d=>`<button class="${CORE.includes(d.id)?"core":""}" data-vev="${d.id}"><i style="background:${d.color}"></i>${esc(evLabel(d.id))}</button>`).join("")}</div><p class="hint">${t("v_tag_hint")}</p></div>`;
+  const types=[...new Set(S.events.map(e=>e.t))];const pls=[];
+  ["home","away"].forEach(sd=>roster(sd).forEach(p=>{if(S.events.some(e=>(e.team===sd&&(e.pid===p.no||e.inPid===p.no))||((e.p2team||e.team)===sd&&e.p2===p.no)))pls.push([sd+"|"+p.no,`#${p.no} ${p.name}`])}));
+  const list=vClips();
+  const clips=`<div class="card"><h3>${t("v_clips")} <small style="font:500 14px var(--body);color:var(--muted)">${list.length}</small></h3>
+   <div class="filters"><select data-vf="team"><option value="">${t("v_all_teams")}</option>${["home","away"].map(x=>`<option value="${x}" ${VF.team===x?"selected":""}>${esc(S.teams[x].name)}</option>`).join("")}</select>
+    <select data-vf="ev"><option value="">${t("v_all_ev")}</option>${types.map(x=>`<option value="${x}" ${VF.ev===x?"selected":""}>${esc(evLabel(x))}</option>`).join("")}</select>
+    <select data-vf="pid"><option value="">${t("v_all_pl")}</option>${pls.map(([v,l])=>`<option value="${esc(v)}" ${VF.pid===v?"selected":""}>${esc(l)}</option>`).join("")}</select></div>
+   ${list.length?`<div class="row"><button class="btn primary" id="vall">▶ ${t("v_play_all",list.length)}</button>${VCUR?`<button class="btn" id="vstop">■ ${t("v_stop")}</button>`:""}</div>
+   <ul class="clips">${list.map(e=>{const d=describe(e),vt=eventVT(e),cur=VCUR===e.id;
+    return`<li class="${cur?"cur":""}"><div class="r"><span class="m">${fmtMin(e.min,e.add)}</span><span><span class="t"><i class="stripe" style="background:${S.teams[e.team].color}"></i>${esc(d.title)}</span><br><span class="d">${esc(d.detail)}${vt!=null?" · ▶ "+fmtT(Math.max(0,vt-clipPre(e))):" · "+esc(t("v_nosync"))}</span></span>
+     <button class="play" data-play="${e.id}" aria-label="▶">▶</button></div>
+     ${cur?`<div class="adj">${esc(t("v_len",clipPre(e),clipPost(e)))} · ${t("v_start")} <button class="btn sm" data-adj="pre" data-d="5" data-e="${e.id}">−5s</button><button class="btn sm" data-adj="pre" data-d="-5" data-e="${e.id}">+5s</button>
+      ${t("v_end")} <button class="btn sm" data-adj="post" data-d="-5" data-e="${e.id}">−5s</button><button class="btn sm" data-adj="post" data-d="5" data-e="${e.id}">+5s</button></div>`:""}</li>`}).join("")}</ul>`
+   :`<p class="empty">${t("v_no_clips")}</p>`}</div>`;
+  V.innerHTML=src+tag+clips+sync;
+  $("#vgo").onclick=()=>{const r=parseVideo($("#vurl").value);if(!r)return toast(t("v_bad"));setSource({...r,file:null})};
+  $("#vfile").onchange=ev=>{const f=ev.target.files[0];if(!f)return;VFILE=f;setSource({src:"file",url:"",id:"",file:{name:f.name,size:f.size}})};
+  V.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{if(!VP)return toast(t("v_noplayer"));S.video.k[b.dataset.k]=Math.round(VP.get()*10)/10;persist();renderVideo()});
+  V.querySelectorAll("[data-kn]").forEach(b=>b.onclick=()=>{S.video.k[b.dataset.kn]=Math.max(0,S.video.k[b.dataset.kn]+ +b.dataset.d);persist();renderVideo()});
+  V.querySelectorAll("[data-sh]").forEach(b=>b.onclick=()=>{const d=+b.dataset.sh;for(const id in S.video.k)S.video.k[id]=Math.max(0,S.video.k[id]+d);
+    S.events.forEach(e=>{if(e.vt!=null)e.vt=Math.max(0,e.vt+d)});persist();renderVideo()});
+  V.querySelectorAll("[data-side]").forEach(b=>b.onclick=()=>{S.side=b.dataset.side;persist();renderVideo()});
+  V.querySelectorAll("[data-vev]").forEach(b=>b.onclick=()=>vTag(b.dataset.vev));
+  V.querySelectorAll("[data-vf]").forEach(s=>s.onchange=()=>{VF[s.dataset.vf]=s.value;renderVideo()});
+  V.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{VQ=[];playClip(b.dataset.play)});
+  V.querySelectorAll("[data-adj]").forEach(b=>b.onclick=()=>{const e=S.events.find(x=>x.id===b.dataset.e);const k=b.dataset.adj;
+    if(k==="pre")e.vpre=Math.max(0,clipPre(e)+ +b.dataset.d);else e.vpost=Math.max(0,clipPost(e)+ +b.dataset.d);persist();playClip(e.id)});
+  const on=(id,f)=>{const el=$(id);if(el)el.onclick=f};
+  on("#vall",()=>{const ids=list.map(e=>e.id);VQ=ids.slice(1);playClip(ids[0])});on("#vstop",stopClip)}
+
+function setTab(x){if(x!=="match"){P=null;SWAP=false;SEL=null}S.tab=x;persist();render();window.scrollTo(0,0)}
+function render(){document.documentElement.lang=S.lang;renderBoard();
+  document.querySelectorAll("nav.tabs button").forEach(b=>{b.textContent=t("tab_"+b.dataset.tab);b.setAttribute("aria-current",b.dataset.tab===S.tab?"page":"false")});
+  $("#vbox").hidden=S.tab!=="video";
+  ({match:renderMatch,video:renderVideo,log:renderLog,setup:renderSetup,config:renderConfig,export:renderExport}[S.tab]||renderSetup)()}
+document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+setInterval(()=>{if(!S.clock.running)return;const c=$("#clk");if(c)c.textContent=clockText();const p=$("#per");const m=nowMinute();
+  if(p)p.textContent=`${perLabel(SPORT.periods[S.clock.p].id)} · ${t("min")} ${fmtMin(m.min,m.add)}`},500);
+mountVideo();render();
+try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("/sw.js").catch(()=>{})}catch(e){}
+
+</script>
+</body>
+</html>
