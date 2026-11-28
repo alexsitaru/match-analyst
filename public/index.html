@@ -178,8 +178,8 @@ input[type=color]{width:44px;height:38px;border:1px solid var(--line);border-rad
 .tpl{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-top:1px solid var(--line)}
 
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
-nav.tabs div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(6,1fr)}
-nav.tabs button{border:0;background:none;padding:12px 2px;font:600 15px var(--cond);color:var(--muted)}
+nav.tabs div{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(7,1fr)}
+nav.tabs button{border:0;background:none;padding:12px 1px;font:600 14px var(--cond);color:var(--muted)}
 nav.tabs button[aria-current="page"]{color:var(--ink);box-shadow:inset 0 3px 0 var(--accent)}
 /* Video */
 #vbox{margin:12px 0 0}
@@ -215,12 +215,33 @@ nav.tabs button[aria-current="page"]{color:var(--ink);box-shadow:inset 0 3px 0 v
     grid-template-areas:"board board" "vbox right" "left right";align-items:start}
   body.tv .board{grid-area:board}
   body.tv #vbox{grid-area:vbox}
+  body.tv .vframe{width:min(100%,calc((100vh - 400px)*16/9));min-width:min(100%,480px);margin:0 auto}
+  body.tv .vnow{width:min(100%,calc((100vh - 400px)*16/9));min-width:min(100%,480px);margin-left:auto;margin-right:auto}
   body.tv #view{display:contents}
   body.tv #view .vleft{display:block;grid-area:left}
   body.tv #view .vright{display:block;grid-area:right;position:sticky;top:118px;max-height:calc(100vh - 190px);overflow:auto;margin-top:12px;border-radius:12px}
   body.tv #view .vright .card{margin-top:0}
   body.tv nav.tabs div{max-width:1320px}
 }
+/* Tactics */
+.mgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;margin-top:10px}
+.mgrid button{border:1px solid var(--line);border-left:7px solid var(--mc);background:var(--bg);border-radius:10px;padding:12px 10px;font:700 19px/1.1 var(--cond);text-align:left;min-height:58px}
+.mbar{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;margin-bottom:6px}
+.mbar button{border:1px solid var(--line);border-top:4px solid var(--mc);background:var(--surface);border-radius:8px;padding:6px 3px;font:600 14px/1.05 var(--cond);min-height:44px}
+.zgrid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;background:var(--grass);padding:6px;border-radius:8px}
+.zgrid button{border:1px dashed rgba(255,255,255,.55);background:transparent;color:#fff;border-radius:4px;min-height:42px;font:600 14px var(--cond)}
+.zgrid button.sel{background:rgba(242,194,48,.6)!important;border:2px solid var(--zone)}
+.seg.nums button{min-width:46px;padding:8px 6px}
+.sheet .sbar{position:sticky;bottom:calc(-16px - env(safe-area-inset-bottom,0px));background:var(--surface);padding:10px 0;margin-top:14px;border-top:1px solid var(--line)}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) 34px;gap:6px;align-items:center;padding:2px 0;background:none;border:0;width:100%;text-align:left}
+.bar .tr{position:relative;display:block;background:var(--bg);border-radius:5px;height:30px;overflow:hidden}
+.bar .fi{position:absolute;left:0;top:0;bottom:0;background:rgba(46,125,79,.28)}
+.bar.on .fi{background:rgba(242,194,48,.7)}
+.bar.on .lb{font-weight:700}
+.bar .lb{position:relative;padding:0 8px;line-height:30px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.bar .n{text-align:right;font:700 17px var(--cond);font-variant-numeric:tabular-nums}
+.fchip{border:1px solid var(--accent);background:var(--surface);border-radius:999px;padding:5px 10px;font-size:13px}
+.pinfo{all:unset;cursor:pointer;display:block;min-width:0}
 .adj{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px;font-size:14px;color:var(--muted)}
 .adjbox{margin-top:8px}.adj .al{min-width:110px}.adj .al b{color:var(--ink);font-variant-numeric:tabular-nums}
 .toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--board);color:var(--board-ink);
@@ -238,6 +259,7 @@ nav.tabs button[aria-current="page"]{color:var(--ink);box-shadow:inset 0 3px 0 v
 <nav class="tabs"><div>
   <button data-tab="match"></button>
   <button data-tab="video"></button>
+  <button data-tab="pro"></button>
   <button data-tab="log"></button>
   <button data-tab="setup"></button>
   <button data-tab="config"></button>
@@ -250,7 +272,7 @@ nav.tabs button[aria-current="page"]{color:var(--ink);box-shadow:inset 0 3px 0 v
 <script>
 /* ================= Language ================= */
 const DICT={
-ro:{tab_match:"Meci",tab_video:"Video",
+ro:{tab_match:"Meci",tab_video:"Video",tab_pro:"Tactică",
  v_source:"Sursa video",v_url_ph:"Link YouTube, Facebook sau .mp4",v_load:"Încarcă",v_file:"Sau deschide un fișier video de pe dispozitiv (rămâne doar la tine, nu se urcă nicăieri):",
  v_bad:"Link nerecunoscut. Folosește YouTube, Facebook sau un link direct .mp4.",
  v_blocked:"Playerul {0} nu s-a putut încărca. Verifică internetul și încearcă din nou, sau deschide un fișier video de pe dispozitiv.",
@@ -290,7 +312,7 @@ ro:{tab_match:"Meci",tab_video:"Video",
  err_line:"Rândul {0} („{1}”) trebuie să înceapă cu numărul.",err_dup:"Numărul {0} apare de două ori.",err_count:"Sunt {0} jucători; trebuie cel puțin {1} titulari.",
  language:"Limbă",coverage:"Nivel de acoperire",level:"Nivel {0}",custom_from:"Personalizat, pornit de la Nivelul {0}. {1}",
  lv1:"Rezultat: scor, marcatori, assisturi, cartonașe, schimbări.",lv2:"Echipă: plus cornere, faulturi, șuturi, ofsaiduri, lovituri libere, fără jucător.",
- lv3:"Jucător: aceleași evenimente, atribuite jucătorului (cine a executat cornerul, cine a faultat).",lv4:"Analiză: plus pase, centrări, dueluri și zona din teren pentru fiecare eveniment.",
+ lv3:"Jucător: aceleași evenimente, atribuite jucătorului (cine a executat cornerul, cine a faultat).",lv4:"Analiză: plus pase, centrări, dueluri, zona din teren (15 zone: benzi, semi-spații, centru) și cele 4 momente ale jocului + fazele fixe, cu descriptori tactici.",
  events:"Evenimente",p_none:"Fără jucător",p_opt:"Jucător opțional",p_req:"Jucător obligatoriu",zone:"Zonă",
  events_hint:"Orice modificare transformă nivelul în „Personalizat”. Zona e relativă la echipa care face acțiunea: aceasta atacă mereu în sus.",
  new_event:"Eveniment nou",name:"Nume",colour:"Culoare",outcomes_opt:"Variante de rezultat (opțional)",outcomes_hint:"Separă variantele prin virgulă.",add_event:"Adaugă evenimentul",
@@ -301,14 +323,14 @@ ro:{tab_match:"Meci",tab_video:"Video",
  copied:"Copiat.",selected:"Selectat. Apasă lung și alege Copiază.",starters:"Titulari",subs_l:"Rezerve",goals:"Goluri",cards:"Cartonașe",subs:"Schimbări",
  coach_l:"antrenor",referee_l:"arbitru",pen:"(pen.)",og:"(autogol)",stats_h:"Statistici ({0} – {1})",card_y:"G",card_r:"R",card_2:"G2/R",
  csv_head:"Minut,Perioada,Echipa,Numar,Jucator,Eveniment,Rezultat,Parte corp,Zona,Jucator 2,Echipa jucator 2,Intra,Incomplet",yes:"da",
- thirds:["treimea defensivă","treimea defensivă","mijlocul terenului","mijlocul terenului","treimea ofensivă","treimea ofensivă"],lanes:["stânga","centru","dreapta"],
+ thirds:["treimea defensivă","mijlocul terenului","treimea ofensivă"],lanes:["bandă stânga","semi-spațiu stânga","centru","semi-spațiu dreapta","bandă dreapta"],
  ev:{goal:"Gol",pen_goal:"Gol penalty",own_goal:"Autogol",pen_miss:"Penalty ratat",yellow:"Galben",red:"Roșu",sub:"Schimbare",shot:"Șut",save:"Paradă",corner:"Corner",
   free_kick:"Lov. liberă",foul:"Fault",offside:"Ofsaid",goal_kick:"Lov. de poartă",throw_in:"Aruncare",pass:"Pasă",cross:"Centrare",dribble:"Dribling",tackle:"Tackling",
   interception:"Interceptare",clearance:"Degajare",loss:"Minge pierdută",second_yellow:"Al doilea galben (eliminat)"},
  p2:{assist:"Assist",fouled:"Jucător faultat",receiver:"Primitor"},
  out_:{saved:"Apărat",off:"Pe lângă",post:"Bară",on:"Pe poartă",blocked:"Blocat",ok:"Reușită",fail:"Ratată",okm:"Reușit",failm:"Ratat"},
  body_:{right:"Picior drept",left:"Picior stâng",head:"Cap",other:"Altă parte"}},
-en:{tab_match:"Match",tab_video:"Video",
+en:{tab_match:"Match",tab_video:"Video",tab_pro:"Tactics",
  v_source:"Video source",v_url_ph:"YouTube, Facebook or .mp4 link",v_load:"Load",v_file:"Or open a video file from this device (it stays with you, nothing is uploaded):",
  v_bad:"Link not recognised. Use YouTube, Facebook or a direct .mp4 link.",
  v_blocked:"The {0} player could not load. Check your connection and try again, or open a video file from this device.",
@@ -348,7 +370,7 @@ en:{tab_match:"Match",tab_video:"Video",
  err_line:"Line {0} (\"{1}\") must start with the shirt number.",err_dup:"Number {0} appears twice.",err_count:"There are {0} players; at least {1} starters are needed.",
  language:"Language",coverage:"Coverage level",level:"Level {0}",custom_from:"Custom, based on Level {0}. {1}",
  lv1:"Result: score, scorers, assists, cards, substitutions.",lv2:"Team: plus corners, fouls, shots, offsides and free kicks, without players.",
- lv3:"Player: the same events, assigned to a player (who took the corner, who committed the foul).",lv4:"Analysis: plus passes, crosses, duels and the pitch zone for every event.",
+ lv3:"Player: the same events, assigned to a player (who took the corner, who committed the foul).",lv4:"Analysis: plus passes, crosses, duels, the pitch zone (15 zones: wings, half-spaces, centre) and the 4 moments of the game + set pieces, with tactical descriptors.",
  events:"Events",p_none:"No player",p_opt:"Player optional",p_req:"Player required",zone:"Zone",
  events_hint:"Any change turns the level into \"Custom\". Zones are relative to the team making the action, which always attacks upwards.",
  new_event:"New event",name:"Name",colour:"Colour",outcomes_opt:"Outcome options (optional)",outcomes_hint:"Separate options with commas.",add_event:"Add event",
@@ -359,7 +381,7 @@ en:{tab_match:"Match",tab_video:"Video",
  copied:"Copied.",selected:"Selected. Long-press and choose Copy.",starters:"Starting XI",subs_l:"Substitutes",goals:"Goals",cards:"Cards",subs:"Substitutions",
  coach_l:"coach",referee_l:"referee",pen:"(pen.)",og:"(o.g.)",stats_h:"Statistics ({0} – {1})",card_y:"Y",card_r:"R",card_2:"Y2/R",
  csv_head:"Minute,Period,Team,Number,Player,Event,Outcome,Body part,Zone,Player 2,Player 2 team,On,Incomplete",yes:"yes",
- thirds:["defensive third","defensive third","middle third","middle third","attacking third","attacking third"],lanes:["left","centre","right"],
+ thirds:["defensive third","middle third","attacking third"],lanes:["left wing","left half-space","centre","right half-space","right wing"],
  ev:{goal:"Goal",pen_goal:"Penalty goal",own_goal:"Own goal",pen_miss:"Missed penalty",yellow:"Yellow",red:"Red",sub:"Substitution",shot:"Shot",save:"Save",corner:"Corner",
   free_kick:"Free kick",foul:"Foul",offside:"Offside",goal_kick:"Goal kick",throw_in:"Throw-in",pass:"Pass",cross:"Cross",dribble:"Dribble",tackle:"Tackle",
   interception:"Interception",clearance:"Clearance",loss:"Ball lost",second_yellow:"Second yellow (sent off)"},
@@ -425,6 +447,7 @@ if(!S.config.ev)S.config.ev=preset(S.config.base||4);
 /* older versions stored outcome / body part as Romanian text: convert to keys */
 const RO_OUT={"Apărat":"saved","Pe lângă":"off","Bară":"post","Pe poartă":"on","Blocat":"blocked","Reușită":"ok","Ratată":"fail","Reușit":"okm","Ratat":"failm"};
 const RO_BODY={"Picior drept":"right","Picior stâng":"left","Cap":"head","Altă parte":"other"};
+if(!S.zv){S.events.forEach(e=>{if(e.zone){const r=Math.floor((e.zone-1)/3),c=(e.zone-1)%3;e.zone=Math.floor(r/2)*5+[0,2,4][c]+1}});S.zv=2}
 S.events.forEach(e=>{if(e.outcome&&RO_OUT[e.outcome]&&!(byId(e.t)||{}).custom)e.outcome=RO_OUT[e.outcome];if(e.body&&RO_BODY[e.body])e.body=RO_BODY[e.body]});
 let TEAMS=load(TKEY,[]),TPL=load(PKEY,[]);
 let P=null,SWAP=false,SEL=null;
@@ -482,9 +505,9 @@ function nextPeriod(){const ps=SPORT.periods;if(S.clock.p>=ps.length-1){toast(t(
   <div class="grid2"><button class="btn" data-x="close">${t("cancel")}</button><button class="btn primary" data-x="np">${t("end_btn")}</button></div>`,
   {np:()=>{S.clock={p:S.clock.p+1,running:false,acc:0,since:0};persist();closeSheet();renderBoard()}})}
 
-/* ================= Zones (18 zones, own goal at the bottom) ================= */
-const ZX=3,ZW=94/3,ZH=94/6;
-function zoneRect(z){const r=Math.floor((z-1)/3),c=(z-1)%3;return{left:ZX+c*ZW,top:97-(r+1)*ZH,w:ZW,h:ZH,r,c}}
+/* ================= Zones (15 zones: 5 channels × 3 thirds, own goal at the bottom) ================= */
+const ZX=3,ZW=94/5,ZH=94/3;
+function zoneRect(z){const r=Math.floor((z-1)/5),c=(z-1)%5;return{left:ZX+c*ZW,top:97-(r+1)*ZH,w:ZW,h:ZH,r,c}}
 function zoneName(z){if(!z)return"";const{r,c}=zoneRect(z);return`Z${z} · ${t("thirds")[r]}, ${t("lanes")[c]}`}
 function nearZone(z,p){const R=zoneRect(z);return p.x>=R.left-R.w*.3&&p.x<=R.left+R.w*1.3&&p.y>=R.top-R.h*.6&&p.y<=R.top+R.h*1.6}
 function basePositions(side){const rows=[1,...(SPORT.formations[S.teams[side].formation]||[4,4,2])];const out=[];
@@ -523,7 +546,7 @@ function commit(extra={}){const e={t:P.t,team:P.team,pid:P.pid||null,vt:P.vt??nu
 let acts={};
 function openSheet(html,a={}){$("#sheet").innerHTML=html;acts=a;$("#scrim").classList.add("open");$("#sheet").classList.add("open")}
 function closeSheet(){$("#scrim").classList.remove("open");$("#sheet").classList.remove("open")}
-$("#scrim").onclick=closeSheet;
+$("#scrim").onclick=()=>{if(PD)return proClose();closeSheet()};
 $("#sheet").addEventListener("click",ev=>{const b=ev.target.closest("[data-x]");if(!b)return;const k=b.dataset.x;if(k==="close")return closeSheet();if(acts[k])acts[k](b.dataset.v,b)});
 function detailsSheet(D){const c=cfg(P.t),d=byId(P.t);
   let h=`<h2>${esc(evLabel(P.t))} · ${fmtMin(P.min,P.add)}</h2><p>${esc(plabel(P.team,P.pid))}${P.zone?" · "+esc(zoneName(P.zone)):""}</p>`;
@@ -584,8 +607,8 @@ function renderMatch(){const V=$("#view");
   else if(SWAP){top=`<div class="banner"><div class="top"><b>${t("swap_btn")}</b></div><div class="step">${t("swap_hint")}</div>
       <div class="acts"><button id="sd">${t("swap_done")}</button><button id="rp">${t("swap_reset")}</button></div></div>`}
   else{const defs=activeDefs();const core=defs.filter(d=>CORE.includes(d.id)),rest=defs.filter(d=>!CORE.includes(d.id));
-    top=`<div class="evbar">${[...core,...rest].map(d=>`<button class="${CORE.includes(d.id)?"core":""}" data-ev="${d.id}"><i style="background:${d.color}"></i>${esc(evLabel(d.id))}</button>`).join("")}</div>`}
-  const zones=zNeed?Array.from({length:18},(_,i)=>{const z=i+1,R=zoneRect(z);
+    top=`${proLive()?`<div class="mbar" aria-label="${esc(tp("live"))}">${MOM.map(M=>`<button data-lm="${M.id}" style="--mc:${M.color}">${esc(LL(M.l))}</button>`).join("")}</div>`:""}<div class="evbar">${[...core,...rest].map(d=>`<button class="${CORE.includes(d.id)?"core":""}" data-ev="${d.id}"><i style="background:${d.color}"></i>${esc(evLabel(d.id))}</button>`).join("")}</div>`}
+  const zones=zNeed?Array.from({length:15},(_,i)=>{const z=i+1,R=zoneRect(z);
     return`<button class="zcell ${P.zone===z?"on":""}" data-z="${z}" style="left:${R.left}%;top:${R.top}%;width:${R.w}%;height:${R.h}%" aria-label="${esc(zoneName(z))}"><span>${z}</span></button>`}).join(""):"";
   let pl="";L.slots.forEach((no,k)=>{if(!no)return;const p=pos[k];const off=L.sentOff.has(no);let cls=off?"off":"";
     if(P&&zNeed){if(!P.zone)cls+=" dim";else cls+=nearZone(P.zone,p)?" hot":" dim"}
@@ -604,6 +627,7 @@ function renderMatch(){const V=$("#view");
    <div class="sectionh">${t("bench")} <small>${t("subs_used",L.subs,SPORT.maxSubs)}</small></div><div class="bench">${bench||`<span class="hint">${t("no_bench")}</span>`}</div>`}`;
   V.querySelectorAll("[data-side]").forEach(b=>b.onclick=()=>{S.side=b.dataset.side;persist();renderMatch()});
   V.querySelectorAll("[data-ev]").forEach(b=>b.onclick=()=>startEvent(b.dataset.ev));
+  V.querySelectorAll("[data-lm]").forEach(b=>b.onclick=()=>proStart(b.dataset.lm,S.side,"live"));
   V.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>chooseZone(+b.dataset.z));
   V.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>choosePlayer(b.dataset.p,+b.dataset.k));
   const on=(id,f)=>{const el=$(id);if(el)el.onclick=f};
@@ -659,7 +683,7 @@ function renderSetup(){const I=S.info;
   $("#go").onclick=()=>{if(validate("home")&validate("away"))setTab("match")};
   $("#reset").onclick=()=>openSheet(`<h2>${t("new_q")}</h2><p>${t("new_desc")}</p>
    <div class="grid2"><button class="btn" data-x="close">${t("cancel")}</button><button class="btn danger" data-x="ok">${t("delete_match")}</button></div>`,
-   {ok:()=>{S.events=[];S.clock={p:0,running:false,acc:0,since:0};P=null;persist();closeSheet();render();toast(t("new_ready"))}});
+   {ok:()=>{S.events=[];S.pro=[];S.clock={p:0,running:false,acc:0,since:0};P=null;persist();closeSheet();render();toast(t("new_ready"))}});
   validate("home");validate("away")}
 function validate(side){const{players,errs}=parsePlayers(S.teams[side].text);
   if(players.length<SPORT.starters)errs.push(t("err_count",players.length,SPORT.starters));
@@ -736,7 +760,7 @@ ${stats.join("\n")}`:""}`;
 function renderExport(){const{csv,sum}=exportData();
   $("#view").innerHTML=`<div class="card"><h3>${t("summary")}</h3><textarea id="sum" readonly>${esc(sum)}</textarea><div class="row"><button class="btn primary" data-copy="sum">${t("copy_sum")}</button></div></div>
    <div class="card"><h3>${t("csv")}</h3><textarea id="csv" readonly>${esc(csv)}</textarea><div class="hint">${t("csv_hint")}</div>
-   <div class="row"><button class="btn primary" data-copy="csv">${t("copy_csv")}</button></div></div>`;
+   <div class="row"><button class="btn primary" data-copy="csv">${t("copy_csv")}</button></div></div>${proExportCard()}`;
   $("#view").querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{const ta=$("#"+b.dataset.copy);
     try{await navigator.clipboard.writeText(ta.value);toast(t("copied"))}catch(e){ta.focus();ta.select();toast(t("selected"))}})}
 
@@ -802,12 +826,13 @@ function vPickSheet(){const L=lineup(P.team),d=byId(P.t);const list=L.slots.filt
   {pp:v=>{P.pid=v;P.inc=false;proceed()},np:()=>{P.pid=null;P.inc=cfg(P.t).player==="req";proceed()},cancel:()=>{P=null;closeSheet()}})}
 /* clip playback */
 function vClips(){return sortedEvents().filter(e=>(!VF.team||e.team===VF.team)&&(!VF.ev||e.t===VF.ev)&&(!VF.pid||(e.team+"|"+e.pid)===VF.pid||(e.p2&&(e.p2team||e.team)+"|"+e.p2===VF.pid)||(e.inPid&&e.team+"|"+e.inPid===VF.pid)))}
-function playClip(id){const e=S.events.find(x=>x.id===id);if(!e)return;if(!VP)return toast(t("v_noplayer"));
-  const r=clipRange(e);if(!r){toast(t("v_need_k",perLabel(e.period)));return next()}
-  VCUR=id;VSTOP=r[1];VP.seek(r[0]);VP.play();renderVideo()}
+const rerenderV=()=>{if(S.tab==="video")renderVideo();else if(S.tab==="pro")renderPro()};
+function playClip(id){const e=S.events.find(x=>x.id===id),p=e?null:S.pro.find(x=>x.id===id);if(!e&&!p)return;if(!VP)return toast(t("v_noplayer"));
+  const r=e?clipRange(e):proRange(p);if(!r){toast(e?t("v_need_k",perLabel(e.period)):tp("sync_note"));return next()}
+  VCUR=id;VSTOP=r[1];VP.seek(r[0]);VP.play();rerenderV()}
 function next(){if(VQ.length)playClip(VQ.shift());else stopClip()}
-function stopClip(){VQ=[];VSTOP=null;if(VCUR){VCUR=null;if(VP)VP.pause();if(S.tab==="video")renderVideo()}}
-setInterval(()=>{if(!VP||S.tab!=="video")return;const x=VP.get();$("#vtime").textContent=fmtT(x);
+function stopClip(){VQ=[];VSTOP=null;if(VCUR){VCUR=null;if(VP)VP.pause();rerenderV()}}
+setInterval(()=>{if(!VP||(S.tab!=="video"&&S.tab!=="pro"))return;const x=VP.get();$("#vtime").textContent=fmtT(x);
   const m=minuteAtVT(x);$("#vmin").innerHTML=m?`<b>${perLabel(SPORT.periods[periodAtVT(x)].id)} · ${fmtMin(m.min,m.add)}</b>`:esc(t("v_nosync"));
   if(VSTOP!=null&&x>=VSTOP){VSTOP=null;next()}},250);
 
@@ -864,7 +889,7 @@ function loadDemo(){const N=["Popescu","Ionescu","Stan","Dumitru","Matei","Const
   S.teams.away={name:"CSM Târgu Jiu",color:"#C8102E",coach:"",formation:"3-5-2",text:DEMO_AWAY};
   S.perm={home:[],away:[]};S.info={...S.info,competition:S.lang==="ro"?"Meci de test":"Test match"};S.clock={p:0,running:false,acc:0,since:0};S.side="home";P=null;
   const ev=(tp,team,pid,min,x={})=>({t:tp,team,pid,min,add:x.add||0,s:(min-1+(x.add||0))*60+30,zone:null,inc:false,period:periodOfMin(min),id:"demo"+min+tp+Math.random().toString(36).slice(2,6),vt:null,...x});
-  S.events=DEMO_EVENTS.map(a=>ev(...a));
+  S.events=DEMO_EVENTS.map(a=>ev(...a));S.pro=[];
   S.video={...parseVideo(DEMO_URL),file:null,k:{R1:839,R2:4672}};VF={team:"",ev:"",pid:""};
   persist();closeSheet();stopClip();mountVideo();S.tab="video";render();window.scrollTo(0,0);toast(t("demo_ok"))}
 function askDemo(){if(!S.events.length)return loadDemo();
@@ -913,11 +938,187 @@ function renderVideo(){const V=$("#view"),Vd=S.video;
   on("#vdemo",askDemo);
   on("#vall",()=>{const ids=list.map(e=>e.id);VQ=ids.slice(1);playClip(ids[0])});on("#vstop",stopClip)}
 
+/* ================= Tactical analysis: 4 moments of the game + set pieces ================= */
+/* Each tag = one clip: moment (primary) + zone + descriptors + outcome + players. Codes stay English for CSV. */
+const PT={ro:{moments:"Marchează momentul",team:"Echipa analizată",zone_hint:"Zona e văzută din perspectiva echipei analizate, care atacă în sus.",
+  hint:"Apasă momentul în timp ce rulează video-ul. Toate rândurile sunt opționale: poți salva din prima și completa detaliile mai târziu, atingând clipul.",
+  outcome:"Rezultat",players:"Jucători implicați",note:"Notă",save:"Salvează",cancel:"Renunță",del:"Șterge",clips:"Clipuri analiză",
+  all_m:"Toate momentele",all_o:"Toate rezultatele",all_t:"Ambele echipe",all_p:"Toți jucătorii",summary:"Rezumat",
+  none:"Nimic marcat încă. Alege echipa analizată și apasă un moment în timp ce rulează video-ul.",clear:"Șterge filtrele",
+  regain:"recuperare după {0} s",autopause:"Oprește video-ul cât completez",csv:"CSV analiză tactică",
+  csv_hint:"Un rând pe clip, cu o coloană pentru fiecare descriptor; codurile sunt în engleză, ca să meargă în orice tabel.",
+  tap:"Atinge o valoare ca s-o adaugi la filtre. Filtrele se combină (ex. recuperare sus + pasă verticală + șut).",
+  sync_note:"Ca să apară minutele meciului, setează startul reprizelor în tabul Video.",saved:"Salvat: {0}",deleted:"Șters.",
+  need_video:"Încarcă întâi un video în tabul Video.",live:"Momente de joc",zones:"Zone",edit:"Atinge ca să completezi sau să corectezi."},
+ en:{moments:"Tag the moment",team:"Team analysed",zone_hint:"Zones are seen from the analysed team's side, attacking upwards.",
+  hint:"Tap the moment while the video plays. Every row is optional: save straight away and fill in the details later by tapping the clip.",
+  outcome:"Outcome",players:"Players involved",note:"Note",save:"Save",cancel:"Cancel",del:"Delete",clips:"Analysis clips",
+  all_m:"All moments",all_o:"All outcomes",all_t:"Both teams",all_p:"All players",summary:"Summary",
+  none:"Nothing tagged yet. Choose the team analysed and tap a moment while the video plays.",clear:"Clear filters",
+  regain:"regained after {0} s",autopause:"Pause the video while I fill in",csv:"Tactical analysis CSV",
+  csv_hint:"One row per clip, one column per descriptor; codes are in English so they work in any spreadsheet.",
+  tap:"Tap a value to add it to the filters. Filters combine (e.g. high regain + vertical pass + shot).",
+  sync_note:"To show match minutes, set the kick-off of each half on the Video tab.",saved:"Saved: {0}",deleted:"Deleted.",
+  need_video:"Load a video on the Video tab first.",live:"Game moments",zones:"Zones",edit:"Tap to complete or correct."}};
+function tp(k,...a){const v=PT[S.lang||"ro"][k]??PT.ro[k]??k;return String(v).replace(/\{(\d)\}/g,(m,i)=>a[i])}
+const LL=o=>o[S.lang]||o.ro, VL=v=>S.lang==="en"?v[2]:v[1];
+const MOM=[
+ {id:"in_pos",code:"In_Possession",color:"#2E7D4F",pre:15,post:5,l:{ro:"În posesie",en:"In possession"},z:{ro:"Zona de intrare",en:"Entry zone"},
+  d:[{id:"build_up",l:{ro:"Progresie",en:"Build-up"},v:[["Build_Short","Joc scurt","Short build-up"],["Third_Man","Om trei","Third man"],["Switch_Play","Schimbare de joc","Switch of play"],["Long_Ball","Minge lungă","Long ball"]]},
+     {id:"line_break",l:{ro:"Linie depășită",en:"Line broken"},v:[["Bypass_First","Prima linie","First line"],["Bypass_Midfield","Mijlocul","Midfield"],["Bypass_Backline","Ultima linie","Back line"]]},
+     {id:"off_ball",l:{ro:"Mișcare fără minge",en:"Off-ball movement"},v:[["Run_Behind","Atac în spate","Run in behind"],["Overlap_Underlap","Suprapunere","Overlap / underlap"],["Decoy_Pin","Fixare / momeală","Decoy / pin"],["Check_To_Feet","Vine la minge","Checking to feet"]]}],
+  o:[["Goal","Gol","Goal"],["Shot_On","Șut pe poartă","Shot on target"],["Shot_Off","Șut pe lângă / blocat","Shot off / blocked"],["Box_Entry","Intrare în careu","Box entry"],["Retained","Posesie păstrată","Retained"],["Turnover","Minge pierdută","Turnover"]]},
+ {id:"att_def",code:"Att_to_Def",color:"#D2352B",pre:5,post:10,l:{ro:"Tranziție negativă",en:"Att → Def transition"},z:{ro:"Unde s-a pierdut",en:"Turnover location"},
+  d:[{id:"loss_cause",l:{ro:"Cauza pierderii",en:"Turnover cause"},v:[["Unforced_Loss","Pasă greșită","Unforced error"],["Intercepted_Loss","Pasă interceptată","Intercepted pass"],["Dispossessed","Deposedat la dribling","Dispossessed"],["Lost_Aerial","Duel aerian / minge a doua","Aerial / second ball"]]},
+     {id:"reaction",l:{ro:"Reacția (primele 5 s)",en:"Reaction (first 5 s)"},v:[["Counter_Press","Contrapresing","Counter-press"],["Delay","Temporizare","Delay"],["Tactical_Foul","Fault tactic","Tactical foul"],["Drop_Block","Retragere în bloc","Drop to block"]]},
+     {id:"rest_defense",l:{ro:"Echilibru defensiv",en:"Rest defence"},v:[["Rest_Def_Balanced","Echilibrat / +1","Balanced / +1"],["Rest_Def_1v1","1 la 1 expus","1v1 exposed"],["Rest_Def_Outnumbered","În inferioritate","Outnumbered"]]}],
+  o:[["Regain_Under_6s","Recuperare < 6 s","Regain < 6 s"],["Counter_Slowed","Contraatac încetinit","Counter slowed"],["Conceded_Box_Entry","Intrare în careu primită","Box entry conceded"],["Conceded_Shot","Șut primit","Shot conceded"],["Conceded_Goal","Gol primit","Goal conceded"]]},
+ {id:"out_pos",code:"Out_of_Possession",color:"#3B82C4",pre:10,post:5,l:{ro:"Fără posesie",en:"Out of possession"},z:{ro:"Zona acțiunii",en:"Action zone"},
+  d:[{id:"block",l:{ro:"Bloc",en:"Block"},v:[["High_Press","Presing sus","High press"],["Mid_Block","Bloc mediu","Mid-block"],["Low_Block","Bloc jos","Low block"]]},
+     {id:"press_trigger",l:{ro:"Declanșator presing",en:"Pressing trigger"},v:[["Trigger_BackPass","Pasă înapoi","Back pass"],["Trigger_SlowPass","Pasă laterală lentă","Slow sideways pass"],["Trigger_Touchline","Capcană la tușă","Touchline trap"],["Trigger_PoorTouch","Preluare slabă","Poor first touch"]]},
+     {id:"compactness",l:{ro:"Compactitate",en:"Compactness"},v:[["Compact_Shape","Compact","Compact"],["Split_Line","Linie ruptă","Line split"],["Late_Shift","Translație întârziată","Late shift"]]},
+     {id:"duel",l:{ro:"1 la 1 / careu",en:"1v1 / box"},v:[["Tackle_Interception","Deposedare / interceptare","Tackle / interception"],["Dribbled_Past","Driblat","Dribbled past"],["Cross_Blocked","Centrare blocată","Cross blocked"],["Missed_Runner","Om scăpat","Missed runner"]]}],
+  o:[["Clean_Regain","Recuperare curată","Clean regain"],["Forced_Long","Forțat la minge lungă","Forced long"],["Conceded_Shot","Șut primit","Shot conceded"],["Conceded_Goal","Gol primit","Goal conceded"],["Foul_SetPiece","Fault / fază fixă","Foul / set piece"]]},
+ {id:"def_att",code:"Def_to_Att",color:"#E08E3C",pre:5,post:12,l:{ro:"Tranziție pozitivă",en:"Def → Att transition"},z:{ro:"Unde s-a recuperat",en:"Regain location"},
+  d:[{id:"regain_method",l:{ro:"Recuperare prin",en:"Regain method"},v:[["High_Regain","Presing sus","High regain"],["Mid_Interception","Interceptare la mijloc","Midfield interception"],["Deep_Clearance","Degajare / paradă","Deep clearance / save"]]},
+     {id:"first_action",l:{ro:"Prima acțiune (2–3 s)",en:"First action (2–3 s)"},v:[["Vertical_Pass","Pasă verticală","Vertical pass"],["Carry_Into_Space","Conducere în spațiu","Carry into space"],["Secure_Retain","Păstrare posesie","Secure possession"]]},
+     {id:"support",l:{ro:"Sprijin în atac",en:"Support"},v:[["Isolated","Izolat","Isolated"],["1_2_Runners","1–2 jucători","1–2 runners"],["Overload_3Plus","3+ jucători","3+ runners"]]},
+     {id:"space",l:{ro:"Spațiu atacat",en:"Space exploited"},v:[["Space_Central","Centru","Central channel"],["Space_Wide","Lateral, în spatele fundașilor","Wide, behind full-backs"]]}],
+  o:[["Goal","Gol","Goal"],["Shot_BigChance","Șut / ocazie mare","Shot / big chance"],["Final_Third_Entry","Intrare în treimea ofensivă","Final third entry"],["Attack_Slowed","Atac încetinit","Attack slowed"],["Immediate_ReLoss","Pierdută imediat","Immediate re-loss"]]},
+ {id:"set_piece",code:"Set_Piece",color:"#8C7AE6",pre:5,post:15,l:{ro:"Fază fixă",en:"Set piece"},z:{ro:"Locul fazei",en:"Location"},
+  d:[{id:"sp_type",l:{ro:"Tip",en:"Type"},v:[["Corner","Corner","Corner"],["FK_Direct","Lovitură liberă directă","Direct free kick"],["FK_Indirect","Lovitură liberă indirectă","Indirect free kick"],["Throw_In","Aruncare de la margine","Throw-in"],["Penalty","Penalty","Penalty"]]},
+     {id:"sp_side",l:{ro:"Pentru / împotrivă",en:"For / against"},v:[["Attacking","Pentru (atac)","For (attacking)"],["Defending","Împotrivă (apărare)","Against (defending)"]]},
+     {id:"sp_delivery",l:{ro:"Execuție",en:"Delivery"},v:[["Short","Scurt","Short"],["Near_Post","Bara apropiată","Near post"],["Far_Post","Bara depărtată","Far post"],["Central","Centrul careului","Central"],["Direct_Shot","Șut direct","Direct shot"]]}],
+  o:[["Goal","Gol","Goal"],["Shot","Șut","Shot"],["First_Contact_Won","Prima minge câștigată","First contact won"],["Cleared","Degajat","Cleared"],["No_Threat","Fără pericol","No threat"]]}];
+const MOMBY=Object.fromEntries(MOM.map(M=>[M.id,M]));
+const ZCODE_L=["L_Wing","L_HalfSpace","Central","R_HalfSpace","R_Wing"],ZCODE_T=["Def_Third","Mid_Third","Att_Third"],ZSHORT={ro:["BS","SS","C","SD","BD"],en:["LW","LH","C","RH","RW"]};
+const zCode=z=>z?ZCODE_T[Math.floor((z-1)/5)]+"_"+ZCODE_L[(z-1)%5]:"";
+const valOf=(M,row,code)=>{const r=M.d.find(x=>x.id===row);const v=r&&r.v.find(x=>x[0]===code);return v?VL(v):code};
+const outOf=(M,code)=>{const v=M.o.find(x=>x[0]===code);return v?VL(v):code};
+if(!S.pro)S.pro=[];
+let PD=null,PRESUME=false,PF={team:"",m:"",out:"",zone:0,pl:"",d:{}};
+const proLive=()=>S.config.level===4||(S.config.level==="custom"&&S.config.base===4);
+
+/* time: video seconds when known, otherwise match seconds */
+function proVT(p){if(p.vt!=null)return p.vt;if(p.s==null||!p.period)return null;const k=S.video.k[p.period];if(k==null)return null;
+  return k+(p.s-SPORT.periods.find(x=>x.id===p.period).start*60)}
+const proPre=p=>p.vpre??MOMBY[p.m].pre,proPost=p=>p.vpost??MOMBY[p.m].post;
+function proRange(p){const v=proVT(p);return v==null?null:[Math.max(0,v-proPre(p)),v+proPost(p)]}
+const proKey=p=>{const v=proVT(p);return v!=null?v:(p.s??0)};
+const proSorted=()=>S.pro.slice().sort((a,b)=>proKey(a)-proKey(b));
+const proWhen=p=>p.min!=null?fmtMin(p.min,p.add):p.vt!=null?"▶ "+fmtT(p.vt):"";
+/* seconds from losing the ball to winning it back (same team), worked out from the tags themselves */
+function proRegain(p,L){if(p.m!=="att_def")return null;L=L||proSorted();const i=L.indexOf(p);
+  for(let j=i+1;j<L.length;j++){const q=L[j];if(q.team!==p.team)continue;
+    if(q.m==="def_att"){const a=proVT(p),b=proVT(q);let d=a!=null&&b!=null?b-a:(p.s!=null&&q.s!=null?q.s-p.s:null);return d!=null&&d>=0&&d<=60?Math.round(d):null}
+    if(q.m==="att_def")return null}return null}
+
+function proStart(mid,team,src){if(roster(team).length<SPORT.starters)return toast(t("fill_roster"));
+  const d={id:null,m:mid,team,vt:null,s:null,period:null,min:null,add:0,zone:null,d:{},out:null,pl:[],note:""};
+  if(src==="video"){if(!VP)return toast(tp("need_video"));d.vt=Math.round(VP.get()*10)/10;const m=minuteAtVT(d.vt);
+    if(m){d.s=m.s;d.min=m.min;d.add=m.add;d.period=SPORT.periods[periodAtVT(d.vt)].id}
+    if(S.proPause!==false){VP.pause();PRESUME=true}}
+  else{const m=nowMinute();d.s=gameSec();d.min=m.min;d.add=m.add;d.period=SPORT.periods[S.clock.p].id}
+  PD=d;proSheet()}
+function proEdit(id){const p=S.pro.find(x=>x.id===id);if(!p)return;PD=JSON.parse(JSON.stringify(p));proSheet()}
+function zgrid(sel,act,counts){const sh=ZSHORT[S.lang]||ZSHORT.ro;const max=counts?Math.max(1,...Object.values(counts)):1;
+  return`<div class="zgrid">${[2,1,0].map(r=>[0,1,2,3,4].map(c=>{const z=r*5+c+1,n=counts?counts[z]||0:null;
+    return`<button data-x="${act}" data-z="${z}" data-v="${z}" class="${sel===z?"sel":""}" aria-label="${esc(zoneName(z))}" ${counts?`style="background:rgba(242,194,48,${(n/max*.75).toFixed(2)})"`:""}>${counts?(n||""):sh[c]}</button>`}).join("")).join("")}</div>`}
+function proSheet(){const D=PD,M=MOMBY[D.m];
+  let h=`<h2><i class="dot" style="display:inline-block;background:${M.color};margin-right:6px"></i>${esc(LL(M.l))} · ${esc(proWhen(D))}</h2><p>${esc(S.teams[D.team].name)}</p>
+   <h4>${esc(LL(M.z))}</h4>${zgrid(D.zone,"z")}<div class="hint">${D.zone?esc(zoneName(D.zone)):tp("zone_hint")}</div>`;
+  M.d.forEach(r=>{h+=`<h4>${esc(LL(r.l))}</h4><div class="seg">${r.v.map(v=>`<button data-x="pd" data-r="${r.id}" data-v="${v[0]}" class="${D.d[r.id]===v[0]?"sel":""}">${esc(VL(v))}</button>`).join("")}</div>`});
+  h+=`<h4>${tp("outcome")}</h4><div class="seg">${M.o.map(v=>`<button data-x="po" data-v="${v[0]}" class="${D.out===v[0]?"sel":""}">${esc(VL(v))}</button>`).join("")}</div>
+   <h4>${tp("players")}</h4><div class="seg nums">${roster(D.team).map(p=>`<button data-x="pp2" data-v="${esc(p.no)}" class="${D.pl.includes(p.no)?"sel":""}" title="${esc(p.name)}">${esc(p.no)}</button>`).join("")}</div>
+   ${D.pl.length?`<div class="hint">${esc(D.pl.map(n=>`#${n} ${pname(D.team,n)}`).join(", "))}</div>`:""}
+   <h4>${tp("note")}</h4><input type="text" id="pnote" value="${esc(D.note)}">
+   <div class="grid2 sbar">${D.id?`<button class="btn danger" data-x="pdel">${tp("del")}</button>`:`<button class="btn" data-x="pcan">${tp("cancel")}</button>`}<button class="btn primary" data-x="psave">${tp("save")}</button></div>`;
+  const keepNote=()=>{const n=$("#pnote");if(n)D.note=n.value};
+  openSheet(h,{z:v=>{keepNote();D.zone=D.zone===+v?null:+v;proSheet()},
+    pd:(v,b)=>{keepNote();const r=b.dataset.r;if(D.d[r]===v)delete D.d[r];else D.d[r]=v;proSheet()},
+    po:v=>{keepNote();D.out=D.out===v?null:v;proSheet()},
+    pp2:v=>{keepNote();D.pl=D.pl.includes(v)?D.pl.filter(x=>x!==v):[...D.pl,v];proSheet()},
+    pcan:()=>proClose(),
+    pdel:()=>{S.pro=S.pro.filter(x=>x.id!==D.id);persist();toast(tp("deleted"));proClose()},
+    psave:()=>{keepNote();D.note=D.note.trim();if(!D.id){D.id="p"+Date.now().toString(36)+Math.random().toString(36).slice(2,5);S.pro.push(D)}
+      else{const i=S.pro.findIndex(x=>x.id===D.id);if(i>-1)S.pro[i]=D}persist();toast(tp("saved",LL(M.l)));proClose()}})}
+function proClose(){PD=null;closeSheet();if(PRESUME&&VP)VP.play();PRESUME=false;render()}
+
+function proFiltered(){return proSorted().filter(p=>(!PF.team||p.team===PF.team)&&(!PF.m||p.m===PF.m)&&(!PF.out||p.out===PF.out)&&(!PF.zone||p.zone===PF.zone)
+  &&(!PF.pl||p.pl.some(n=>p.team+"|"+n===PF.pl))&&Object.entries(PF.d).every(([r,v])=>p.d[r]===v))}
+function bars(items,total,act,row){return items.map(([code,label,n,on])=>`<button class="bar ${on?"on":""}" data-x="${act}" data-r="${row||""}" data-v="${esc(code)}"><span class="tr"><span class="fi" style="width:${total?Math.round(n/total*100):0}%"></span><span class="lb">${esc(label)}</span></span><span class="n">${n}</span></button>`).join("")}
+function renderPro(){const V=$("#view");if(!S.proTeam)S.proTeam="home";const all=proSorted(),list=proFiltered();
+  const tag=`<div class="card c-tag"><h3>${tp("moments")}</h3><label style="margin-top:0">${tp("team")}</label>
+   <div class="toggle" style="margin-top:0">${["home","away"].map(x=>`<button data-pt="${x}" aria-pressed="${x===S.proTeam}"><i class="swatch" style="background:${S.teams[x].color}"></i>${esc(S.teams[x].name)}</button>`).join("")}</div>
+   <div class="mgrid">${MOM.map(M=>`<button data-pm="${M.id}" style="--mc:${M.color}">${esc(LL(M.l))}</button>`).join("")}</div>
+   <label class="tick" style="margin-top:10px!important"><input type="checkbox" id="ppause" ${S.proPause!==false?"checked":""}>${tp("autopause")}</label>
+   <p class="hint">${tp("hint")}${Object.keys(S.video.k).length?"":" "+tp("sync_note")}</p></div>`;
+  /* filters */
+  const Mf=PF.m?MOMBY[PF.m]:null;const pls=[];
+  ["home","away"].forEach(sd=>roster(sd).forEach(p=>{if(S.pro.some(x=>x.team===sd&&x.pl.includes(p.no)))pls.push([sd+"|"+p.no,`#${p.no} ${p.name}`])}));
+  const chips=[...Object.entries(PF.d).map(([r,v])=>[`d:${r}`,valOf(MOMBY[PF.m]||MOM.find(M=>M.d.some(x=>x.id===r)),r,v)]),...(PF.zone?[["zone",zoneName(PF.zone)]]:[])];
+  const clips=`<div class="card c-clips"><h3>${tp("clips")} <small style="font:500 14px var(--body);color:var(--muted)">${list.length}/${all.length}</small></h3>
+   <div class="filters" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+    <select data-pf="team"><option value="">${tp("all_t")}</option>${["home","away"].map(x=>`<option value="${x}" ${PF.team===x?"selected":""}>${esc(S.teams[x].name)}</option>`).join("")}</select>
+    <select data-pf="m"><option value="">${tp("all_m")}</option>${MOM.map(M=>`<option value="${M.id}" ${PF.m===M.id?"selected":""}>${esc(LL(M.l))}</option>`).join("")}</select>
+    <select data-pf="out" ${Mf?"":"disabled"}><option value="">${tp("all_o")}</option>${Mf?Mf.o.map(v=>`<option value="${v[0]}" ${PF.out===v[0]?"selected":""}>${esc(VL(v))}</option>`).join(""):""}</select>
+    <select data-pf="pl"><option value="">${tp("all_p")}</option>${pls.map(([v,l])=>`<option value="${esc(v)}" ${PF.pl===v?"selected":""}>${esc(l)}</option>`).join("")}</select></div>
+   ${chips.length?`<div class="row" style="margin-top:8px">${chips.map(([k,l])=>`<button class="fchip" data-fc="${esc(k)}">${esc(l)} ✕</button>`).join("")}<button class="btn sm" id="pfclr">${tp("clear")}</button></div>`:""}
+   ${list.length?`<div class="row"><button class="btn primary" id="pall">▶ ${t("v_play_all",list.length)}</button>${VCUR?`<button class="btn" id="vstop">■ ${t("v_stop")}</button>`:""}</div>
+   <ul class="clips">${list.map(p=>{const M=MOMBY[p.m],cr=proRange(p),cur=VCUR===p.id,rg=proRegain(p,all);
+     const det=[p.zone?zoneName(p.zone):"",...M.d.filter(r=>p.d[r.id]).map(r=>valOf(M,r.id,p.d[r.id]))].filter(Boolean).join(" · ");
+     return`<li class="${cur?"cur":""}"><div class="r"><span class="m">${esc(p.min!=null?fmtMin(p.min,p.add):"–")}</span>
+      <button class="pinfo" data-pe="${p.id}"><span class="t"><i class="stripe" style="background:${M.color}"></i>${esc(LL(M.l))} · ${esc(S.teams[p.team].name)}</span>
+      ${p.out?`<br><b>${esc(outOf(M,p.out))}</b>`:""}${rg!=null?` <span class="d">· ${esc(tp("regain",rg))}</span>`:""}
+      ${det?`<br><span class="d">${esc(det)}</span>`:""}${p.pl.length?`<br><span class="d">${esc(p.pl.map(n=>"#"+n+" "+pname(p.team,n)).join(", "))}</span>`:""}
+      ${p.note?`<br><span class="d">„${esc(p.note)}”</span>`:""}<br><span class="d">${cr?"▶ "+fmtT(cr[0])+"–"+fmtT(cr[1]):esc(t("v_nosync"))}</span></button>
+      <button class="play" data-play="${p.id}" aria-label="▶">▶</button></div>
+      ${cur?`<div class="adjbox"><div class="hint">${esc(t("v_len",proPre(p),proPost(p)))} · ${t("v_adj_hint")}</div>
+       ${[["start",t("v_start"),cr[0]],["end",t("v_end"),cr[1]]].map(([k,l,x])=>`<div class="adj"><span class="al">${l} <b>${fmtT(x)}</b></span>${[-10,-5,5,10].map(d=>`<button class="btn sm" data-padj="${k}" data-d="${d}" data-e="${p.id}">${d>0?"+":"−"}${Math.abs(d)}s</button>`).join("")}</div>`).join("")}</div>`:""}</li>`}).join("")}</ul>
+   <p class="hint">${tp("edit")}</p>`:`<p class="empty">${tp("none")}</p>`}</div>`;
+  /* summary with cross-filter bars */
+  let sum="";
+  if(all.length){const n=list.length;
+    if(!Mf){sum=bars(MOM.map(M=>[M.id,LL(M.l),list.filter(p=>p.m===M.id).length,false]),n,"fm")}
+    else{sum=Mf.d.map(r=>`<h4>${esc(LL(r.l))}</h4>`+bars(r.v.map(v=>[v[0],VL(v),list.filter(p=>p.d[r.id]===v[0]).length,PF.d[r.id]===v[0]]),n,"fd",r.id)).join("")
+      +`<h4>${tp("outcome")}</h4>`+bars(Mf.o.map(v=>[v[0],VL(v),list.filter(p=>p.out===v[0]).length,PF.out===v[0]]),n,"fo")}
+    const zc={};list.forEach(p=>{if(p.zone)zc[p.zone]=(zc[p.zone]||0)+1});
+    sum+=`<h4>${Mf?esc(LL(Mf.z)):tp("zones")}</h4>${zgrid(PF.zone,"fz",zc)}<p class="hint">${tp("tap")}</p>`}
+  const stats=all.length?`<div class="card c-src"><h3>${tp("summary")} <small style="font:500 14px var(--body);color:var(--muted)">${list.length}</small></h3>${sum}</div>`:"";
+  V.innerHTML=`<div class="vleft">${tag}${stats}</div><div class="vright">${clips}</div>`;
+  /* events */
+  V.querySelectorAll("[data-pt]").forEach(b=>b.onclick=()=>{S.proTeam=b.dataset.pt;persist();renderPro()});
+  V.querySelectorAll("[data-pm]").forEach(b=>b.onclick=()=>proStart(b.dataset.pm,S.proTeam,"video"));
+  $("#ppause").onchange=e=>{S.proPause=e.target.checked;persist()};
+  V.querySelectorAll("[data-pf]").forEach(s=>s.onchange=()=>{const k=s.dataset.pf;PF[k]=s.value;if(k==="m"){PF.out="";PF.d={}}renderPro()});
+  V.querySelectorAll("[data-fc]").forEach(b=>b.onclick=()=>{const k=b.dataset.fc;if(k==="zone")PF.zone=0;else delete PF.d[k.slice(2)];renderPro()});
+  const on=(id,f)=>{const el=$(id);if(el)el.onclick=f};
+  on("#pfclr",()=>{PF={team:PF.team,m:PF.m,out:"",zone:0,pl:"",d:{}};renderPro()});
+  on("#pall",()=>{const ids=list.map(p=>p.id);VQ=ids.slice(1);playClip(ids[0])});on("#vstop",stopClip);
+  V.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{const k=b.dataset.x,v=b.dataset.v;
+    if(k==="fm"){PF.m=v;PF.out="";PF.d={}}else if(k==="fd"){const r=b.dataset.r;if(PF.d[r]===v)delete PF.d[r];else PF.d[r]=v}
+    else if(k==="fo")PF.out=PF.out===v?"":v;else if(k==="fz")PF.zone=PF.zone===+v?0:+v;else return;renderPro()});
+  V.querySelectorAll("[data-pe]").forEach(b=>b.onclick=()=>proEdit(b.dataset.pe));
+  V.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{VQ=[];playClip(b.dataset.play)});
+  V.querySelectorAll("[data-padj]").forEach(b=>b.onclick=()=>{const p=S.pro.find(x=>x.id===b.dataset.e);const d=+b.dataset.d;
+    if(b.dataset.padj==="start")p.vpre=Math.max(0,proPre(p)-d);else p.vpost=Math.max(-50,proPost(p)+d);persist();playClip(p.id)})}
+
+function proCSV(){const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+  const ab=n=>String(n||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z]/g,"").slice(0,3).toUpperCase()||"TM";
+  const mid=`${(S.info.date||"").replace(/-/g,"_")}_${ab(S.teams.home.name)}_${ab(S.teams.away.name)}`;
+  const DCOL=MOM.flatMap(M=>M.d.map(r=>r.id)),L=proSorted();
+  const head=["clip_id","match_id","start_time","end_time","minute","team","team_name","game_moment","pitch_zone",...DCOL,"outcome","players_involved","regain_s","note"];
+  return[head.join(","),...L.map((p,i)=>{const r=proRange(p);return[`${mid}_${String(i+1).padStart(4,"0")}`,mid,r?r[0].toFixed(1):"",r?r[1].toFixed(1):"",
+    p.min!=null?fmtMin(p.min,p.add):"",p.team==="home"?"Home":"Away",S.teams[p.team].name,MOMBY[p.m].code,zCode(p.zone),...DCOL.map(c=>p.d[c]||""),
+    p.out||"",p.pl.join(";"),proRegain(p,L)??"",p.note||""].map(q).join(",")})].join("\n")}
+const proExportCard=()=>S.pro.length?`<div class="card"><h3>${tp("csv")}</h3><textarea id="pcsv" readonly>${esc(proCSV())}</textarea><div class="hint">${tp("csv_hint")}</div>
+  <div class="row"><button class="btn primary" data-copy="pcsv">${t("copy_csv")}</button></div></div>`:"";
+
 function setTab(x){if(x!=="match"){P=null;SWAP=false;SEL=null}S.tab=x;persist();render();window.scrollTo(0,0)}
 function render(){document.documentElement.lang=S.lang;renderBoard();
   document.querySelectorAll("nav.tabs button").forEach(b=>{b.textContent=t("tab_"+b.dataset.tab);b.setAttribute("aria-current",b.dataset.tab===S.tab?"page":"false")});
-  $("#vbox").hidden=S.tab!=="video";document.body.classList.toggle("tv",S.tab==="video");$("#view").classList.toggle("vgrid",S.tab==="video");
-  ({match:renderMatch,video:renderVideo,log:renderLog,setup:renderSetup,config:renderConfig,export:renderExport}[S.tab]||renderSetup)()}
+  const vt=S.tab==="video"||S.tab==="pro";$("#vbox").hidden=!vt;document.body.classList.toggle("tv",vt);$("#view").classList.toggle("vgrid",vt);
+  ({match:renderMatch,video:renderVideo,pro:renderPro,log:renderLog,setup:renderSetup,config:renderConfig,export:renderExport}[S.tab]||renderSetup)()}
 document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 setInterval(()=>{if(!S.clock.running)return;const c=$("#clk");if(c)c.textContent=clockText();const p=$("#per");const m=nowMinute();
   if(p)p.textContent=`${perLabel(SPORT.periods[S.clock.p].id)} · ${t("min")} ${fmtMin(m.min,m.add)}`},500);
