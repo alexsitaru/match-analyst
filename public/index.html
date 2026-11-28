@@ -355,7 +355,7 @@ function t(k,...a){const v=DICT[S.lang||"ro"][k]??DICT.ro[k]??k;return typeof v=
 /* ================= Sport: football ================= */
 const SPORT={starters:11,maxSubs:5,
   periods:[{id:"R1",start:0,len:45},{id:"R2",start:45,len:45},{id:"P1",start:90,len:15},{id:"P2",start:105,len:15}],
-  formations:{"4-4-2":[4,4,2],"4-3-3":[4,3,3],"4-2-3-1":[4,2,3,1],"3-5-2":[3,5,2],"3-4-3":[3,4,3],"5-3-2":[5,3,2]}};
+  formations:{"4-4-2":[4,4,2],"4-3-3":[4,3,3],"4-2-3-1":[4,2,3,1],"3-5-2":[3,5,2],"3-4-3":[3,4,3],"5-3-2":[5,3,2],"5-4-1":[5,4,1],"4-5-1":[4,5,1]}};
 const BODY=["right","left","head","other"];
 const CATALOG=[
   {id:"goal",color:"#FFFFFF",scores:"own",body:true,p2:{key:"assist",team:"own"}},
@@ -797,12 +797,55 @@ setInterval(()=>{if(!VP||S.tab!=="video")return;const x=VP.get();$("#vtime").tex
 
 const DEMO_URL="https://www.youtube.com/live/yYHIiorQ7j4";
 /* CS Drobeta – CSM Târgu Jiu 4-2. [event, team, shirt no., minute, extra] — filled in from the official match sheet */
-const DEMO_EVENTS=[];
+const DEMO_HOME=`1 Ibinceanu-Nistor Mario
+2 Abdul Kadiri Mubarik
+3 Fotin Rareș
+4 Malacu Adrian
+13 Benga Denis
+23 Dragu Denis
+8 Screciu Luca
+10 Gîdea Mihai
+20 Ureche David
+44 Mensah Bismark
+45 Kedzie Korblah
+5 Clement Aurel
+11 Tronea Cătălin
+12 Bolfă Mihai
+14 Ominyi Elias
+17 Brucă Eduard
+28 Nartey Robert
+41 Tibu Eric
+77 Găină Dragoș
+88 Păsat Luca`;
+const DEMO_AWAY=`1 Oprița Alexandru
+15 Lăpădat Alexandru
+21 Constantino Da Elton
+44 Brășfăleanu Florin
+7 Pîrcălabu Shiva
+14 Șantia Florin
+20 Filip Albert
+27 Dodoi Ioan
+28 Brînzan Gigi
+10 Lupuleț Ovidiu
+99 Bucur Denis
+3 Marina Vasile
+9 Voinea Albert
+11 Ciocea Robert
+22 Șocu Iosif
+23 Habet Costel
+24 Stăpan Alexandru
+64 Lazăr Răzvan
+77 Miruță Marius
+88 Geană Nicholas`;
+const DEMO_EVENTS=[["goal","home","10",1],["yellow","away","27",18],["goal","home","45",25],["goal","away","99",30],["goal","home","45",43],
+  ["sub","away","1",46,{inPid:"22"}],["sub","away","44",46,{inPid:"23"}],["sub","away","15",46,{inPid:"9"}],["sub","away","14",46,{inPid:"24"}],
+  ["sub","home","20",63,{inPid:"17"}],["sub","home","8",63,{inPid:"28"}],["goal","home","45",66],["yellow","away","9",70],
+  ["sub","home","13",75,{inPid:"88"}],["sub","away","99",78,{inPid:"77"}],["goal","away","10",79],
+  ["sub","home","10",81,{inPid:"11"}],["sub","home","45",81,{inPid:"77"}]];
 function loadDemo(){const N=["Popescu","Ionescu","Stan","Dumitru","Matei","Constantin","Marin","Rusu","Lungu","Toma","Ilie","Barbu","Moldovan","Nistor","Pavel","Radu"];
   const r=o=>N.map((n,i)=>`${i+1} ${N[(i+o)%N.length]}`).join("\n");
-  const pl=x=>Array.from({length:18},(_,i)=>`${i+1} ${x} ${i+1}`).join("\n");
-  S.teams.home={name:"CS Drobeta",color:"#1D4E9E",coach:"",formation:"4-4-2",text:pl(S.lang==="ro"?"Jucător":"Player")};
-  S.teams.away={name:"CSM Târgu Jiu",color:"#C8102E",coach:"",formation:"4-4-2",text:pl(S.lang==="ro"?"Jucător":"Player")};
+  S.teams.home={name:"CS Drobeta",color:"#1D4E9E",coach:"",formation:"5-4-1",text:DEMO_HOME};
+  S.teams.away={name:"CSM Târgu Jiu",color:"#C8102E",coach:"",formation:"3-5-2",text:DEMO_AWAY};
   S.perm={home:[],away:[]};S.info={...S.info,competition:S.lang==="ro"?"Meci de test":"Test match"};S.clock={p:0,running:false,acc:0,since:0};S.side="home";P=null;
   const ev=(tp,team,pid,min,x={})=>({t:tp,team,pid,min,add:x.add||0,s:(min-1+(x.add||0))*60+30,zone:null,inc:false,period:periodOfMin(min),id:"demo"+min+tp+Math.random().toString(36).slice(2,6),vt:null,...x});
   S.events=DEMO_EVENTS.map(a=>ev(...a));
