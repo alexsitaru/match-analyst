@@ -246,9 +246,9 @@ ro:{tab_match:"Meci",tab_video:"Video",
  v_tag:"Marchează pe video",v_tag_hint:"Apasă evenimentul în timp ce rulează video-ul. Momentul se ia de la apăsare, apoi alegi jucătorul.",
  v_pick:"Alege jucătorul",v_clips:"Clipuri",v_all_teams:"Ambele echipe",v_all_ev:"Toate fazele",v_all_pl:"Toți jucătorii",
  v_play_all:"Rulează toate ({0})",v_stop:"Oprește",v_no_clips:"Niciun clip încă. Marchează pe video sau înregistrează în ecranul Meci și setează sincronizarea.",
- v_start:"Început",v_end:"Final",v_len:"{0} s înainte · {1} s după",v_changed:"Video nou: sincronizarea a fost resetată.",v_nosync:"fără sincronizare",
- demo_btn:"Încarcă meciul de test",demo_q:"Încarci meciul de test?",demo_desc:"Două echipe de probă, câteva evenimente (goluri, cartonaș, corner) și video-ul de test de pe YouTube. Meciul curent se înlocuiește; echipele salvate rămân.",
- demo_ok:"Meci de test încărcat. Rulează video-ul, oprește la fluierul de start și apasă „Aici” la Repriza 1.",tab_log:"Jurnal",tab_setup:"Echipe",tab_config:"Setări",tab_export:"Export",
+ v_start:"Început",v_end:"Final",v_len:"Clip: {0} s înainte · {1} s după",v_changed:"Video nou: sincronizarea a fost resetată.",v_nosync:"fără sincronizare",
+ demo_btn:"Încarcă meciul de test",demo_q:"Încarci meciul de test?",demo_desc:"CS Drobeta – CSM Târgu Jiu, cu video-ul de pe YouTube și sincronizarea gata setată (Repriza 1 la 13:59, Repriza 2 la 1:17:52). Meciul curent se înlocuiește; echipele salvate rămân.",
+ demo_ok:"Meci de test încărcat, cu sincronizarea setată. Evenimentele marcate devin clipuri.",tab_log:"Jurnal",tab_setup:"Echipe",tab_config:"Setări",tab_export:"Export",
  start:"Start",pause:"Pauză",end_period:"Final perioadă",min:"min",home_default:"Gazde",away_default:"Oaspeți",
  R1:"Repriza 1",R2:"Repriza 2",P1:"Prelungiri 1",P2:"Prelungiri 2",
  need_roster:"Adaugă cel puțin {0} jucători pentru fiecare echipă în ecranul Echipe.",go_setup:"Mergi la Echipe",fill_roster:"Completează lotul în Echipe.",
@@ -304,9 +304,9 @@ en:{tab_match:"Match",tab_video:"Video",
  v_tag:"Tag on video",v_tag_hint:"Tap the event while the video plays. The moment is taken from the tap, then you pick the player.",
  v_pick:"Pick the player",v_clips:"Clips",v_all_teams:"Both teams",v_all_ev:"All events",v_all_pl:"All players",
  v_play_all:"Play all ({0})",v_stop:"Stop",v_no_clips:"No clips yet. Tag on the video, or log on the Match screen and set the sync.",
- v_start:"Start",v_end:"End",v_len:"{0} s before · {1} s after",v_changed:"New video: the sync was reset.",v_nosync:"not synced",
- demo_btn:"Load the test match",demo_q:"Load the test match?",demo_desc:"Two sample teams, a few events (goals, a card, a corner) and the YouTube test video. The current match is replaced; saved teams are kept.",
- demo_ok:"Test match loaded. Play the video, pause at the kick-off whistle and tap \u201cHere\u201d for the 1st half.",tab_log:"Log",tab_setup:"Teams",tab_config:"Settings",tab_export:"Export",
+ v_start:"Start",v_end:"End",v_len:"Clip: {0} s before · {1} s after",v_changed:"New video: the sync was reset.",v_nosync:"not synced",
+ demo_btn:"Load the test match",demo_q:"Load the test match?",demo_desc:"CS Drobeta – CSM Târgu Jiu, with the YouTube video and the sync already set (1st half at 13:59, 2nd half at 1:17:52). The current match is replaced; saved teams are kept.",
+ demo_ok:"Test match loaded with the sync set. Tagged events become clips.",tab_log:"Log",tab_setup:"Teams",tab_config:"Settings",tab_export:"Export",
  start:"Start",pause:"Pause",end_period:"End period",min:"min",home_default:"Home",away_default:"Away",
  R1:"1st half",R2:"2nd half",P1:"Extra time 1",P2:"Extra time 2",
  need_roster:"Add at least {0} players for each team on the Teams screen.",go_setup:"Go to Teams",fill_roster:"Complete the squad on the Teams screen.",
@@ -726,7 +726,11 @@ function renderExport(){const{csv,sum}=exportData();
 
 /* ================= Video: one event log → clips ================= */
 const VPRE={goal:30,pen_goal:30,own_goal:30,pen_miss:20,red:20,second_yellow:20},VPOST={goal:10,pen_goal:10,own_goal:10};
-const clipPre=e=>e.vpre??VPRE[e.t]??10,clipPost=e=>e.vpost??VPOST[e.t]??5;
+const clipPre=e=>e.vpre??(e.vt==null?30:VPRE[e.t]??10),clipPost=e=>e.vpost??(e.vt==null?30:VPOST[e.t]??5);
+/* clip = [start,end] in video seconds. Video-tagged: exact moment. Synced from the minute: the whole minute, plus margins. */
+function clipRange(e){if(e.vt!=null)return[Math.max(0,e.vt-clipPre(e)),e.vt+clipPost(e)];
+  const k=S.video.k[e.period];if(k==null)return null;const p=SPORT.periods.find(p=>p.id===e.period);
+  const m0=k+Math.floor(e.s/60)*60-p.start*60;return[Math.max(0,m0-clipPre(e)),m0+60+clipPost(e)]}
 if(!S.video)S.video={src:"",url:"",id:"",file:null,k:{}};
 if(!S.video.k)S.video.k={};
 let VP=null,VFILE=null,VQ=[],VCUR=null,VSTOP=null,VF={team:"",ev:"",pid:""};
@@ -783,8 +787,8 @@ function vPickSheet(){const L=lineup(P.team),d=byId(P.t);const list=L.slots.filt
 /* clip playback */
 function vClips(){return sortedEvents().filter(e=>(!VF.team||e.team===VF.team)&&(!VF.ev||e.t===VF.ev)&&(!VF.pid||(e.team+"|"+e.pid)===VF.pid||(e.p2&&(e.p2team||e.team)+"|"+e.p2===VF.pid)||(e.inPid&&e.team+"|"+e.inPid===VF.pid)))}
 function playClip(id){const e=S.events.find(x=>x.id===id);if(!e)return;if(!VP)return toast(t("v_noplayer"));
-  const vt=eventVT(e);if(vt==null){toast(t("v_need_k",perLabel(e.period)));return next()}
-  VCUR=id;VSTOP=vt+clipPost(e);VP.seek(Math.max(0,vt-clipPre(e)));VP.play();renderVideo()}
+  const r=clipRange(e);if(!r){toast(t("v_need_k",perLabel(e.period)));return next()}
+  VCUR=id;VSTOP=r[1];VP.seek(r[0]);VP.play();renderVideo()}
 function next(){if(VQ.length)playClip(VQ.shift());else stopClip()}
 function stopClip(){VQ=[];VSTOP=null;if(VCUR){VCUR=null;if(VP)VP.pause();if(S.tab==="video")renderVideo()}}
 setInterval(()=>{if(!VP||S.tab!=="video")return;const x=VP.get();$("#vtime").textContent=fmtT(x);
@@ -792,15 +796,17 @@ setInterval(()=>{if(!VP||S.tab!=="video")return;const x=VP.get();$("#vtime").tex
   if(VSTOP!=null&&x>=VSTOP){VSTOP=null;next()}},250);
 
 const DEMO_URL="https://www.youtube.com/live/yYHIiorQ7j4";
+/* CS Drobeta – CSM Târgu Jiu 4-2. [event, team, shirt no., minute, extra] — filled in from the official match sheet */
+const DEMO_EVENTS=[];
 function loadDemo(){const N=["Popescu","Ionescu","Stan","Dumitru","Matei","Constantin","Marin","Rusu","Lungu","Toma","Ilie","Barbu","Moldovan","Nistor","Pavel","Radu"];
   const r=o=>N.map((n,i)=>`${i+1} ${N[(i+o)%N.length]}`).join("\n");
-  S.teams.home={name:"Test Albaștri",color:"#1D4E9E",coach:"",formation:"4-4-2",text:r(0)};
-  S.teams.away={name:"Test Roșii",color:"#C8102E",coach:"",formation:"4-3-3",text:r(5)};
+  const pl=x=>Array.from({length:18},(_,i)=>`${i+1} ${x} ${i+1}`).join("\n");
+  S.teams.home={name:"CS Drobeta",color:"#1D4E9E",coach:"",formation:"4-4-2",text:pl(S.lang==="ro"?"Jucător":"Player")};
+  S.teams.away={name:"CSM Târgu Jiu",color:"#C8102E",coach:"",formation:"4-4-2",text:pl(S.lang==="ro"?"Jucător":"Player")};
   S.perm={home:[],away:[]};S.info={...S.info,competition:S.lang==="ro"?"Meci de test":"Test match"};S.clock={p:0,running:false,acc:0,since:0};S.side="home";P=null;
-  const ev=(tp,team,pid,min,x={})=>({t:tp,team,pid,min,add:0,s:(min-1)*60+30,zone:null,inc:false,period:periodOfMin(min),id:"demo"+min+tp+Math.random().toString(36).slice(2,6),vt:null,...x});
-  S.events=[ev("corner","home","7",9),ev("goal","home","9",9,{p2:"7",p2team:"home"}),ev("yellow","away","4",21),ev("shot","away","10",30,{outcome:"on"}),
-    ev("goal","away","10",38),ev("goal","home","11",56,{p2:"10",p2team:"home"})];
-  S.video={...parseVideo(DEMO_URL),file:null,k:{}};VF={team:"",ev:"",pid:""};
+  const ev=(tp,team,pid,min,x={})=>({t:tp,team,pid,min,add:x.add||0,s:(min-1+(x.add||0))*60+30,zone:null,inc:false,period:periodOfMin(min),id:"demo"+min+tp+Math.random().toString(36).slice(2,6),vt:null,...x});
+  S.events=DEMO_EVENTS.map(a=>ev(...a));
+  S.video={...parseVideo(DEMO_URL),file:null,k:{R1:839,R2:4672}};VF={team:"",ev:"",pid:""};
   persist();closeSheet();stopClip();mountVideo();S.tab="video";render();window.scrollTo(0,0);toast(t("demo_ok"))}
 function askDemo(){if(!S.events.length)return loadDemo();
   openSheet(`<h2>${t("demo_q")}</h2><p>${t("demo_desc")}</p><div class="grid2"><button class="btn" data-x="close">${t("cancel")}</button><button class="btn primary" data-x="ok">${t("demo_btn")}</button></div>`,{ok:loadDemo})}
@@ -825,8 +831,8 @@ function renderVideo(){const V=$("#view"),Vd=S.video;
     <select data-vf="ev"><option value="">${t("v_all_ev")}</option>${types.map(x=>`<option value="${x}" ${VF.ev===x?"selected":""}>${esc(evLabel(x))}</option>`).join("")}</select>
     <select data-vf="pid"><option value="">${t("v_all_pl")}</option>${pls.map(([v,l])=>`<option value="${esc(v)}" ${VF.pid===v?"selected":""}>${esc(l)}</option>`).join("")}</select></div>
    ${list.length?`<div class="row"><button class="btn primary" id="vall">▶ ${t("v_play_all",list.length)}</button>${VCUR?`<button class="btn" id="vstop">■ ${t("v_stop")}</button>`:""}</div>
-   <ul class="clips">${list.map(e=>{const d=describe(e),vt=eventVT(e),cur=VCUR===e.id;
-    return`<li class="${cur?"cur":""}"><div class="r"><span class="m">${fmtMin(e.min,e.add)}</span><span><span class="t"><i class="stripe" style="background:${S.teams[e.team].color}"></i>${esc(d.title)}</span><br><span class="d">${esc(d.detail)}${vt!=null?" · ▶ "+fmtT(Math.max(0,vt-clipPre(e))):" · "+esc(t("v_nosync"))}</span></span>
+   <ul class="clips">${list.map(e=>{const d=describe(e),cr=clipRange(e),cur=VCUR===e.id;
+    return`<li class="${cur?"cur":""}"><div class="r"><span class="m">${fmtMin(e.min,e.add)}</span><span><span class="t"><i class="stripe" style="background:${S.teams[e.team].color}"></i>${esc(d.title)}</span><br><span class="d">${esc(d.detail)}${cr?" · ▶ "+fmtT(cr[0])+"–"+fmtT(cr[1]):" · "+esc(t("v_nosync"))}</span></span>
      <button class="play" data-play="${e.id}" aria-label="▶">▶</button></div>
      ${cur?`<div class="adj">${esc(t("v_len",clipPre(e),clipPost(e)))} · ${t("v_start")} <button class="btn sm" data-adj="pre" data-d="5" data-e="${e.id}">−5s</button><button class="btn sm" data-adj="pre" data-d="-5" data-e="${e.id}">+5s</button>
       ${t("v_end")} <button class="btn sm" data-adj="post" data-d="-5" data-e="${e.id}">−5s</button><button class="btn sm" data-adj="post" data-d="5" data-e="${e.id}">+5s</button></div>`:""}</li>`}).join("")}</ul>`
