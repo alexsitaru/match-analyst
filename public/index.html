@@ -378,12 +378,12 @@ ro:{tab_match:"Meci",tab_video:"Video",tab_pro:"Tactică",tab_guide:"Ghid",
  sent_off:"Jucătorul a fost eliminat.",pending_tag:"de completat",result:"Rezultat",body:"Partea corpului",none:"Fără",save:"Salvează",
  suggestion:"Sugestie: {0}, din {1}.",sub_out:"Iese {0}",who_in:"Cine intră? ({0})",subs_warn:"Echipa a folosit deja {0} schimbări (limita: {1}).",no_subs_left:"Nu mai sunt rezerve disponibile.",
  quick_hint:"Alege evenimentul. Poți începe și cu evenimentul, din bara de sus.",close:"Închide",
- fix_player:"Completează jucătorul",minute_fix:"Minut corect",save_minute:"Salvează minutul",delete:"Șterge",bad_minute:"Minut invalid. Folosește 23 sau 45+2.",
+ fix_player:"Completează jucătorul",ed_title:"Corectează evenimentul",ed_team:"Echipa",ed_ev:"Faza",ed_out:"Rezultat",ed_pl:"Jucătorul",ed_out_pl:"Iese",ed_in_pl:"Intră",ed_save:"Salvează",ed_saved:"Eveniment corectat.",ed_sub_need:"La schimbare alege cine iese și cine intră.",minute_fix:"Minut corect",save_minute:"Salvează minutul",delete:"Șterge",bad_minute:"Minut invalid. Folosește 23 sau 45+2.",
  deleted:"Eveniment șters.",assigned:"Jucător completat.",player_missing:"jucător necompletat",sub_desc:"Intră {0} · Iese {1}",
  end_q:"Închei {0}?",end_desc:"Cronometrul trece la {0} și pornește de la {1}:00.",end_btn:"Închei perioada",last_period:"Este ultima perioadă.",
  log_empty:"Niciun eveniment încă. Alege un eveniment din ecranul Meci, apoi jucătorul.",
  inc_warn:n=>`${n} ${n===1?"eveniment are":"evenimente au"} jucătorul necompletat. Atinge-le ca să le completezi.`,
- log_hint:"Atinge un eveniment ca să-i corectezi minutul, să-l completezi sau să-l ștergi.",to_complete:"De completat",
+ log_hint:"Atinge un eveniment ca să-l corectezi (minut, echipă, fază, rezultat, jucător, assist) sau să-l ștergi.",to_complete:"De completat",
  match_card:"Meci",competition:"Competiție",date:"Data",referee:"Arbitru",venue:"Stadion",home:"Gazde",away:"Oaspeți",saved_team:"Echipă salvată",choose:"Alege…",
  team_name:"Nume echipă",kit:"Culoare tricou",coach:"Antrenor",formation:"Formație",players:"Jucători",
  players_hint:"Un jucător pe rând: număr, apoi nume (sau doar inițiale, pentru juniori). Primii {0} sunt titulari, în ordinea formației: portar, fundași, mijlocași, atacanți. Restul sunt rezerve.",
@@ -448,12 +448,12 @@ en:{tab_match:"Match",tab_video:"Video",tab_pro:"Tactics",tab_guide:"Guide",
  sent_off:"This player has been sent off.",pending_tag:"to complete",result:"Outcome",body:"Body part",none:"None",save:"Save",
  suggestion:"Suggestion: {0}, from {1}.",sub_out:"Off: {0}",who_in:"Who comes on? ({0})",subs_warn:"The team has already made {0} substitutions (limit: {1}).",no_subs_left:"No substitutes available.",
  quick_hint:"Choose the event. You can also start with the event, from the bar at the top.",close:"Close",
- fix_player:"Assign the player",minute_fix:"Correct minute",save_minute:"Save minute",delete:"Delete",bad_minute:"Invalid minute. Use 23 or 45+2.",
+ fix_player:"Assign the player",ed_title:"Fix the event",ed_team:"Team",ed_ev:"Action",ed_out:"Outcome",ed_pl:"Player",ed_out_pl:"Off",ed_in_pl:"On",ed_save:"Save",ed_saved:"Event fixed.",ed_sub_need:"For a substitution pick who goes off and who comes on.",minute_fix:"Correct minute",save_minute:"Save minute",delete:"Delete",bad_minute:"Invalid minute. Use 23 or 45+2.",
  deleted:"Event deleted.",assigned:"Player assigned.",player_missing:"player not assigned",sub_desc:"On {0} · Off {1}",
  end_q:"End {0}?",end_desc:"The clock moves to {0} and starts at {1}:00.",end_btn:"End period",last_period:"This is the last period.",
  log_empty:"No events yet. Pick an event on the Match screen, then the player.",
  inc_warn:n=>`${n} ${n===1?"event has":"events have"} no player assigned. Tap to complete.`,
- log_hint:"Tap an event to correct its minute, complete it or delete it.",to_complete:"To complete",
+ log_hint:"Tap an event to fix it (minute, team, action, outcome, player, assist) or delete it.",to_complete:"To complete",
  match_card:"Match",competition:"Competition",date:"Date",referee:"Referee",venue:"Venue",home:"Home",away:"Away",saved_team:"Saved team",choose:"Choose…",
  team_name:"Team name",kit:"Kit colour",coach:"Coach",formation:"Formation",players:"Players",
  players_hint:"One player per line: number, then name (or initials only, for youth teams). The first {0} are starters, in formation order: goalkeeper, defenders, midfielders, forwards. The rest are substitutes.",
@@ -672,14 +672,34 @@ function quickSheet(no){const side=S.side,L=lineup(side);
   openSheet(`<h2>${esc(plabel(side,no))}</h2><p>${t("quick_hint")}</p>
    <div class="grid2">${activeDefs().filter(d=>cfg(d.id).player!=="none").map(d=>`<button class="ev" data-x="ev" data-v="${d.id}"><i style="background:${d.color}"></i>${esc(evLabel(d.id))}</button>`).join("")}</div>`,
   {ev:id=>{const st=stamp();if(!st)return;P={t:id,team:side,min:st.min,add:st.add,s:st.s,vt:st.vt,zone:null,pid:no};closeSheet();proceed()}})}
-function eventSheet(id){const e=S.events.find(x=>x.id===id);if(!e)return;const d=describe(e);
-  const fix=e.inc?`<h4>${t("fix_player")}</h4><div class="grid2">${roster(e.team).map(p=>`<button class="ev" data-x="pick" data-v="${esc(p.no)}"><b>#${esc(p.no)}</b> ${esc(p.name)}</button>`).join("")}</div>`:"";
-  openSheet(`<h2>${esc(d.title)} · ${fmtMin(e.min,e.add)}</h2><p>${esc(d.detail)}</p>
-   <div class="minute"><label for="em" style="margin:0">${t("minute_fix")}</label><input id="em" value="${minStr(e.min,e.add)}"></div>
-   <div class="grid2"><button class="btn" data-x="save">${t("save_minute")}</button><button class="btn danger" data-x="del">${t("delete")}</button></div>${fix}`,
-  {save:()=>{const m=parseMin($("#em").value);if(!m)return toast(t("bad_minute"));e.min=m.min;e.add=m.add;e.period=periodOfMin(m.min);e.s=(m.min-1+m.add)*60;persist();closeSheet();render()},
-   del:()=>{S.events=S.events.filter(x=>x.id!==id);persist();closeSheet();render();toast(t("deleted"))},
-   pick:v=>{e.pid=v;e.inc=false;persist();closeSheet();render();toast(t("assigned"))}})}
+/* edit any logged event: minute, team, action, outcome, player, assist/receiver, player coming on */
+function eventSheet(id){const e=S.events.find(x=>x.id===id);if(!e)return;
+  const W={t:e.t,team:e.team,pid:e.pid||"",outcome:e.outcome||"",p2:e.p2||"",inPid:e.inPid||"",min:minStr(e.min,e.add)};
+  const draw=()=>{const d=byId(W.t),defs=allDefs().filter(x=>cfg(x.id).on||x.id===W.t),R=roster(W.team);
+    const opt=(v,l,sel)=>`<option value="${esc(v)}" ${sel?"selected":""}>${esc(l)}</option>`,pl=(cur,none)=>(none?opt("","—",!cur):"")+R.map(q=>opt(q.no,`#${q.no} ${q.name}`,q.no===cur)).join("");
+    openSheet(`<h2>${t("ed_title")}</h2>
+     <div class="minute"><label for="em" style="margin:0">${t("minute_fix")}</label><input id="em" value="${esc(W.min)}"></div>
+     <label>${t("ed_team")}</label><div class="toggle" style="margin-top:0">${["home","away"].map(x=>`<button data-x="tm" data-v="${x}" aria-pressed="${W.team===x}"><i class="swatch" style="background:${S.teams[x].color}"></i>${esc(S.teams[x].name)}</button>`).join("")}</div>
+     <label for="et">${t("ed_ev")}</label><select id="et">${defs.map(x=>opt(x.id,evLabel(x.id),x.id===W.t)).join("")}</select>
+     ${d&&d.outcomes?`<label>${t("ed_out")}</label><div class="toggle" style="margin-top:0;flex-wrap:wrap">${d.outcomes.map(o=>`<button data-x="oc" data-v="${esc(o)}" aria-pressed="${W.outcome===o}">${esc(outLabel(d,o))}</button>`).join("")}</div>`:""}
+     <label for="ep">${W.t==="sub"?t("ed_out_pl"):t("ed_pl")}</label><select id="ep">${pl(W.pid,true)}</select>
+     ${W.t==="sub"?`<label for="ei">${t("ed_in_pl")}</label><select id="ei">${pl(W.inPid,true)}</select>`:""}
+     ${d&&d.p2?`<label for="e2">${esc(p2Label(d))}</label><select id="e2">${pl(W.p2,true)}</select>`:""}
+     <div class="grid2" style="margin-top:14px"><button class="btn primary" data-x="save">${t("ed_save")}</button><button class="btn danger" data-x="del">${t("delete")}</button></div>`,
+    {tm:v=>{grab();W.team=v;const R2=roster(v).map(q=>q.no);if(!R2.includes(W.pid))W.pid="";if(!R2.includes(W.p2))W.p2="";if(!R2.includes(W.inPid))W.inPid="";draw()},
+     oc:v=>{grab();W.outcome=W.outcome===v?"":v;draw()},
+     save:()=>{grab();const m=parseMin(W.min);if(!m)return toast(t("bad_minute"));const d2=byId(W.t);
+       if(W.t==="sub"&&(!W.pid||!W.inPid))return toast(t("ed_sub_need"));
+       e.min=m.min;e.add=m.add;e.period=periodOfMin(m.min);if(e.vt==null)e.s=(m.min-1+m.add)*60;
+       e.t=W.t;e.team=W.team;e.pid=W.pid||null;
+       if(d2&&d2.outcomes&&W.outcome&&d2.outcomes.includes(W.outcome))e.outcome=W.outcome;else delete e.outcome;
+       if(d2&&d2.p2&&W.p2&&W.p2!==W.pid){e.p2=W.p2;e.p2team=W.team}else{delete e.p2;delete e.p2team}
+       if(W.t==="sub")e.inPid=W.inPid;else delete e.inPid;
+       e.inc=!e.pid&&W.t!=="sub"&&cfg(W.t).player==="req";persist();closeSheet();render();toast(t("ed_saved"))},
+     del:()=>{S.events=S.events.filter(x=>x.id!==id);persist();closeSheet();render();toast(t("deleted"))}});
+    const et=$("#et");if(et)et.onchange=()=>{grab();W.t=et.value;const d3=byId(W.t);if(!(d3&&d3.outcomes&&d3.outcomes.includes(W.outcome)))W.outcome="";draw()}};
+  const grab=()=>{const g=(i,k)=>{const el=$(i);if(el)W[k]=el.value};g("#em","min");g("#ep","pid");g("#ei","inPid");g("#e2","p2")};
+  draw()}
 function describe(e){const d=byId(e.t);let det=e.pid||cfg(e.t).player!=="none"?plabel(e.team,e.pid):S.teams[e.team].name;
   if(e.t==="sub")det=t("sub_desc",plabel(e.team,e.inPid),plabel(e.team,e.pid));
   const parts=[det];if(e.outcome)parts.push(outLabel(d,e.outcome));if(e.body)parts.push(bodyLabel(e.body));
@@ -1623,6 +1643,7 @@ function guideSections(){return[
    <p><b>${G("Merge fără internet?","Does it work offline?")}</b><br>${G("Notarea meciului da. Video-urile de pe YouTube/Facebook și citirea automată au nevoie de internet.","Logging the match does. YouTube/Facebook videos and the automatic reading need the internet.")}</p>
    <p><b>${G("Cum o pun pe telefon ca aplicație?","How do I put it on my phone as an app?")}</b><br>${G("Apeși <b>Instalează</b> sus pe ecranul Echipe (sau în Setări). Pe iPhone (Safari): Partajează → „Adaugă pe ecranul principal”.","Tap <b>Install</b> at the top of the Teams screen (or in Settings). On iPhone (Safari): Share → “Add to Home Screen”.")}</p>
    <p><b>${G("Video-ul de pe Facebook nu pornește.","The Facebook video won't play.")}</b><br>${G("Trebuie să fie public, pe o pagină publică.","It must be public, on a public page.")}</p>
+   <p><b>${G("Am notat ceva greșit. Cum corectez?","I logged something wrong. How do I fix it?")}</b><br>${G("În <b>Jurnal</b> atingi evenimentul: poți schimba minutul, echipa, faza, rezultatul, jucătorul, assistul (sau cine intră la schimbare), apoi <b>Salvează</b>. Clipul și statisticile se refac singure. <b>Șterge</b> îl scoate de tot.","In the <b>Log</b> tap the event: you can change the minute, team, action, outcome, player, assist (or who comes on for a substitution), then <b>Save</b>. The clip and the statistics update by themselves. <b>Delete</b> removes it completely.")}</p>
    <p><b>${G("Unde e butonul Fault?","Where is the Foul button?")}</b><br>${G("Faultul se notează la <b>Faze fixe → Lovitură liberă</b>: câștigată (faultat jucătorul nostru) sau comisă (am făcut noi fault). Așa ai și faultul, și faza fixă, fără să notezi de două ori.","Fouls are logged under <b>Set pieces → Free kick</b>: won (our player was fouled) or conceded (we committed the foul). That gives you both the foul and the set piece without logging twice.")}</p>
    <p><b>${G("Pot să-mi fac butoanele mele?","Can I make my own buttons?")}</b><br>${G("Da: sub teren, <b>＋ Butoanele mele</b> (vezi „Butoanele tale” la pasul 2).","Yes: below the pitch, <b>＋ My buttons</b> (see “Your own buttons” in step 2).")}</p>
    <p><b>${G("Cum încep un meci nou?","How do I start a new match?")}</b><br>${G("Echipe → „Meci nou”. Echipele salvate rămân.","Teams → “New match”. Saved teams stay.")}</p>`},
