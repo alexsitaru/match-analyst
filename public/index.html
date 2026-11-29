@@ -62,7 +62,7 @@ button:disabled{opacity:.45;cursor:default}
 
 /* Event bar */
 .evbar{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin-bottom:10px}
-.evbar button{min-width:0;overflow-wrap:anywhere;hyphens:auto}
+.evbar button{min-width:0;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto;font-size:14px;padding:8px 3px}
 .card .evbar{grid-template-columns:repeat(auto-fill,minmax(84px,1fr))}
 .evbar button{border:1px solid var(--line);background:var(--surface);border-radius:8px;padding:8px 4px;font:600 15px/1.1 var(--cond);
   display:flex;align-items:center;gap:5px;justify-content:center;text-align:center;min-height:42px}
@@ -234,7 +234,7 @@ nav.tabs button[aria-current="page"]{color:var(--ink);box-shadow:inset 0 3px 0 v
   body.tv nav.tabs div{max-width:1320px}
 }
 /* Guide */
-@media (max-width:420px){nav.tabs button{font-size:13px}}
+@media (max-width:420px){nav.tabs button{font-size:13px}.evbar button{font-size:13px;gap:3px}}
 .guide details{background:var(--surface);border:1px solid var(--line);border-radius:12px;margin-top:10px;padding:0 14px;scroll-margin-top:130px}
 .guide summary{font:700 21px/1.15 var(--cond);padding:14px 0;cursor:pointer;display:flex;gap:10px;align-items:center;list-style:none}
 .guide summary::-webkit-details-marker{display:none}
@@ -321,7 +321,7 @@ ro:{tab_match:"Meci",tab_video:"Video",tab_pro:"Tactică",tab_guide:"Ghid",
  taste_btn:"Activează Analiză video",taste_note:"Deocamdată se activează gratuit, și din Setări → Plan; abonamentul vine odată cu conturile.",taste_clips:"Goluri și cartonașe",
  taste_empty:"Importă foaia de joc (la Echipe) și setează startul reprizelor (mai jos), ca să vezi golurile și cartonașele ca clipuri.",
  plan:"Plan",plan_date:"Date",plan_video:"Analiză video",plan_d_date:"Marcare live (inclusiv momentele tactice), jurnal, foaia de joc citită cu AI, export. Video doar pentru goluri și cartonașe.",
- plan_d_video:"Tot ce e în Date, plus tabul Video complet: marcare pe video, comentariu vocal, biblioteca jucătorilor, analiză tactică cu filtre.",plan_note:"Temporar: planul se schimbă liber de aici, până vin conturile și plata.",lib:"Bibliotecă pe jucători",lib_hint:"Toate clipurile fiecărui jucător din meci: evenimente din jurnal și marcaje tactice. Atinge un jucător ca să-i vezi și să-i rulezi fazele.",lib_empty:"Apare după ce marchezi evenimente cu jucători (live, din foaia de joc sau pe video).",lib_n:"{0} clipuri",demo_q:"Încarci meciul de test?",demo_desc:"CS Drobeta – CSM Târgu Jiu, cu video-ul de pe YouTube și sincronizarea gata setată (Repriza 1 la 13:59, Repriza 2 la 1:17:52). Meciul curent se înlocuiește; echipele salvate rămân.",
+ plan_d_video:"Tot ce e în Date, plus: notare după video și comentariu vocal (pe Meci), toate clipurile, biblioteca jucătorilor, analiza tactică cu filtre (pe Video).",plan_note:"Temporar: planul se schimbă liber de aici, până vin conturile și plata.",lib:"Bibliotecă pe jucători",lib_hint:"Toate clipurile fiecărui jucător din meci: evenimente din jurnal și marcaje tactice. Atinge un jucător ca să-i vezi și să-i rulezi fazele.",lib_empty:"Apare după ce marchezi evenimente cu jucători (live, din foaia de joc sau pe video).",lib_n:"{0} clipuri",demo_q:"Încarci meciul de test?",demo_desc:"CS Drobeta – CSM Târgu Jiu, cu video-ul de pe YouTube și sincronizarea gata setată (Repriza 1 la 13:59, Repriza 2 la 1:17:52). Meciul curent se înlocuiește; echipele salvate rămân.",
  demo_ok:"Meci de test încărcat, cu sincronizarea setată. Evenimentele marcate devin clipuri.",tab_log:"Jurnal",tab_setup:"Echipe",tab_config:"Setări",tab_export:"Export",
  start:"Start",pause:"Pauză",end_period:"Final perioadă",min:"min",home_default:"Gazde",away_default:"Oaspeți",
  R1:"Repriza 1",R2:"Repriza 2",P1:"Prelungiri 1",P2:"Prelungiri 2",
@@ -385,7 +385,7 @@ en:{tab_match:"Match",tab_video:"Video",tab_pro:"Tactics",tab_guide:"Guide",
  taste_btn:"Turn on Video analysis",taste_note:"For now it's free to turn on, also from Settings → Plan; the subscription comes with accounts.",taste_clips:"Goals and cards",
  taste_empty:"Import the match sheet (on Teams) and set the kick-off of each half (below) to see goals and cards as clips.",
  plan:"Plan",plan_date:"Data",plan_video:"Video analysis",plan_d_date:"Live tagging (tactical moments included), log, match sheet read by AI, export. Video only for goals and cards.",
- plan_d_video:"Everything in Data, plus the full Video tab: tagging on video, voice commentary, player library, tactical analysis with filters.",plan_note:"Temporary: change the plan freely here until accounts and payment arrive.",lib:"Player library",lib_hint:"Every clip of each player in the match: logged events and tactical tags. Tap a player to see and play their actions.",lib_empty:"Shows up once you tag events with players (live, from the match sheet or on the video).",lib_n:"{0} clips",demo_q:"Load the test match?",demo_desc:"CS Drobeta – CSM Târgu Jiu, with the YouTube video and the sync already set (1st half at 13:59, 2nd half at 1:17:52). The current match is replaced; saved teams are kept.",
+ plan_d_video:"Everything in Data, plus: logging from the video and voice commentary (on Match), every clip, the player library, tactical analysis with filters (on Video).",plan_note:"Temporary: change the plan freely here until accounts and payment arrive.",lib:"Player library",lib_hint:"Every clip of each player in the match: logged events and tactical tags. Tap a player to see and play their actions.",lib_empty:"Shows up once you tag events with players (live, from the match sheet or on the video).",lib_n:"{0} clips",demo_q:"Load the test match?",demo_desc:"CS Drobeta – CSM Târgu Jiu, with the YouTube video and the sync already set (1st half at 13:59, 2nd half at 1:17:52). The current match is replaced; saved teams are kept.",
  demo_ok:"Test match loaded with the sync set. Tagged events become clips.",tab_log:"Log",tab_setup:"Teams",tab_config:"Settings",tab_export:"Export",
  start:"Start",pause:"Pause",end_period:"End period",min:"min",home_default:"Home",away_default:"Away",
  R1:"1st half",R2:"2nd half",P1:"Extra time 1",P2:"Extra time 2",
@@ -672,7 +672,7 @@ function renderMatch(){const V=$("#view");
    <div class="pitch ${SWAP?"swapping":""} ${zNeed&&!P.zone?"picking":""}"><i class="ln out"></i><i class="ln half"></i><i class="ln circle"></i><i class="ln boxB"></i><i class="ln boxT"></i><i class="ln sixB"></i><i class="ln sixT"></i>
     <span class="dir">${esc(t("attacks_up",T.name))}</span>${zones}${pl}</div>
    ${P||SWAP?"":`<div class="row"><button class="btn sm" id="sw">${t("swap_btn")}</button></div>
-   <div class="sectionh">${t("bench")} <small>${t("subs_used",L.subs,SPORT.maxSubs)}</small></div><div class="bench">${bench||`<span class="hint">${t("no_bench")}</span>`}</div>${recCard(byVideo()?"video":"clock")}`}`;
+   <div class="sectionh">${t("bench")} <small>${t("subs_used",L.subs,SPORT.maxSubs)}</small></div><div class="bench">${bench||`<span class="hint">${t("no_bench")}</span>`}</div>${isFull()?recCard(byVideo()?"video":"clock"):""}`}`;
   V.querySelectorAll("[data-side]").forEach(b=>b.onclick=()=>{S.side=b.dataset.side;persist();renderMatch()});
   V.querySelectorAll("[data-ev]").forEach(b=>b.onclick=()=>startEvent(b.dataset.ev));
   V.querySelectorAll("[data-lm]").forEach(b=>b.onclick=()=>proStart(b.dataset.lm,S.side,byVideo()?"video":"live"));
@@ -1268,19 +1268,19 @@ function guideSections(){return[
    <p>${G("Pe <b>Meci</b> apeși <b>Start</b> la fluier. Când se întâmplă ceva, apeși <b>evenimentul</b> (Gol, Galben, Șut…) și apoi <b>jucătorul</b> pe teren. Minutul se pune singur.","On <b>Match</b> tap <b>Start</b> at the whistle. When something happens, tap the <b>event</b> (Goal, Yellow, Shot…) then the <b>player</b> on the pitch. The minute is filled in for you.")}</p>
    ${GIMG("match",G("Ecranul Meci","The Match screen"))}
    <ul><li>${G("Schimbi echipa din cele două butoane de deasupra terenului.","Switch team with the two buttons above the pitch.")}</li>
-   <li>${G("<b>Notezi după meci, la video?</b> Sus alegi <b>▶ După video</b>: apare filmarea deasupra terenului și minutul se ia din video. Totul se notează tot aici, pe Meci; tabul Video doar arată și sortează clipurile.","<b>Logging after the match, from the video?</b> At the top choose <b>▶ From video</b>: the footage appears above the pitch and the minute comes from the video. Everything is still logged here on Match; the Video tab only shows and sorts the clips.")}</li>
+   <li>${G("<b>Notezi după meci, la video?</b> (planul Analiză video) Sus alegi <b>▶ După video</b>: apare filmarea deasupra terenului și minutul se ia din video. Totul se notează tot aici, pe Meci; tabul Video doar arată și sortează clipurile.","<b>Logging after the match, from the video?</b> (Video analysis plan) At the top choose <b>▶ From video</b>: the footage appears above the pitch and the minute comes from the video. Everything is still logged here on Match; the Video tab only shows and sorts the clips.")}</li>
    <li>${G("Ai greșit? „Anulează ultimul”, sau corectezi oricând în <b>Jurnal</b>.","Made a mistake? “Undo last”, or fix it any time in the <b>Log</b>.")}</li></ul>
    <h4>${G("Faze fixe","Set pieces")}</h4>
    <p>${G("Butonul <b>Fază fixă</b>: alegi corner, lovitură liberă sau aruncare și dacă e <b>a noastră</b> (pentru) sau <b>a lor</b> (împotrivă). Așa le ai și pe ale adversarului.","The <b>Set piece</b> button: choose corner, free kick or throw-in and whether it's <b>ours</b> (for) or <b>theirs</b> (against). That way you also have the opponent's.")}</p>
    ${GIMG("setpiece",G("Fereastra Fază fixă","The set piece window"))}
-   <h4>${G("Fără să te uiți în telefon: comentariul vocal","Without looking at the phone: voice commentary")}</h4>
+   <h4>${G("Fără să te uiți în telefon: comentariul vocal (planul Analiză video)","Without looking at the phone: voice commentary (Video analysis plan)")}</h4>
    <p>${G("Alegi echipa ta, apeși <b>Pornește înregistrarea</b> și vorbești scurt: <i>„10, pasă greșită”</i>, <i>„gol, 45, assist 10”</i>, <i>„iese 20 intră 17”</i>. Pentru adversar începi cu <b>„ei”</b>: <i>„ei, gol”</i>. După meci apeși <b>Transformă comentariul</b> și verifici lista.","Choose your team, tap <b>Start recording</b> and speak briefly: <i>“10, bad pass”</i>, <i>“goal, 45, assist 10”</i>, <i>“20 off 17 on”</i>. For the opponent start with <b>“they”</b>: <i>“they, goal”</i>. After the match tap <b>Convert commentary</b> and check the list.")}</p>
    ${GIMG("voice",G("Comentariul vocal","Voice commentary"))}`},
   {id:"video",title:G("3. După meci: clipurile video","3. After the match: the video clips"),body:`
    <ol><li>${G("<b>Video → Sursă</b>: lipești linkul de YouTube sau Facebook (video public) ori alegi fișierul video de pe telefon/calculator.","<b>Video → Source</b>: paste the YouTube or Facebook link (public video) or pick the video file on your phone/computer.")}</li>
    <li>${G("Rulezi video-ul, îl oprești <b>exact la fluierul de start</b> și apeși <b>Aici</b> la Repriza 1. La fel la Repriza 2. Atât.","Play the video, pause it <b>exactly at the kick-off whistle</b> and tap <b>Here</b> for the 1st half. Same for the 2nd half. That's it.")}</li></ol>
    ${GIMG("sync",G("Sincronizarea","The sync"))}
-   <p>${G("Acum fiecare eveniment are <b>clipul lui</b>. Apeși ▶ pe unul sau <b>Rulează toate</b>. Clipul ia minutul întreg plus o jumătate de minut înainte și după, ca să nu pierzi faza; la golul pe care îl vezi, ai și construcția fazei.","Now every event has <b>its own clip</b>. Tap ▶ on one or <b>Play all</b>. A clip covers the whole minute plus half a minute before and after, so you don't miss the action; for a goal you also see the build-up.")}</p>
+   <p>${G("Acum fiecare eveniment are <b>clipul lui</b>. Apeși ▶ pe unul sau <b>Rulează toate</b>. Dacă ai notat live sau din foaia de joc, clipul ia minutul întreg plus o jumătate de minut înainte și după, ca să nu pierzi faza (la goluri vezi și construcția fazei). Dacă ai notat după video, clipul pornește exact de la faza notată.","Now every event has <b>its own clip</b>. Tap ▶ on one or <b>Play all</b>. If you logged live or from the match sheet, a clip covers the whole minute plus half a minute before and after, so you don't miss the action (for goals you also see the build-up). If you logged from the video, the clip starts right at the moment you logged.")}</p>
    ${GIMG("clips",G("Lista de clipuri","The clip list"))}
    <ul><li>${G("Clipul e prea lung sau prea scurt? La clipul care rulează: <b>Început</b> / <b>Final</b> cu −10 / −5 / +5 / +10 secunde (minus = mai devreme, plus = mai târziu).","Clip too long or too short? On the clip that's playing: <b>Start</b> / <b>End</b> with −10 / −5 / +5 / +10 seconds (minus = earlier, plus = later).")}</li>
    <li>${G("Filtrele de sus: doar o echipă, doar un tip de fază sau doar un jucător.","The filters at the top: one team only, one kind of action or one player.")}</li></ul>`},
@@ -1294,7 +1294,7 @@ function guideSections(){return[
    <li><b>${LL(MOM[2].l)}</b> – ${G("când o au ei și ne apărăm","when they have it and we defend")}</li>
    <li><b>${LL(MOM[3].l)}</b> – ${G("primele secunde după ce o câștigăm","the first seconds after we win it")}</li></ul>
    <p>${G("Dacă vrei, notezi și <b>zona</b> de pe teren și câteva detalii (cum s-a pierdut mingea, ce s-a întâmplat după). Nimic nu e obligatoriu: poți salva din prima și completa mai târziu.","If you like, also note the <b>zone</b> on the pitch and a few details (how the ball was lost, what happened next). Nothing is required: save straight away and add details later.")}</p>
-   <p>${G("<b>Video → Tactică</b> îți arată totalurile. Atingi o bară și rămân doar acele clipuri. Exemplu: <i>Unde pierdem mingea?</i> → Tranziție negativă → harta zonelor.","<b>Video → Tactics</b> shows the totals. Tap a bar and only those clips remain. Example: <i>Where do we lose the ball?</i> → Att → Def → the zone map.")}</p>
+   <p>${G("<b>Video → Tactică</b> (planul Analiză video) îți arată totalurile. Atingi o bară și rămân doar acele clipuri. Exemplu: <i>Unde pierdem mingea?</i> → Tranziție negativă → harta zonelor. În planul Date, momentele notate le vezi în <b>Jurnal</b> și în exportul CSV.","<b>Video → Tactics</b> (Video analysis plan) shows the totals. Tap a bar and only those clips remain. Example: <i>Where do we lose the ball?</i> → Att → Def → the zone map. On the Data plan you see the logged moments in the <b>Log</b> and in the CSV export.")}</p>
    ${GIMG("tactics",G("Rezumatul tactic","The tactical summary"))}`},
   {id:"levels",title:G("Nivelurile și planurile","Levels and plans"),body:`
    <p><b>${G("Nivelul (Setări) = cât de detaliat notezi:","The level (Settings) = how much detail you log:")}</b></p>
@@ -1303,8 +1303,8 @@ function guideSections(){return[
    <li><b>3</b> – ${G("aceleași, pe fiecare jucător","the same, for every player")}</li>
    <li><b>4</b> – ${G("plus pase, dueluri, zone și momentele jocului","plus passes, duels, zones and the moments of the game")}</li></ul>
    <p><b>${G("Planul (Setări):","The plan (Settings):")}</b></p>
-   <ul><li><b>${t("plan_date")}</b> – ${G("notare live, foaia de joc citită automat, statistici; pe Video doar golurile și cartonașele.","live logging, automatic match sheet, statistics; on Video only goals and cards.")}</li>
-   <li><b>${t("plan_video")}</b> – ${G("tot tabul Video: toate clipurile, comentariul vocal, clipurile pe jucători, analiza tactică.","the whole Video tab: every clip, voice commentary, clips per player, tactical analysis.")}</li></ul>`},
+   <ul><li><b>${t("plan_date")}</b> – ${G("notare live (inclusiv momentele tactice), foaia de joc citită automat, statistici și export; pe Video doar golurile și cartonașele.","live logging (tactical moments included), automatic match sheet, statistics and export; on Video only goals and cards.")}</li>
+   <li><b>${t("plan_video")}</b> – ${G("tot tabul Video (toate clipurile, clipurile pe jucători, analiza tactică), plus notarea după video și comentariul vocal pe ecranul Meci.","the whole Video tab (every clip, clips per player, tactical analysis), plus logging from the video and voice commentary on the Match screen.")}</li></ul>`},
   {id:"export",title:G("Export","Export"),body:`<ul>
    <li>${G("<b>Rezumat meci</b>: text gata de trimis (echipe, goluri, cartonașe, schimbări, statistici).","<b>Match summary</b>: text ready to send (teams, goals, cards, substitutions, statistics).")}</li>
    <li>${G("<b>Tabele CSV</b>: se lipesc direct în Excel sau Google Sheets – unul cu evenimentele, unul cu analiza tactică.","<b>CSV tables</b>: paste straight into Excel or Google Sheets – one with the events, one with the tactical analysis.")}</li></ul>`},
