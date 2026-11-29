@@ -196,6 +196,9 @@ nav.tabs button[aria-current="page"]{color:var(--ink);box-shadow:inset 0 3px 0 v
 .sync:first-of-type{border-top:0}
 .sync .v{font:700 18px var(--cond);font-variant-numeric:tabular-nums}
 .sync .v.un{color:var(--muted);font-weight:500;font-size:15px}
+.sync .kin{width:8.5em;font:700 18px var(--cond);font-variant-numeric:tabular-nums;padding:6px 8px;margin-top:2px}
+.sync .kj{grid-column:1/-1;display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px}.sync .kj .btn{padding-left:0;padding-right:0;min-width:0}
+@media (max-width:420px){.sync .kj{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .sync .b{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
 .filters{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
 .filters select{padding:7px 6px;font-size:14px}
@@ -324,8 +327,8 @@ ro:{tab_match:"Meci",tab_video:"Video",tab_pro:"Tactică",tab_guide:"Ghid",
  v_blocked:"Playerul {0} nu s-a putut încărca. Verifică internetul și încearcă din nou, sau deschide un fișier video de pe dispozitiv.",
  v_media_err:"Video-ul nu poate fi redat. Verifică linkul sau formatul (recomandat MP4).",
  v_reopen:"Redeschide fișierul „{0}” ca să vezi clipurile.",v_none:"Încarcă un video ca să legi evenimentele de clipuri.",v_loading:"Se încarcă playerul…",
- v_sync:"Sincronizare",v_sync_hint:"Oprește video-ul exact la fluierul de start al perioadei și apasă „Aici”. Evenimentele înregistrate live în ecranul Meci se aliniază automat.",
- v_here:"Aici",v_notset:"nesetat",v_shift:"Mută toate marcajele",
+ v_sync:"Sincronizare",v_sync_hint:"Oprește video-ul la fluierul de start al reprizei și apasă „Aici”, sau scrie ora direct (ex. 1:17:52). Butoanele −10m … +10m mută startul și sar în video, ca să verifici. Evenimentele notate live se aliniază automat.",
+ v_here:"Aici",v_kph:"ex. 1:17:52",v_kbad:"Scrie ora așa: 1:17:52 sau 13:59.",v_notset:"nesetat",v_shift:"Mută toate marcajele",
  v_need_sync:"Setează mai întâi startul Reprizei 1 (Sincronizare), apoi marchează.",v_need_k:"Setează startul pentru {0} ca să vezi clipul.",v_noplayer:"Încarcă mai întâi un video.",
  v_tag:"Marchează pe video",v_tag_hint:"Apasă evenimentul în timp ce rulează video-ul. Momentul se ia de la apăsare, apoi alegi jucătorul.",
  v_pick:"Alege jucătorul",v_clips:"Clipuri",v_all_teams:"Ambele echipe",v_all_ev:"Toate fazele",v_all_pl:"Toți jucătorii",
@@ -394,8 +397,8 @@ en:{tab_match:"Match",tab_video:"Video",tab_pro:"Tactics",tab_guide:"Guide",
  v_blocked:"The {0} player could not load. Check your connection and try again, or open a video file from this device.",
  v_media_err:"The video cannot be played. Check the link or the format (MP4 recommended).",
  v_reopen:"Reopen the file \u201c{0}\u201d to see the clips.",v_none:"Load a video to link events to clips.",v_loading:"Loading the player…",
- v_sync:"Sync",v_sync_hint:"Pause the video exactly at the kick-off whistle of the period and tap \u201cHere\u201d. Events logged live on the Match screen line up automatically.",
- v_here:"Here",v_notset:"not set",v_shift:"Shift all marks",
+ v_sync:"Sync",v_sync_hint:"Pause the video at the kick-off whistle of the half and tap \u201cHere\u201d, or type the time directly (e.g. 1:17:52). The −10m … +10m buttons move the start and jump the video there so you can check. Events logged live line up automatically.",
+ v_here:"Here",v_kph:"e.g. 1:17:52",v_kbad:"Type the time like 1:17:52 or 13:59.",v_notset:"not set",v_shift:"Shift all marks",
  v_need_sync:"Set the 1st half kick-off first (Sync), then tag.",v_need_k:"Set the kick-off for {0} to see this clip.",v_noplayer:"Load a video first.",
  v_tag:"Tag on video",v_tag_hint:"Tap the event while the video plays. The moment is taken from the tap, then you pick the player.",
  v_pick:"Pick the player",v_clips:"Clips",v_all_teams:"Both teams",v_all_ev:"All events",v_all_pl:"All players",
@@ -891,6 +894,8 @@ function clipRange(e){if(e.vt!=null)return[Math.max(0,e.vt-clipPre(e)),e.vt+clip
 if(!S.video)S.video={src:"",url:"",id:"",file:null,k:{}};
 if(!S.video.k)S.video.k={};
 let VP=null,VFILE=null,VQ=[],VCUR=null,VSTOP=null,VF={team:"",ev:"",pid:""};
+/* "1:17:52", "77:52", "4672" or "1.17.52" → seconds */
+const parseHMS=v=>{v=String(v||"").trim().replace(/[.,\s]+/g,":");if(!/^\d+(:\d{1,2}){0,2}$/.test(v))return null;const a=v.split(":").map(Number);if(a.slice(1).some(n=>n>59))return null;return a.reduce((t,n)=>t*60+n,0)};
 const fmtT=x=>{x=Math.max(0,Math.floor(x||0));const h=Math.floor(x/3600),m=Math.floor(x%3600/60),s=x%60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(s).padStart(2,"0")};
 const parseT=str=>{const p=String(str).trim().split(":").map(Number);if(!p.length||p.some(n=>isNaN(n)||n<0))return null;return p.reduce((a,n)=>a*60+n,0)};
 function parseVideo(u){u=u.trim();let m=u.match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?(?:.*&)?v=|live\/|shorts\/|embed\/))([\w-]{11})/);
@@ -1122,8 +1127,9 @@ function renderVideo(){const V=$("#view"),Vd=S.video,full=isFull();
    <div class="row"><button class="btn sm" id="vdemo">${t("demo_btn")}</button></div></div>`;
   const per=SPORT.periods.filter((p,i)=>i<2||Vd.k[p.id]!=null||S.events.some(e=>e.period===p.id)||S.clock.p>=i);
   const sync=`<div class="card c-sync"><h3>${t("v_sync")}</h3>${per.map(p=>{const k=Vd.k[p.id];return`<div class="sync"><div><div>${esc(perLabel(p.id))}</div>
-     <div class="v ${k==null?"un":""}">${k==null?t("v_notset"):fmtT(k)}</div></div>
-     <div class="b"><button class="btn sm primary" data-k="${p.id}">${t("v_here")}</button>${k==null?"":`<button class="btn sm" data-kn="${p.id}" data-d="-1">−1s</button><button class="btn sm" data-kn="${p.id}" data-d="1">+1s</button>`}</div></div>`}).join("")}
+     <input class="kin" type="text" inputmode="numeric" data-kt="${p.id}" value="${k==null?"":fmtT(k)}" placeholder="${t("v_kph")}" aria-label="${esc(perLabel(p.id))}"></div>
+     <div class="b"><button class="btn sm primary" data-k="${p.id}">${t("v_here")}</button>${k==null?"":`<button class="btn sm" data-kn="${p.id}" data-d="-1">−1s</button><button class="btn sm" data-kn="${p.id}" data-d="1">+1s</button>`}</div>
+     ${k==null?"":`<div class="kj">${[[-600,"−10m"],[-300,"−5m"],[-60,"−1m"],[-10,"−10s"],[10,"+10s"],[60,"+1m"],[300,"+5m"],[600,"+10m"]].map(([d,l])=>`<button class="btn sm" data-kn="${p.id}" data-d="${d}">${l}</button>`).join("")}</div>`}</div>`}).join("")}
    <p class="hint">${t("v_sync_hint")}</p>
    ${Object.keys(Vd.k).length?`<div class="adj">${t("v_shift")}: <button class="btn sm" data-sh="-5">−5s</button><button class="btn sm" data-sh="-1">−1s</button><button class="btn sm" data-sh="1">+1s</button><button class="btn sm" data-sh="5">+5s</button></div>`:""}</div>`;
   const mark=`<div class="card c-tag"><h3>${t("v_tag")}</h3><div class="toggle" style="margin-top:0">${["home","away"].map(x=>`<button data-side="${x}" aria-pressed="${x===S.side}"><i class="swatch" style="background:${S.teams[x].color}"></i>${esc(S.teams[x].name)}</button>`).join("")}</div>
@@ -1142,7 +1148,10 @@ function renderVideo(){const V=$("#view"),Vd=S.video,full=isFull();
   on("#vgo",()=>{const r=parseVideo($("#vurl").value);if(!r)return toast(t("v_bad"));setSource({...r,file:null})});
   const vf=$("#vfile");if(vf)vf.onchange=ev=>{const f=ev.target.files[0];if(!f)return;VFILE=f;setSource({src:"file",url:"",id:"",file:{name:f.name,size:f.size}})};
   V.querySelectorAll("[data-k]").forEach(b=>b.onclick=()=>{if(!VP)return toast(t("v_noplayer"));S.video.k[b.dataset.k]=Math.round(VP.get()*10)/10;persist();renderVideo()});
-  V.querySelectorAll("[data-kn]").forEach(b=>b.onclick=()=>{S.video.k[b.dataset.kn]=Math.max(0,S.video.k[b.dataset.kn]+ +b.dataset.d);persist();renderVideo()});
+  const kGo=(id,x)=>{S.video.k[id]=Math.max(0,Math.round(x));persist();try{VP&&VP.seek(S.video.k[id])}catch(e){}renderVideo()};
+  V.querySelectorAll("[data-kn]").forEach(b=>b.onclick=()=>kGo(b.dataset.kn,S.video.k[b.dataset.kn]+ +b.dataset.d));
+  V.querySelectorAll("[data-kt]").forEach(el=>{const apply=()=>{const x=parseHMS(el.value);if(x==null){if(el.value.trim())toast(t("v_kbad"));const k0=S.video.k[el.dataset.kt];el.value=k0==null?"":fmtT(k0);return}if(x!==S.video.k[el.dataset.kt])kGo(el.dataset.kt,x)};
+    el.onchange=apply;el.onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();el.blur()}}});
   V.querySelectorAll("[data-sh]").forEach(b=>b.onclick=()=>{const d=+b.dataset.sh;for(const id in S.video.k)S.video.k[id]=Math.max(0,S.video.k[id]+d);
     S.events.forEach(e=>{if(e.vt!=null)e.vt=Math.max(0,e.vt+d)});S.pro.forEach(p=>{if(p.vt!=null)p.vt=Math.max(0,p.vt+d)});persist();renderVideo()});
   V.querySelectorAll("[data-side]").forEach(b=>b.onclick=()=>{S.side=b.dataset.side;persist();renderVideo()});
@@ -1384,7 +1393,7 @@ function guideSections(){return[
    ${GIMG("voice",G("Comentariul vocal","Voice commentary"))}`},
   {id:"video",title:G("3. După meci: clipurile video","3. After the match: the video clips"),body:`
    <ol><li>${G("<b>Video → Sursă</b>: lipești linkul de YouTube sau Facebook (video public) ori alegi fișierul video de pe telefon/calculator.","<b>Video → Source</b>: paste the YouTube or Facebook link (public video) or pick the video file on your phone/computer.")}</li>
-   <li>${G("Rulezi video-ul, îl oprești <b>exact la fluierul de start</b> și apeși <b>Aici</b> la Repriza 1. La fel la Repriza 2. Atât.","Play the video, pause it <b>exactly at the kick-off whistle</b> and tap <b>Here</b> for the 1st half. Same for the 2nd half. That's it.")}</li></ol>
+   <li>${G("Rulezi video-ul, îl oprești <b>exact la fluierul de start</b> și apeși <b>Aici</b> la Repriza 1. La fel la Repriza 2. Știi deja ora? O scrii direct în casetă (ex. 1:17:52). Butoanele <b>−10m … +10m</b> și <b>±1s</b> mută startul și sar în video, ca să verifici.","Play the video, pause it <b>exactly at the kick-off whistle</b> and tap <b>Here</b> for the 1st half. Same for the 2nd half. Already know the time? Type it straight into the box (e.g. 1:17:52). The <b>−10m … +10m</b> and <b>±1s</b> buttons move the start and jump the video there so you can check.")}</li></ol>
    ${GIMG("sync",G("Sincronizarea","The sync"))}
    <p>${G("Acum fiecare eveniment are <b>clipul lui</b>. Apeși ▶ pe unul sau <b>Rulează toate</b>. Dacă ai notat live sau din foaia de joc, clipul ia minutul întreg plus o jumătate de minut înainte și după, ca să nu pierzi faza (la goluri vezi și construcția fazei). Dacă ai notat după video, clipul pornește cu 15 secunde înainte de momentul notat (la goluri cu un minut, ca să vezi construcția fazei).","Now every event has <b>its own clip</b>. Tap ▶ on one or <b>Play all</b>. If you logged live or from the match sheet, a clip covers the whole minute plus half a minute before and after, so you don't miss the action (for goals you also see the build-up). If you logged from the video, the clip starts 15 seconds before the moment you logged (for goals one minute, so you see the build-up).")}</p>
    ${GIMG("clips",G("Lista de clipuri","The clip list"))}
