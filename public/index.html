@@ -247,9 +247,10 @@ nav.tabs button[aria-current="page"]{color:var(--ink);box-shadow:inset 0 3px 0 v
   body.tv nav.tabs div{max-width:1320px}
   /* Match → "from video" on a laptop: video on the left (stays in view), pitch and buttons on the right */
   body.mv .wrap{max-width:1320px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);column-gap:20px;grid-template-areas:"board board" "vbox view";align-items:start}
-  body.mv .board{grid-area:board}body.mv #vbox{grid-area:vbox;position:sticky;top:118px;margin-top:12px}body.mv #view{grid-area:view;min-width:0}
-  body.mv .vframe,body.mv .vnow,body.mv #vseek,body.mv #dbar{width:min(100%,calc((100vh - 330px)*16/9));min-width:min(100%,420px);margin-left:auto;margin-right:auto}
+  body.mv .board{grid-area:board}body.mv #vbox{grid-area:vbox;position:sticky;top:118px;margin-top:12px;max-height:calc(100vh - 190px);overflow:auto;scrollbar-width:thin}body.mv #view{grid-area:view;min-width:0}
+  body.mv .vframe,body.mv .vnow,body.mv #vseek,body.mv #dbar{width:min(100%,calc((100vh - 400px)*16/9));min-width:min(100%,420px);margin-left:auto;margin-right:auto}
   body.mv nav.tabs div{max-width:1320px}
+  body.mv #vrec .c-rec{width:min(100%,calc((100vh - 400px)*16/9));min-width:min(100%,420px);margin:12px auto 0}
 }
 /* Guide */
 @media (max-width:420px){nav.tabs button{font-size:13px}.evbar button{font-size:13px;gap:3px}}
@@ -327,7 +328,7 @@ nav.tabs button[aria-current="page"]{color:var(--ink);box-shadow:inset 0 3px 0 v
 <div class="wrap">
   <header class="board" id="board"></header>
   <section id="vbox" hidden><div class="vframe"><div id="vplayer"><div class="vmsg" id="vmsg"></div></div><canvas id="dcan"></canvas></div>
-    <div class="vnow"><span id="vtime">0:00</span><button class="btn sm" id="vdraw" hidden></button><span id="vmin"></span></div><div id="vseek" class="kj" hidden></div><div id="dbar" hidden></div></section>
+    <div class="vnow"><span id="vtime">0:00</span><button class="btn sm" id="vdraw" hidden></button><span id="vmin"></span></div><div id="vseek" class="kj" hidden></div><div id="dbar" hidden></div><div id="vrec"></div></section>
   <main id="view"></main>
 </div>
 <nav class="tabs"><div>
@@ -766,6 +767,8 @@ function renderMatch(){const V=$("#view");
   on("#sw",()=>{SWAP=true;SEL=null;renderMatch()});on("#mybtn",addBtnSheet);on("#sd",()=>{SWAP=false;SEL=null;renderMatch()});
   on("#rp",()=>{S.perm[side]=[];SEL=null;persist();renderMatch()});
   if(!P&&!SWAP)bindRec(byVideo()?"video":"clock");
+  /* laptop, "from video": the voice card goes under the video, so the whole page fits on screen */
+  const vr=$("#vrec");vr.innerHTML="";const rc=V.querySelector(".c-rec");if(rc&&byVideo()&&WIDE.matches)vr.appendChild(rc);
   V.querySelectorAll("[data-ls]").forEach(b=>b.onclick=()=>{S.logSrc=b.dataset.ls;persist();render()});
   const mp=$("#mpause");if(mp)mp.onchange=e=>{S.proPause=e.target.checked;persist()};
   const lg=$("#lsgo");if(lg)lg.onclick=()=>{S.vsec="src";setTab("video")};
@@ -1909,7 +1912,8 @@ function bindRec(mode){const on=(id,f)=>{const el=$(id);if(el)el.onclick=f};
 function recRender(){if(S.tab==="match"&&!P&&!SWAP)renderMatch();else if(S.tab==="video")renderVideo()}
 
 function setTab(x){if(x!=="match"){P=null;SWAP=false;SEL=null}S.tab=x;persist();render();window.scrollTo(0,0)}
-function render(){if(PRESUME&&!P&&!PD&&VP){try{VP.play()}catch(e){}PRESUME=false}if(S.tab==="pro"){S.tab="video";S.vsec="tac"}if(!S.plan)S.plan="video";$("#view").classList.remove("secd");document.documentElement.lang=S.lang;renderBoard();
+const WIDE=matchMedia("(min-width:1000px)");WIDE.addEventListener&&WIDE.addEventListener("change",()=>{if(S.tab==="match")render()});
+function render(){const vrc=$("#vrec");if(vrc)vrc.innerHTML="";if(PRESUME&&!P&&!PD&&VP){try{VP.play()}catch(e){}PRESUME=false}if(S.tab==="pro"){S.tab="video";S.vsec="tac"}if(!S.plan)S.plan="video";$("#view").classList.remove("secd");document.documentElement.lang=S.lang;renderBoard();
   document.querySelectorAll("nav.tabs button").forEach(b=>{b.textContent=t("tab_"+b.dataset.tab);b.setAttribute("aria-current",b.dataset.tab===S.tab?"page":"false")});
   const vt=S.tab==="video"||S.tab==="pro";$("#vbox").hidden=!(vt||byVideo());const vs=$("#vseek");vs.hidden=!S.video.src||!!DM;const vd=$("#vdraw");vd.hidden=!(S.tab==="video"&&isFull()&&S.video.src);vd.textContent=t("v_draw");if(DM&&S.tab!=="video"){DM=null;dBar();dPaint()}document.body.classList.toggle("tv",vt);document.body.classList.toggle("mv",S.tab==="match"&&byVideo());$("#view").classList.toggle("vgrid",vt);
   ({match:renderMatch,video:renderVideo,pro:renderPro,guide:renderGuide,log:renderLog,setup:renderSetup,config:renderConfig,export:renderExport}[S.tab]||renderSetup)()}
