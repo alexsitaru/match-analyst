@@ -856,6 +856,13 @@ setInterval(()=>{if(!VP||(S.tab!=="video"&&S.tab!=="pro"))return;const x=VP.get(
   if(VSTOP!=null&&x>=VSTOP){VSTOP=null;next()}},250);
 
 const DEMO_URL="https://www.youtube.com/live/yYHIiorQ7j4";
+const DEMO_AI=[
+  [940,8,"Dispossessed",[],"deposedat lângă cercul central, în propria jumătate · centru · high"],
+  [4894,10,"Dispossessed",["13"],"#13 controlează minge lungă la tușă, o pierde sub presiune în out · dreapta · medium"],
+  [5141,10,"Dispossessed",["13"],"#13 primește lângă centru și e deposedat · dreapta · high"],
+  [6083,8,"Intercepted_Loss",["44","20"],"pasă #44 → #20 interceptată lângă cercul central (#20 ieșise în min. 63?) · centru · high"],
+  [7276,8,"Intercepted_Loss",["4","28"],"pasă înainte #4 → #28 interceptată de #21 Tg Jiu · centru · high"],
+  [7361,10,"Dispossessed",["17"],"#17 driblează la tușă, e deposedat, out pentru Tg Jiu · dreapta · high"]];
 /* CS Drobeta – CSM Târgu Jiu 4-2. [event, team, shirt no., minute, extra] — filled in from the official match sheet */
 const DEMO_HOME=`1 Ibinceanu-Nistor Mario
 23 Dragu Denis
@@ -910,7 +917,10 @@ function loadDemo(){const N=["Popescu","Ionescu","Stan","Dumitru","Matei","Const
   const ev=(tp,team,pid,min,x={})=>({t:tp,team,pid,min,add:x.add||0,s:(min-1+(x.add||0))*60+30,zone:null,inc:false,period:periodOfMin(min),id:"demo"+min+tp+Math.random().toString(36).slice(2,6),vt:null,...x});
   S.events=DEMO_EVENTS.map(a=>ev(...a));S.pro=[];
   S.video={...parseVideo(DEMO_URL),file:null,k:{R1:839,R2:4672}};
-  S.pro=[];VF={team:"",ev:"",pid:""};
+  /* temporary (test 2): Gemini in AI Studio, "Drobeta loses the ball in its own half" – to check against the video */
+  S.pro=DEMO_AI.map(([vt,zone,cause,pl,note],i)=>{const m=minuteAtVT(vt),pi=periodAtVT(vt);
+    return{id:"ai"+i,m:"att_def",team:"home",vt,s:m?m.s:null,period:pi!=null?SPORT.periods[pi].id:null,min:m?m.min:null,add:m?m.add:0,
+      zone,d:cause?{loss_cause:cause}:{},out:null,pl,note:"Gemini test 2: "+note,vpre:10,vpost:10}});VF={team:"",ev:"",pid:""};
   persist();closeSheet();stopClip();mountVideo();S.tab="video";render();window.scrollTo(0,0);toast(t("demo_ok"))}
 function askDemo(){if(!S.events.length)return loadDemo();
   openSheet(`<h2>${t("demo_q")}</h2><p>${t("demo_desc")}</p><div class="grid2"><button class="btn" data-x="close">${t("cancel")}</button><button class="btn primary" data-x="ok">${t("demo_btn")}</button></div>`,{ok:loadDemo})}
