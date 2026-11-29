@@ -290,6 +290,17 @@ nav.tabs button[aria-current="page"]{color:var(--ink);box-shadow:inset 0 3px 0 v
 .toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--board);color:var(--board-ink);
   padding:8px 14px;border-radius:8px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
 .toast.show{opacity:1}
+/* tactical board */
+#tb{position:fixed;inset:0;z-index:16;background:var(--bg);display:flex;flex-direction:column;padding:max(8px,env(safe-area-inset-top)) 10px max(8px,env(safe-area-inset-bottom))}
+#tb[hidden]{display:none}
+#tb .tbh{display:flex;align-items:center;gap:8px}#tb .tbh h2{flex:1;margin:0;font:700 20px var(--cond);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#tb .tbp{flex:1;min-height:0;display:grid;place-items:center;padding:6px 0}
+#tbc{touch-action:none;border-radius:8px;box-shadow:0 1px 4px rgba(0,0,0,.25);cursor:grab}
+#tb .tbt{display:grid;gap:6px;max-width:560px;width:100%;margin:0 auto}
+#tb .dtools{grid-template-columns:repeat(7,minmax(0,1fr))}
+#tb .drow .btn{padding-left:6px;padding-right:6px}
+.tbf{font:600 14px var(--body);color:var(--muted);text-align:center;min-width:64px}
+@media (min-width:1000px){#tb{flex-direction:row;gap:16px}#tb .tbcol{flex:1;display:flex;flex-direction:column;min-width:0}#tb .tbt{width:340px;align-content:start;margin-top:44px}}
 /* entry page */
 #home{position:fixed;inset:0;z-index:15;overflow:auto;background:var(--board);color:var(--board-ink);padding:max(24px,env(safe-area-inset-top)) 20px 32px}
 #home[hidden]{display:none}
@@ -307,6 +318,7 @@ nav.tabs button[aria-current="page"]{color:var(--ink);box-shadow:inset 0 3px 0 v
 </head>
 <body>
 <div id="home" hidden></div>
+<div id="tb" hidden></div>
 <div class="wrap">
   <header class="board" id="board"></header>
   <section id="vbox" hidden><div class="vframe"><div id="vplayer"><div class="vmsg" id="vmsg"></div></div><canvas id="dcan"></canvas></div>
@@ -336,13 +348,13 @@ ro:{tab_match:"Meci",tab_video:"Video",tab_pro:"Tactică",tab_guide:"Ghid",
  v_media_err:"Video-ul nu poate fi redat. Verifică linkul sau formatul (recomandat MP4).",
  v_reopen:"Redeschide fișierul „{0}” ca să vezi clipurile.",v_none:"Încarcă un video ca să legi evenimentele de clipuri.",v_loading:"Se încarcă playerul…",
  v_sync:"Sincronizare",v_sync_hint:"Oprește video-ul la fluierul de start al reprizei și apasă „Aici”, sau scrie ora direct (ex. 1:17:52). Butoanele −3m … +3m mută startul și sar în video, ca să verifici. Evenimentele notate live se aliniază automat.",
- v_here:"Aici",v_draw:"✏️ Desenează",d_go:"Continuă",d_edit:"Modifică",d_save:"Salvează desenul",d_clear:"Șterge tot",d_saved:"Desen salvat. Apare singur când video-ul trece pe aici.",d_text:"Scrie textul",d_list:"Desene",d_show:"Desen la {0}",d_empty:"Niciun desen încă. Oprește video-ul la o fază și apasă „✏️ Desenează”.",dt_arrow:"Pasă",dt_run:"Alergare",dt_line:"Linie",dt_circle:"Jucător",dt_zone:"Zonă",dt_text:"Text",v_kph:"ex. 1:17:52",v_kbad:"Scrie ora așa: 1:17:52 sau 13:59.",v_notset:"nesetat",v_shift:"Mută toate marcajele",
+ v_here:"Aici",tb_t:"Tabla tactică",tb_card:"Jucătorii apar singuri pe teren, așezați după lot și formație (și după foaia de joc citită). Îi muți cu degetul, desenezi și salvezi situații: fazele fixe, pressingul, ieșirea din apărare.",tb_open:"📋 Deschide tabla",tb_move:"Mută",tb_ball:"Minge",tb_opp:"Adversar",tb_swap:"⇅ Echipele",tb_reset:"Așază din nou",tb_frame:"Cadru {0}/{1}",tb_add:"+ Cadru",tb_play:"▶ Rulează",tb_save:"Salvează",tb_list:"Situații",tb_photo:"📷 Poză",tb_new:"Situație nouă",tb_name:"Numele situației",tb_ph:"ex. Corner apărare",tb_saved:"Situație salvată.",tb_none:"Nicio situație salvată încă.",tb_limit:"În planul Date poți păstra {0} situații. Cu Analiză video sunt nelimitate.",tb_delf:"Șterge cadrul",tb_hint:"Mută: tragi jucătorii și mingea. Celelalte unelte desenează pe cadrul curent.",v_draw:"✏️ Desenează",d_go:"Continuă",d_edit:"Modifică",d_save:"Salvează desenul",d_clear:"Șterge tot",d_saved:"Desen salvat. Apare singur când video-ul trece pe aici.",d_text:"Scrie textul",d_list:"Desene",d_show:"Desen la {0}",d_empty:"Niciun desen încă. Oprește video-ul la o fază și apasă „✏️ Desenează”.",dt_arrow:"Pasă",dt_run:"Alergare",dt_line:"Linie",dt_circle:"Jucător",dt_zone:"Zonă",dt_text:"Text",v_kph:"ex. 1:17:52",v_kbad:"Scrie ora așa: 1:17:52 sau 13:59.",v_notset:"nesetat",v_shift:"Mută toate marcajele",
  v_need_sync:"Setează mai întâi startul Reprizei 1 (Sincronizare), apoi marchează.",v_need_k:"Setează startul pentru {0} ca să vezi clipul.",v_noplayer:"Încarcă mai întâi un video.",
  v_tag:"Marchează pe video",v_tag_hint:"Apasă evenimentul în timp ce rulează video-ul. Momentul se ia de la apăsare, apoi alegi jucătorul.",
  v_pick:"Alege jucătorul",v_clips:"Clipuri",v_all_teams:"Ambele echipe",v_all_ev:"Toate fazele",v_all_pl:"Toți jucătorii",
  v_play_all:"Rulează toate ({0})",v_stop:"Oprește",v_no_clips:"Niciun clip încă. Marchează pe video sau înregistrează în ecranul Meci și setează sincronizarea.",
  v_start:"Început",v_end:"Final",v_adj_hint:"− mai devreme, + mai târziu",v_len:"Clip: {0} s înainte · {1} s după",v_changed:"Video nou: sincronizarea a fost resetată.",v_nosync:"fără sincronizare",
- demo_btn:"Încarcă meciul de test",pn_card:"Cartonaș",pn_pen:"Penalty",pn_won:"Câștigat",pn_comm:"Comis",pn_wonf:"Câștigată",pn_commf:"Comisă",pn_lost:"Pierdut",pn_sp:"Faze fixe",pn_fk:"Lovitură liberă",pn_corner:"Corner",pn_other:"Altele",pn_2y:"Al doilea galben",pn_off:"Ofsaid",pn_mine:"Butoanele mele",pn_add:"Buton nou",pn_none:"Încă nu ai butoane proprii.",ls_clock:"⏱ Live (cronometru)",ls_video:"▶ După video",ls_need:"Ca să notezi după video, pune video-ul și setează startul reprizelor în Video → Sursă.",ls_go:"Mergi la Sursă",v_sec_mark:"Marcare",v_sec_players:"Jucători",v_sec_tac:"Tactică",v_sec_src:"Sursă",
+ demo_btn:"Încarcă meciul de test",pn_card:"Cartonaș",pn_pen:"Penalty",pn_won:"Câștigat",pn_comm:"Comis",pn_wonf:"Câștigată",pn_commf:"Comisă",pn_lost:"Pierdut",pn_sp:"Faze fixe",pn_fk:"Lovitură liberă",pn_corner:"Corner",pn_other:"Altele",pn_2y:"Al doilea galben",pn_off:"Ofsaid",pn_mine:"Butoanele mele",pn_add:"Buton nou",pn_none:"Încă nu ai butoane proprii.",ls_clock:"⏱ Live (cronometru)",ls_video:"▶ După video",ls_need:"Ca să notezi după video, pune video-ul și setează startul reprizelor în Video → Sursă.",ls_go:"Mergi la Sursă",v_sec_mark:"Marcare",v_sec_players:"Jucători",v_sec_tac:"Tactică",v_sec_src:"Sursă",v_sec_board:"Tablă",
  taste_t:"Analiză video completă",taste_d:"În planul Date vezi ca clipuri golurile și cartonașele din foaia de joc. Cu Analiză video primești în plus:",
  taste_1:"toate fazele ca clipuri: marcate live, pe video sau din comentariul vocal",taste_2:"biblioteca fiecărui jucător",taste_3:"analiză tactică: cele 4 momente ale jocului și fazele fixe, cu filtre încrucișate",taste_4:"tăierea clipurilor din MP4 (în curând)",
  taste_btn:"Activează Analiză video",taste_note:"Deocamdată se activează gratuit, și din Setări → Plan; abonamentul vine odată cu conturile.",taste_clips:"Goluri și cartonașe",
@@ -406,13 +418,13 @@ en:{tab_match:"Match",tab_video:"Video",tab_pro:"Tactics",tab_guide:"Guide",
  v_media_err:"The video cannot be played. Check the link or the format (MP4 recommended).",
  v_reopen:"Reopen the file \u201c{0}\u201d to see the clips.",v_none:"Load a video to link events to clips.",v_loading:"Loading the player…",
  v_sync:"Sync",v_sync_hint:"Pause the video at the kick-off whistle of the half and tap \u201cHere\u201d, or type the time directly (e.g. 1:17:52). The −3m … +3m buttons move the start and jump the video there so you can check. Events logged live line up automatically.",
- v_here:"Here",v_draw:"✏️ Draw",d_go:"Continue",d_edit:"Edit",d_save:"Save drawing",d_clear:"Clear",d_saved:"Drawing saved. It shows up by itself when the video passes here.",d_text:"Type the text",d_list:"Drawings",d_show:"Drawing at {0}",d_empty:"No drawings yet. Pause the video on an action and tap “✏️ Draw”.",dt_arrow:"Pass",dt_run:"Run",dt_line:"Line",dt_circle:"Player",dt_zone:"Zone",dt_text:"Text",v_kph:"e.g. 1:17:52",v_kbad:"Type the time like 1:17:52 or 13:59.",v_notset:"not set",v_shift:"Shift all marks",
+ v_here:"Here",tb_t:"Tactics board",tb_card:"Players appear on the pitch by themselves, placed from the squad and formation (and from the match sheet you read). Drag them with your finger, draw and save situations: set pieces, pressing, playing out from the back.",tb_open:"📋 Open the board",tb_move:"Move",tb_ball:"Ball",tb_opp:"Opponent",tb_swap:"⇅ Teams",tb_reset:"Place again",tb_frame:"Frame {0}/{1}",tb_add:"+ Frame",tb_play:"▶ Play",tb_save:"Save",tb_list:"Situations",tb_photo:"📷 Photo",tb_new:"New situation",tb_name:"Situation name",tb_ph:"e.g. Defending corners",tb_saved:"Situation saved.",tb_none:"No saved situations yet.",tb_limit:"The Data plan keeps {0} situations. With Video analysis they are unlimited.",tb_delf:"Delete frame",tb_hint:"Move: drag the players and the ball. The other tools draw on the current frame.",v_draw:"✏️ Draw",d_go:"Continue",d_edit:"Edit",d_save:"Save drawing",d_clear:"Clear",d_saved:"Drawing saved. It shows up by itself when the video passes here.",d_text:"Type the text",d_list:"Drawings",d_show:"Drawing at {0}",d_empty:"No drawings yet. Pause the video on an action and tap “✏️ Draw”.",dt_arrow:"Pass",dt_run:"Run",dt_line:"Line",dt_circle:"Player",dt_zone:"Zone",dt_text:"Text",v_kph:"e.g. 1:17:52",v_kbad:"Type the time like 1:17:52 or 13:59.",v_notset:"not set",v_shift:"Shift all marks",
  v_need_sync:"Set the 1st half kick-off first (Sync), then tag.",v_need_k:"Set the kick-off for {0} to see this clip.",v_noplayer:"Load a video first.",
  v_tag:"Tag on video",v_tag_hint:"Tap the event while the video plays. The moment is taken from the tap, then you pick the player.",
  v_pick:"Pick the player",v_clips:"Clips",v_all_teams:"Both teams",v_all_ev:"All events",v_all_pl:"All players",
  v_play_all:"Play all ({0})",v_stop:"Stop",v_no_clips:"No clips yet. Tag on the video, or log on the Match screen and set the sync.",
  v_start:"Start",v_end:"End",v_adj_hint:"− earlier, + later",v_len:"Clip: {0} s before · {1} s after",v_changed:"New video: the sync was reset.",v_nosync:"not synced",
- demo_btn:"Load the test match",pn_card:"Card",pn_pen:"Penalty",pn_won:"Won",pn_comm:"Conceded",pn_wonf:"Won",pn_commf:"Conceded",pn_lost:"Lost",pn_sp:"Set pieces",pn_fk:"Free kick",pn_corner:"Corner",pn_other:"Other",pn_2y:"Second yellow",pn_off:"Offside",pn_mine:"My buttons",pn_add:"New button",pn_none:"No buttons of your own yet.",ls_clock:"⏱ Live (clock)",ls_video:"▶ From video",ls_need:"To log from the video, add the video and set the kick-off of each half in Video → Source.",ls_go:"Go to Source",v_sec_mark:"Tagging",v_sec_players:"Players",v_sec_tac:"Tactics",v_sec_src:"Source",
+ demo_btn:"Load the test match",pn_card:"Card",pn_pen:"Penalty",pn_won:"Won",pn_comm:"Conceded",pn_wonf:"Won",pn_commf:"Conceded",pn_lost:"Lost",pn_sp:"Set pieces",pn_fk:"Free kick",pn_corner:"Corner",pn_other:"Other",pn_2y:"Second yellow",pn_off:"Offside",pn_mine:"My buttons",pn_add:"New button",pn_none:"No buttons of your own yet.",ls_clock:"⏱ Live (clock)",ls_video:"▶ From video",ls_need:"To log from the video, add the video and set the kick-off of each half in Video → Source.",ls_go:"Go to Source",v_sec_mark:"Tagging",v_sec_players:"Players",v_sec_tac:"Tactics",v_sec_src:"Source",v_sec_board:"Board",
  taste_t:"Full video analysis",taste_d:"On the Data plan you see the goals and cards from the match sheet as clips. Video analysis adds:",
  taste_1:"every action as a clip: tagged live, on the video or from voice commentary",taste_2:"a library for every player",taste_3:"tactical analysis: the 4 moments of the game and set pieces, with cross-filters",taste_4:"cutting clips from an MP4 (coming soon)",
  taste_btn:"Turn on Video analysis",taste_note:"For now it's free to turn on, also from Settings → Plan; the subscription comes with accounts.",taste_clips:"Goals and cards",
@@ -793,7 +805,7 @@ function renderSetup(){const I=S.info;
   $("#view").innerHTML=`${langCard()}${importCard()}<div class="card"><h3>${t("match_card")}</h3><label>${t("competition")}</label><input type="text" data-i="competition" value="${esc(I.competition)}">
    <div class="two"><div><label>${t("date")}</label><input type="date" data-i="date" value="${esc(I.date)}"></div><div><label>${t("referee")}</label><input type="text" data-i="referee" value="${esc(I.referee)}"></div></div>
    <label>${t("venue")}</label><input type="text" data-i="venue" value="${esc(I.venue)}"></div>
-   ${teamCard("home")}${teamCard("away")}
+   ${teamCard("home")}${teamCard("away")}${tbCard()}
    <div class="row"><button class="btn primary" id="go" style="flex:1">${t("go_match")}</button><button class="btn danger" id="reset">${t("new_match")}</button></div>
    <div class="row"><button class="btn block" id="demo">${t("demo_btn")}</button></div>`;
   const V=$("#view");bindLang();bindImport();
@@ -804,7 +816,7 @@ function renderSetup(){const I=S.info;
   V.querySelectorAll("[data-load]").forEach(el=>el.onchange=()=>{if(el.value==="")return;S.teams[el.dataset.load]={...TEAMS[+el.value]};S.perm[el.dataset.load]=[];persist();render();toast(t("team_loaded"))});
   V.querySelectorAll("[data-save]").forEach(b=>b.onclick=()=>{const T=S.teams[b.dataset.save];const i=TEAMS.findIndex(x=>x.name.toLowerCase()===T.name.toLowerCase());
     if(i>-1)TEAMS[i]={...T};else TEAMS.push({...T});store(TKEY,TEAMS);render();toast(i>-1?t("team_updated"):t("team_saved"))});
-  $("#demo").onclick=askDemo;
+  $("#demo").onclick=askDemo;$("#tbgo").onclick=()=>tbOpen(null);
   $("#go").onclick=()=>{if(validate("home")&validate("away"))setTab("match")};
   $("#reset").onclick=()=>openSheet(`<h2>${t("new_q")}</h2><p>${t("new_desc")}</p>
    <div class="grid2"><button class="btn" data-x="close">${t("cancel")}</button><button class="btn danger" data-x="ok">${t("delete_match")}</button></div>`,
@@ -1121,8 +1133,8 @@ function cAdj(b){const id=b.dataset.e,d=+b.dataset.d,k=b.dataset.cadj,e=S.events
   else{const p=S.pro.find(x=>x.id===id);if(!p)return;if(k==="start")p.vpre=Math.max(0,proPre(p)-d);else p.vpost=Math.max(-50,proPost(p)+d)}
   persist();playClip(id)}
 const VSECS=[["players","v_sec_players"],["tac","v_sec_tac"],["src","v_sec_src"]];
-const vNav=()=>`<div class="seg vnav">${VSECS.map(([k,l])=>`<button data-vsec="${k}" class="${(S.vsec||"mark")===k?"sel":""}">${t(l)}</button>`).join("")}</div>`;
-function bindVNav(){document.querySelectorAll("[data-vsec]").forEach(b=>b.onclick=()=>{S.vsec=b.dataset.vsec;persist();renderVideo()})}
+const vNav=()=>`<div class="seg vnav">${VSECS.map(([k,l])=>`<button data-vsec="${k}" class="${(S.vsec||"mark")===k?"sel":""}">${t(l)}</button>`).join("")}<button data-tbo="1">📋 ${t("v_sec_board")}</button></div>`;
+function bindVNav(){document.querySelectorAll("[data-vsec]").forEach(b=>b.onclick=()=>{S.vsec=b.dataset.vsec;persist();renderVideo()});document.querySelectorAll("[data-tbo]").forEach(b=>b.onclick=()=>{stopClip();tbOpen(null)})}
 function tasteCard(){return`<div class="card c-tag taste"><h3>${t("taste_t")}</h3><p>${t("taste_d")}</p><ul>${["taste_1","taste_2","taste_3","taste_4"].map(k=>`<li>${t(k)}</li>`).join("")}</ul>
   <button class="btn primary block" id="goplan">${t("taste_btn")}</button><p class="hint">${t("taste_note")}</p></div>`}
 function renderVideo(){const V=$("#view"),Vd=S.video,full=isFull();
@@ -1176,6 +1188,89 @@ function renderVideo(){const V=$("#view"),Vd=S.video,full=isFull();
   V.querySelectorAll("[data-dsh]").forEach(b=>b.onclick=()=>{const d=draws().find(x=>x.id===b.dataset.dsh);if(!d||!VP)return;stopClip();DSEEN.add(d.id);dShow(d);window.scrollTo({top:0,behavior:"smooth"})})}
 
 
+/* ================= Tactical board =================
+   Players come from the squad + formation (so also from an imported match sheet); the coach only drags them.
+   A situation = frames (positions + drawings); "Play" animates frame to frame. Points are 0–1 of the board. */
+const TB_FREE=3;let TB=null;
+const boards=()=>S.boards||(S.boards=[]);
+function tbStart(){const F={pos:{ball:[.5,.5]},sh:[]},bot=TB&&TB.bottom||"home";
+  ["home","away"].forEach(sd=>{const P=positions(sd);roster(sd).slice(0,SPORT.starters).map(p=>p.no).forEach((no,k)=>{if(!no)return;const q=P[k]||{x:50,y:50};
+    let x=q.x/100,y=.5+(q.y/100)*.47;if(sd!==bot){x=1-x;y=1-y}F.pos[sd+"|"+no]=[+x.toFixed(4),+y.toFixed(4)]})});return F}
+function tbOpen(b){TB={id:b?b.id:null,name:b?b.name:"",frames:b?JSON.parse(JSON.stringify(b.frames)):null,fi:0,opp:b?b.opp!==false:true,bottom:b&&b.bottom||"home",tool:"move",col:DCOL[0],cur:null,drag:null,anim:null};
+  if(!TB.frames)TB.frames=[tbStart()];$("#tb").hidden=false;document.body.style.overflow="hidden";tbUI()}
+function tbClose(){if(TB&&TB.anim)cancelAnimationFrame(TB.anim);TB=null;$("#tb").hidden=true;document.body.style.overflow=""}
+function tbUI(){const H=$("#tb"),f=TB.frames.length;
+  H.innerHTML=`<div class="tbcol"><div class="tbh"><h2>📋 ${esc(TB.name||t("tb_t"))}</h2><button class="btn sm" id="tbx" aria-label="close">✕</button></div><div class="tbp" id="tbp"><canvas id="tbc"></canvas></div></div>
+   <div class="tbt"><div class="dtools">${[["move","✋"],...DTOOLS].map(([k,i])=>`<button data-tt="${k}" class="${TB.tool===k?"sel":""}"><b>${i}</b>${k==="move"?t("tb_move"):t("dt_"+k)}</button>`).join("")}</div>
+   <div class="drow"><span class="dcols">${DCOL.map(c=>`<button data-tc="${c}" class="${TB.col===c?"sel":""}" style="background:${c}" aria-label="${c}"></button>`).join("")}</span><button class="btn sm" id="tbun" aria-label="undo">↶</button><button class="btn sm" id="tbclr">${t("d_clear")}</button></div>
+   <div class="drow"><button class="btn sm" id="tbopp">${TB.opp?"☑":"☐"} ${t("tb_opp")}</button><button class="btn sm" id="tbsw">${t("tb_swap")}</button><button class="btn sm" id="tbrs">${t("tb_reset")}</button></div>
+   <div class="drow"><button class="btn sm" id="tbpv" ${TB.fi?"":"disabled"}>◀</button><span class="tbf">${t("tb_frame",TB.fi+1,f)}</span><button class="btn sm" id="tbnx" ${TB.fi<f-1?"":"disabled"}>▶</button><button class="btn sm" id="tbad">${t("tb_add")}</button>${f>1?`<button class="btn sm" id="tbdf" aria-label="${t("tb_delf")}">🗑</button><button class="btn sm primary" id="tbpl">${t("tb_play")}</button>`:""}</div>
+   <div class="drow"><button class="btn primary" id="tbsv">${t("tb_save")}</button><button class="btn" id="tbls">${t("tb_list")} (${boards().length})</button><button class="btn" id="tbph">${t("tb_photo")}</button></div>
+   <p class="hint" style="margin:0">${t("tb_hint")}</p></div>`;
+  const on=(id,fn)=>{const el=$(id);if(el)el.onclick=fn},F=()=>TB.frames[TB.fi];
+  H.querySelectorAll("[data-tt]").forEach(b=>b.onclick=()=>{TB.tool=b.dataset.tt;tbUI()});
+  H.querySelectorAll("[data-tc]").forEach(b=>b.onclick=()=>{TB.col=b.dataset.tc;tbUI()});
+  on("#tbx",tbClose);on("#tbun",()=>{F().sh.pop();tbPaint()});on("#tbclr",()=>{F().sh=[];tbPaint()});
+  on("#tbopp",()=>{TB.opp=!TB.opp;tbUI()});
+  on("#tbsw",()=>{TB.bottom=TB.bottom==="home"?"away":"home";TB.frames=TB.frames.map(fr=>{const pos={};for(const k in fr.pos)pos[k]=[1-fr.pos[k][0],1-fr.pos[k][1]];
+    return{pos,sh:fr.sh.map(x=>({...x,p:x.p.map(q=>[1-q[0],1-q[1]])}))}});tbUI()});
+  on("#tbrs",()=>{const st=tbStart();F().pos=st.pos;tbPaint()});
+  on("#tbpv",()=>{TB.fi--;tbUI()});on("#tbnx",()=>{TB.fi++;tbUI()});
+  on("#tbad",()=>{const c=F();TB.frames.splice(TB.fi+1,0,{pos:JSON.parse(JSON.stringify(c.pos)),sh:[]});TB.fi++;tbUI()});
+  on("#tbdf",()=>{TB.frames.splice(TB.fi,1);TB.fi=Math.max(0,TB.fi-1);tbUI()});
+  on("#tbpl",tbPlay);on("#tbsv",tbSave);on("#tbls",tbList);on("#tbph",tbPhoto);
+  tbBind();tbFit()}
+function tbFit(){const c=$("#tbc"),box=$("#tbp");if(!c||!box)return;const W=box.clientWidth,Hh=box.clientHeight-8,r=68/105;
+  let w=Math.min(W,Hh*r);if(w<160)w=Math.min(W,320);const h=w/r;c.style.width=w+"px";c.style.height=h+"px";tbPaint()}
+function tbPitch(x,w,h){const g=x.createLinearGradient(0,0,0,h);x.fillStyle="#2E7D4F";x.fillRect(0,0,w,h);
+  for(let i=0;i<10;i+=2){x.fillStyle="rgba(255,255,255,.045)";x.fillRect(0,h*i/10,w,h/10)}
+  const m=w*.04,L=m,T=m,W=w-2*m,H=h-2*m;x.strokeStyle="rgba(255,255,255,.8)";x.lineWidth=Math.max(1.5,w*.004);x.strokeRect(L,T,W,H);
+  x.beginPath();x.moveTo(L,h/2);x.lineTo(L+W,h/2);x.stroke();x.beginPath();x.arc(w/2,h/2,W*.134,0,Math.PI*2);x.stroke();
+  const box=(top)=>{const bw=W*.593,bh=H*.157,sw=W*.269,sh=H*.052,y=top?T:T+H;const d=top?1:-1;
+    x.strokeRect(w/2-bw/2,top?y:y-bh,bw,bh);x.strokeRect(w/2-sw/2,top?y:y-sh,sw,sh);
+    const rr=W*.134,a0=Math.asin(Math.min(1,(bh-H*.105)/rr));x.beginPath();x.arc(w/2,y+d*H*.105,rr,top?a0:Math.PI+a0,top?Math.PI-a0:2*Math.PI-a0);x.stroke();
+    x.fillStyle="rgba(255,255,255,.8)";x.beginPath();x.arc(w/2,y+d*H*.105,x.lineWidth*1.3,0,7);x.fill()};box(true);box(false)}
+function tbPos(fr){return fr.pos}
+function tbPaint(posOver){const c=$("#tbc");if(!c||!TB)return;const r=c.getBoundingClientRect(),dpr=devicePixelRatio||1;c.width=Math.max(1,Math.round(r.width*dpr));c.height=Math.max(1,Math.round(r.height*dpr));
+  tbDraw(c.getContext("2d"),c.width,c.height,posOver||TB.frames[TB.fi].pos,TB.frames[TB.fi].sh.concat(TB.cur?[TB.cur]:[]),false)}
+function tbDraw(x,w,h,pos,sh,photo){tbPitch(x,w,h);sh.forEach(s=>dShape(x,w,h,s));const R=w*.036;
+  Object.keys(pos).forEach(k=>{if(k==="ball")return;const[sd,no]=k.split("|");if(!TB.opp&&sd!==TB.bottom)return;const T=S.teams[sd],q=pos[k],X=q[0]*w,Y=q[1]*h;
+    x.save();x.shadowColor="rgba(0,0,0,.45)";x.shadowBlur=R*.5;x.fillStyle=T.color;x.beginPath();x.arc(X,Y,R,0,7);x.fill();x.restore();
+    x.lineWidth=Math.max(1.5,R*.12);x.strokeStyle="rgba(255,255,255,.85)";x.beginPath();x.arc(X,Y,R,0,7);x.stroke();
+    x.fillStyle=ink(T.color);x.font=`700 ${Math.round(R*1.05)}px "Barlow Condensed",Arial,sans-serif`;x.textAlign="center";x.textBaseline="middle";x.fillText(no,X,Y+R*.05);
+    const nm=(pname(sd,no)||"").split(/[\s-]/)[0].slice(0,10);if(nm&&nm!=="?"){x.font=`600 ${Math.round(R*.62)}px Barlow,Arial,sans-serif`;x.lineWidth=R*.18;x.strokeStyle="rgba(0,0,0,.6)";x.strokeText(nm,X,Y+R*1.6);x.fillStyle="#fff";x.fillText(nm,X,Y+R*1.6)}});
+  const b=pos.ball;if(b){x.fillStyle="#fff";x.strokeStyle="#111";x.lineWidth=Math.max(1.2,R*.1);x.beginPath();x.arc(b[0]*w,b[1]*h,R*.42,0,7);x.fill();x.stroke()}
+  if(photo&&!isFull()){x.font=`700 ${Math.round(w*.035)}px Barlow,Arial,sans-serif`;x.textAlign="right";x.textBaseline="bottom";x.fillStyle="rgba(255,255,255,.75)";x.fillText("Match Analyst · aplicatii-utile.ro",w*.97,h*.995)}}
+function tbBind(){const c=$("#tbc");if(!c)return;const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height].map(v=>+Math.min(1,Math.max(0,v)).toFixed(4))};
+  c.onpointerdown=e=>{if(!TB||TB.anim)return;e.preventDefault();const q=pos(e),F=TB.frames[TB.fi];try{c.setPointerCapture(e.pointerId)}catch(_){}
+    if(TB.tool==="move"){const asp=c.height/c.width;let best=null,bd=.06;for(const k in F.pos){const[sd]=k.split("|");if(k!=="ball"&&!TB.opp&&sd!==TB.bottom)continue;
+        const p=F.pos[k],d=Math.hypot(p[0]-q[0],(p[1]-q[1])*asp)*(k==="ball"?.8:1);if(d<bd){bd=d;best=k}}TB.drag=best;return}
+    if(TB.tool==="text")return tbText(q);TB.cur={k:TB.tool,c:TB.col,p:[q,q]};tbPaint()};
+  c.onpointermove=e=>{if(!TB)return;const q=pos(e);if(TB.drag){TB.frames[TB.fi].pos[TB.drag]=q;tbPaint()}else if(TB.cur){TB.cur.p[1]=q;tbPaint()}};
+  c.onpointerup=c.onpointercancel=()=>{if(!TB)return;TB.drag=null;if(TB.cur){const sh=TB.cur,[a,b]=sh.p;TB.cur=null;if(Math.hypot(a[0]-b[0],a[1]-b[1])>.012||sh.k==="circle")TB.frames[TB.fi].sh.push(sh);tbPaint()}}}
+function tbText(q){openSheet(`<h2>${t("d_text")}</h2><input type="text" id="tbtx" maxlength="40"><div class="row"><button class="btn primary" data-x="ok">OK</button><button class="btn" data-x="close">${t("cancel")}</button></div>`,
+  {ok:()=>{const v=$("#tbtx").value.trim();closeSheet();if(v&&TB){TB.frames[TB.fi].sh.push({k:"text",c:TB.col,p:[q],t:v});tbPaint()}}});setTimeout(()=>{const i=$("#tbtx");i&&i.focus()},50)}
+function tbPlay(){if(TB.frames.length<2)return;let i=0;TB.fi=0;tbUI();const dur=1100,step=()=>{const A=TB.frames[i].pos,B=TB.frames[i+1].pos,t0=performance.now();
+    const run=now=>{if(!TB)return;const k=Math.min(1,(now-t0)/dur),e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2,P={};for(const key in B){const a=A[key]||B[key];P[key]=[a[0]+(B[key][0]-a[0])*e,a[1]+(B[key][1]-a[1])*e]}
+      TB.fi=i+(k>=1?1:0);tbPaint(P);if(k<1){TB.anim=requestAnimationFrame(run);return}i++;$(".tbf").textContent=t("tb_frame",i+1,TB.frames.length);
+      if(i<TB.frames.length-1)TB.anim=setTimeout(step,700);else{TB.anim=null;tbUI()}};TB.anim=requestAnimationFrame(run)};step()}
+function tbSave(){const L=boards();if(!TB.id&&!isFull()&&L.length>=TB_FREE)return toast(t("tb_limit",TB_FREE));
+  openSheet(`<h2>${t("tb_save")}</h2><label>${t("tb_name")}</label><input type="text" id="tbn" maxlength="50" value="${esc(TB.name)}" placeholder="${esc(t("tb_ph"))}">
+   <div class="row"><button class="btn primary" data-x="ok">${t("tb_save")}</button><button class="btn" data-x="close">${t("cancel")}</button></div>`,{ok:()=>{
+   const n=$("#tbn").value.trim()||t("tb_t")+" "+(L.length+1);TB.name=n;const b={id:TB.id||"b"+Date.now().toString(36),name:n,frames:TB.frames,opp:TB.opp,bottom:TB.bottom};
+   const i=L.findIndex(x=>x.id===b.id);if(i>-1)L[i]=JSON.parse(JSON.stringify(b));else L.push(JSON.parse(JSON.stringify(b)));TB.id=b.id;persist();closeSheet();toast(t("tb_saved"));tbUI()}});setTimeout(()=>{const i=$("#tbn");i&&i.focus()},50)}
+function tbList(){const L=boards();openSheet(`<h2>${t("tb_list")}</h2><button class="btn block" data-x="nw">＋ ${t("tb_new")}</button>
+  ${L.length?L.map((b,i)=>`<div class="tpl"><span>${esc(b.name)} <small class="hint">· ${b.frames.length} ${b.frames.length>1?"▶":""}</small></span><span class="row" style="margin:0"><button class="btn sm" data-x="ld" data-v="${i}">${t("use")}</button><button class="btn sm danger" data-x="dl" data-v="${i}">${t("delete")}</button></span></div>`).join(""):`<p class="hint">${t("tb_none")}</p>`}
+  <button class="btn block" style="margin-top:12px" data-x="close">${t("cancel")}</button>`,
+  {nw:()=>{closeSheet();const keep={bottom:TB.bottom};tbOpen(null);TB.bottom=keep.bottom;TB.frames=[tbStart()];tbUI()},ld:v=>{closeSheet();tbOpen(L[+v])},dl:v=>{const b=L[+v];L.splice(+v,1);if(TB&&TB.id===b.id)TB.id=null;persist();tbList();tbUI()}})}
+function tbPhoto(){const c=document.createElement("canvas"),w=1080,h=Math.round(w*105/68);c.width=w;c.height=h;
+  tbDraw(c.getContext("2d"),w,h,TB.frames[TB.fi].pos,TB.frames[TB.fi].sh,true);
+  c.toBlob(async bl=>{const name=(TB.name||t("tb_t")).replace(/[^\w\- ăâîșțĂÂÎȘȚ]/g,"")+".png",f=new File([bl],name,{type:"image/png"});
+    try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:TB.name||t("tb_t")});return}}catch(e){if(e&&e.name==="AbortError")return}
+    const a=document.createElement("a");a.href=URL.createObjectURL(bl);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)},"image/png")}
+addEventListener("resize",()=>{if(TB)tbFit()});
+const tbCard=()=>`<div class="card"><h3>📋 ${t("tb_t")}</h3><p class="hint" style="margin-top:0">${t("tb_card")}</p><button class="btn primary block" id="tbgo">${t("tb_open")}</button></div>`;
+
 /* ================= Drawing on the video =================
    Pause on an action, draw (pass, run, line, player ring, zone, text), save. The drawing is kept at that video second;
    whenever the video passes it (a clip, "play all" or normal play) it pauses there and shows the drawing.
@@ -1194,7 +1289,7 @@ function dShape(x,w,h,sh){const lw=Math.max(2,w*.006),P=q=>[q[0]*w,q[1]*h],a=P(s
   else if(sh.k==="zone"){const X=Math.min(a[0],b[0]),Y=Math.min(a[1],b[1]),W=Math.abs(b[0]-a[0]),H=Math.abs(b[1]-a[1]);x.globalAlpha=.28;x.fillRect(X,Y,W,H);x.globalAlpha=1;x.strokeRect(X,Y,W,H)}
   else if(sh.k==="text"){x.font=`700 ${Math.round(w*.04)}px Barlow,Arial,sans-serif`;x.textBaseline="middle";x.shadowBlur=0;x.lineWidth=lw*1.4;x.strokeStyle="rgba(0,0,0,.8)";x.strokeText(sh.t,a[0],a[1]);x.fillText(sh.t,a[0],a[1])}
   x.restore()}
-function dBar(){const B=$("#dbar");if(!B)return;if(!DM){B.hidden=true;B.innerHTML="";return}B.hidden=false;const on=(id,f)=>{const el=$(id);if(el)el.onclick=f};
+function dBar(){const B=$("#dbar");if(!B)return;const vd=$("#vdraw");if(vd)vd.hidden=!!DM||!(S.tab==="video"&&isFull()&&S.video.src);if(!DM){B.hidden=true;B.innerHTML="";return}B.hidden=false;const on=(id,f)=>{const el=$(id);if(el)el.onclick=f};
   if(DM.mode==="show"){B.innerHTML=`<div class="dshow">${esc(t("d_show",fmtT(DM.vt)))}</div><div class="drow"><button class="btn primary" id="dgo">▶ ${t("d_go")}</button><button class="btn" id="ded">✏️ ${t("d_edit")}</button><button class="btn danger" id="ddel">${t("delete")}</button></div>`;
     on("#dgo",dContinue);on("#ded",()=>dEdit(draws().find(d=>d.id===DM.id)));on("#ddel",()=>{S.draws=draws().filter(d=>d.id!==DM.id);persist();dContinue()});return}
   B.innerHTML=`<div class="dtools">${DTOOLS.map(([k,i])=>`<button data-dt="${k}" class="${DM.tool===k?"sel":""}"><b>${i}</b>${t("dt_"+k)}</button>`).join("")}</div>
@@ -1460,7 +1555,18 @@ function guideSections(){return[
    <p>${G("Acum fiecare eveniment are <b>clipul lui</b>. Apeși ▶ pe unul sau <b>Rulează toate</b>. Dacă ai notat live sau din foaia de joc, clipul ia minutul întreg plus o jumătate de minut înainte și după, ca să nu pierzi faza (la goluri vezi și construcția fazei). Dacă ai notat după video, clipul pornește cu 15 secunde înainte de momentul notat (la goluri cu un minut, ca să vezi construcția fazei).","Now every event has <b>its own clip</b>. Tap ▶ on one or <b>Play all</b>. If you logged live or from the match sheet, a clip covers the whole minute plus half a minute before and after, so you don't miss the action (for goals you also see the build-up). If you logged from the video, the clip starts 15 seconds before the moment you logged (for goals one minute, so you see the build-up).")}</p>
    ${GIMG("clips",G("Lista de clipuri","The clip list"))}
    <ul><li>${G("Clipul e prea lung sau prea scurt? La clipul care rulează: <b>Început</b> / <b>Final</b> cu −10 / −5 / +5 / +10 secunde (minus = mai devreme, plus = mai târziu).","Clip too long or too short? On the clip that's playing: <b>Start</b> / <b>End</b> with −10 / −5 / +5 / +10 seconds (minus = earlier, plus = later).")}</li>
-   <li>${G("Filtrele de sus: doar o echipă, doar un tip de fază sau doar un jucător.","The filters at the top: one team only, one kind of action or one player.")}</li></ul>`},
+   <li>${G("Filtrele de sus: doar o echipă, doar un tip de fază sau doar un jucător.","The filters at the top: one team only, one kind of action or one player.")}</li></ul>
+   <h4>${G("Desenezi peste fază","Draw over the action")}</h4>
+   <p>${G("Oprești video-ul la faza pe care vrei s-o explici și apeși <b>✏️ Desenează</b> (sub video). Alegi unealta: <b>Pasă</b> (săgeată), <b>Alergare</b> (săgeată punctată), <b>Linie</b> (de exemplu linia de fundași), <b>Jucător</b> (cerc pe iarbă), <b>Zonă</b> sau <b>Text</b>, și culoarea. Tragi cu degetul pe imagine, apoi <b>Salvează desenul</b>.","Pause the video on the action you want to explain and tap <b>✏️ Draw</b> (under the video). Pick a tool: <b>Pass</b> (arrow), <b>Run</b> (dotted arrow), <b>Line</b> (e.g. the back line), <b>Player</b> (ring on the grass), <b>Zone</b> or <b>Text</b>, and a colour. Drag your finger on the picture, then <b>Save drawing</b>.")}</p>
+   <p>${G("De acum, de câte ori video-ul trece pe acolo (un clip, „Rulează toate”), se oprește singur și arată desenul. Apeși <b>Continuă</b> ca să meargă mai departe. Clipurile cu desen au ✏️, iar toate desenele sunt în lista <b>Desene</b>.","From then on, whenever the video passes there (a clip, “Play all”), it pauses by itself and shows the drawing. Tap <b>Continue</b> to go on. Clips with a drawing show ✏️, and all drawings are in the <b>Drawings</b> list.")}</p>
+   ${GIMG("draw",G("Desen pe video","Drawing on the video"))}`},
+  {id:"board",title:G("Tabla tactică","Tactics board"),body:`
+   <p>${G("Din <b>Echipe → Deschide tabla</b> sau <b>Video → 📋 Tablă</b>. Jucătorii apar singuri pe teren, așezați după lot și formație, deci și după foaia de joc citită. Adversarul e sus, echipa ta jos (<b>⇅ Echipele</b> le inversează).","From <b>Teams → Open the board</b> or <b>Video → 📋 Board</b>. The players appear on the pitch by themselves, placed from the squad and formation, so also from the match sheet you read. The opponent is at the top, your team at the bottom (<b>⇅ Teams</b> swaps them).")}</p>
+   <ul><li>${G("<b>Mută</b>: tragi jucătorii și mingea cu degetul. <b>Așază din nou</b> îi pune înapoi în formație.","<b>Move</b>: drag the players and the ball with your finger. <b>Place again</b> puts them back in the formation.")}</li>
+   <li>${G("Celelalte unelte desenează, ca pe video: pasă, alergare, linie, jucător, zonă, text.","The other tools draw, like on the video: pass, run, line, player, zone, text.")}</li>
+   <li>${G("<b>+ Cadru</b> face pasul următor al fazei (copiază pozițiile, tu muți jucătorii). <b>▶ Rulează</b> arată mișcarea de la un cadru la altul.","<b>+ Frame</b> makes the next step of the move (copies the positions, you move the players). <b>▶ Play</b> shows the movement from one frame to the next.")}</li>
+   <li>${G("<b>Salvează</b> îi dai un nume (de exemplu „Corner apărare”). Le găsești la <b>Situații</b>. <b>📷 Poză</b> o trimiți pe WhatsApp sau o salvezi.","<b>Save</b> and give it a name (e.g. “Defending corners”). Find them under <b>Situations</b>. <b>📷 Photo</b> sends it on WhatsApp or saves it.")}</li></ul>
+   ${GIMG("board",G("Tabla tactică","The tactics board"))}`},
   {id:"players",title:G("4. Clipurile fiecărui jucător","4. Each player's clips"),body:`
    <p>${G("<b>Video → Jucători</b>: alegi echipa (a ta sau adversarul) și fiecare jucător are un buton cu câte clipuri are. Îl atingi și îi vezi toate fazele din meci (goluri, pase greșite, henț, intrarea pe teren) și le rulezi una după alta. Bun pentru discuția cu jucătorul.","<b>Video → Players</b>: choose the team (yours or the opponent) and each player has a button with their number of clips. Tap it to see all their actions in the match (goals, bad passes, handballs, coming on) and play them one after another. Great for the talk with the player.")}</p>
    ${GIMG("players",G("Biblioteca pe jucători","The player library"))}`},
