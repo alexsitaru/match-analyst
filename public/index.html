@@ -279,9 +279,23 @@ nav.tabs button[aria-current="page"]{color:var(--ink);box-shadow:inset 0 3px 0 v
 .toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:var(--board);color:var(--board-ink);
   padding:8px 14px;border-radius:8px;font-size:14px;z-index:30;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;text-align:center}
 .toast.show{opacity:1}
+/* entry page */
+#home{position:fixed;inset:0;z-index:15;overflow:auto;background:var(--board);color:var(--board-ink);padding:max(24px,env(safe-area-inset-top)) 20px 32px}
+#home[hidden]{display:none}
+#home .hw{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+#home .hl{display:flex;align-items:center;gap:12px}#home .hl img{width:52px;height:52px;border-radius:12px}
+#home h1{font:700 34px/1 var(--cond);margin:0;letter-spacing:.3px}#home .hs{font-size:17px;line-height:1.4;margin:0;opacity:.9}
+#home ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+#home li{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.06);border-radius:10px;padding:10px 12px;font-size:15px;line-height:1.35}
+#home li b{display:block;font-family:var(--cond);font-size:17px}#home li i{font-style:normal;font-size:20px;line-height:1.1}
+#home .hb{display:grid;gap:10px}#home .hb button{min-height:50px;border-radius:12px;font:600 17px var(--body);border:1.5px solid rgba(255,255,255,.35);background:transparent;color:inherit;cursor:pointer}
+#home .hb .go{background:var(--yellow);color:#14201A;border-color:var(--yellow)}
+#home .hlang{display:flex;gap:8px;justify-content:center}#home .hlang button{background:none;border:0;color:inherit;opacity:.6;font:600 14px var(--body);cursor:pointer;padding:6px}#home .hlang button.sel{opacity:1;text-decoration:underline}
+#home .hf{font-size:12px;opacity:.6;text-align:center;line-height:1.5}#home .hf a{color:inherit}
 </style>
 </head>
 <body>
+<div id="home" hidden></div>
 <div class="wrap">
   <header class="board" id="board"></header>
   <section id="vbox" hidden><div class="vframe" id="vplayer"><div class="vmsg" id="vmsg"></div></div>
@@ -330,7 +344,13 @@ ro:{tab_match:"Meci",tab_video:"Video",tab_pro:"Tactică",tab_guide:"Ghid",
  need_roster:"Adaugă cel puțin {0} jucători pentru fiecare echipă în ecranul Echipe.",go_setup:"Mergi la Echipe",fill_roster:"Completează lotul în Echipe.",
  step_sub:"Atinge jucătorul care iese.",step_zone:"Atinge zona de pe teren unde s-a petrecut faza.",step_player:"Atinge jucătorul. Cei din zonă sunt evidențiați.",
  later:"Completez după",no_player:"Fără jucător",cancel:"Renunță",attacks_up:"{0} atacă în sus ↑",
- swap_btn:"Schimbă pozițiile jucătorilor",inst_t:"Instalează aplicația",inst_h:"O pui pe ecranul telefonului sau pe calculator, ca o aplicație obișnuită. Se deschide direct, pe tot ecranul, și notarea merge și fără internet.",inst_b:"Instalează",inst_done:"Aplicația a fost instalată.",inst_ios:"Pe iPhone / iPad, în <b>Safari</b>: apasă <b>Partajează</b> (pătratul cu săgeata în sus), apoi <b>Adaugă pe ecranul principal</b> → <b>Adaugă</b>.",inst_other:"Deschide pagina în <b>Chrome</b> sau <b>Edge</b>. Pe Android: meniul <b>⋮</b> → <b>Instalează aplicația</b> (sau „Adaugă pe ecranul de pornire”). Pe calculator: iconița de instalare din bara de adrese.",swap_done:"Gata",swap_reset:"Pozițiile din formație",swap_hint:"Atinge doi jucători ca să le schimbi locurile.",swapped:"Schimbat: #{0} ↔ #{1}",
+ swap_btn:"Schimbă pozițiile jucătorilor",h_sub:"Notezi meciul de pe telefon, iar golurile, cartonașele și fazele importante devin clipuri video, pe fiecare jucător.",
+ h_f1:"Notezi ușor",h_f1d:"Butoane mari pe teren: gol, cartonaș, faze fixe, pase. Sau dictezi: „10, pasă greșită”.",
+ h_f2:"Foaia de joc, citită singură",h_f2d:"Faci o poză sau o captură cu foaia de joc și echipele și evenimentele se completează singure.",
+ h_f3:"Clipuri pe YouTube, Facebook sau MP4",h_f3d:"Setezi startul reprizelor și fiecare fază notată devine clip, gata de arătat.",
+ h_f4:"Clipurile fiecărui jucător",h_f4d:"Toate fazele unui jucător, una după alta. Bun pentru discuția de după meci.",
+ h_demo:"▶ Vezi meciul de test",h_start:"Începe meciul tău",h_back:"Continuă meciul",h_home:"Pagina de start",
+ h_foot:"Parte din <a href=\"https://aplicatii-utile.ro\">aplicatii-utile.ro</a> · ASE Football Management SRL",inst_t:"Instalează aplicația",inst_h:"O pui pe ecranul telefonului sau pe calculator, ca o aplicație obișnuită. Se deschide direct, pe tot ecranul, și notarea merge și fără internet.",inst_b:"Instalează",inst_done:"Aplicația a fost instalată.",inst_ios:"Pe iPhone / iPad, în <b>Safari</b>: apasă <b>Partajează</b> (pătratul cu săgeata în sus), apoi <b>Adaugă pe ecranul principal</b> → <b>Adaugă</b>.",inst_other:"Deschide pagina în <b>Chrome</b> sau <b>Edge</b>. Pe Android: meniul <b>⋮</b> → <b>Instalează aplicația</b> (sau „Adaugă pe ecranul de pornire”). Pe calculator: iconița de instalare din bara de adrese.",swap_done:"Gata",swap_reset:"Pozițiile din formație",swap_hint:"Atinge doi jucători ca să le schimbi locurile.",swapped:"Schimbat: #{0} ↔ #{1}",
  bench:"Rezerve",subs_used:"schimbări {0}/{1}",no_bench:"Nicio rezervă.",out:"(ieșit)",undo_last:"Anulează ultimul",undone:"Anulat: {0}",
  sent_off:"Jucătorul a fost eliminat.",pending_tag:"de completat",result:"Rezultat",body:"Partea corpului",none:"Fără",save:"Salvează",
  suggestion:"Sugestie: {0}, din {1}.",sub_out:"Iese {0}",who_in:"Cine intră? ({0})",subs_warn:"Echipa a folosit deja {0} schimbări (limita: {1}).",no_subs_left:"Nu mai sunt rezerve disponibile.",
@@ -394,7 +414,13 @@ en:{tab_match:"Match",tab_video:"Video",tab_pro:"Tactics",tab_guide:"Guide",
  need_roster:"Add at least {0} players for each team on the Teams screen.",go_setup:"Go to Teams",fill_roster:"Complete the squad on the Teams screen.",
  step_sub:"Tap the player coming off.",step_zone:"Tap the area of the pitch where it happened.",step_player:"Tap the player. Players in the zone are highlighted.",
  later:"Fill in later",no_player:"No player",cancel:"Cancel",attacks_up:"{0} attacking upwards ↑",
- swap_btn:"Swap player positions",inst_t:"Install the app",inst_h:"Put it on your phone screen or computer like a normal app. It opens straight away, full screen, and logging works offline too.",inst_b:"Install",inst_done:"The app has been installed.",inst_ios:"On iPhone / iPad, in <b>Safari</b>: tap <b>Share</b> (the square with the up arrow), then <b>Add to Home Screen</b> → <b>Add</b>.",inst_other:"Open the page in <b>Chrome</b> or <b>Edge</b>. On Android: the <b>⋮</b> menu → <b>Install app</b> (or “Add to Home screen”). On a computer: the install icon in the address bar.",swap_done:"Done",swap_reset:"Reset to formation",swap_hint:"Tap two players to swap their places.",swapped:"Swapped: #{0} ↔ #{1}",
+ swap_btn:"Swap player positions",h_sub:"Log the match on your phone, and goals, cards and key moments become video clips, for every player.",
+ h_f1:"Easy logging",h_f1d:"Big buttons on the pitch: goal, card, set pieces, passes. Or just say it: “10, bad pass”.",
+ h_f2:"The match sheet, read for you",h_f2d:"Take a photo or screenshot of the match sheet and the teams and events fill in by themselves.",
+ h_f3:"Clips from YouTube, Facebook or MP4",h_f3d:"Set the kick-off of each half and every logged action becomes a clip, ready to show.",
+ h_f4:"Every player's clips",h_f4d:"All of a player's actions, one after another. Great for the post-match talk.",
+ h_demo:"▶ See the test match",h_start:"Start your match",h_back:"Continue the match",h_home:"Start page",
+ h_foot:"Part of <a href=\"https://aplicatii-utile.ro\">aplicatii-utile.ro</a> · ASE Football Management SRL",inst_t:"Install the app",inst_h:"Put it on your phone screen or computer like a normal app. It opens straight away, full screen, and logging works offline too.",inst_b:"Install",inst_done:"The app has been installed.",inst_ios:"On iPhone / iPad, in <b>Safari</b>: tap <b>Share</b> (the square with the up arrow), then <b>Add to Home Screen</b> → <b>Add</b>.",inst_other:"Open the page in <b>Chrome</b> or <b>Edge</b>. On Android: the <b>⋮</b> menu → <b>Install app</b> (or “Add to Home screen”). On a computer: the install icon in the address bar.",swap_done:"Done",swap_reset:"Reset to formation",swap_hint:"Tap two players to swap their places.",swapped:"Swapped: #{0} ↔ #{1}",
  bench:"Substitutes",subs_used:"subs {0}/{1}",no_bench:"No substitutes.",out:"(off)",undo_last:"Undo last",undone:"Undone: {0}",
  sent_off:"This player has been sent off.",pending_tag:"to complete",result:"Outcome",body:"Body part",none:"None",save:"Save",
  suggestion:"Suggestion: {0}, from {1}.",sub_out:"Off: {0}",who_in:"Who comes on? ({0})",subs_warn:"The team has already made {0} substitutions (limit: {1}).",no_subs_left:"No substitutes available.",
@@ -721,6 +747,22 @@ function installCard(){if(isApp())return"";return`<div class="card"><h3>📲 ${t
   <button class="btn primary block" id="inst">${t("inst_b")}</button></div>`}
 function installGo(){if(INSTALL){INSTALL.prompt();INSTALL.userChoice.finally(()=>{INSTALL=null;render()});return}
   openSheet(`<h2>${t("inst_t")}</h2><p>${isIOS()?t("inst_ios"):t("inst_other")}</p><button class="btn block" style="margin-top:12px" data-x="close">${t("swap_done")}</button>`,{})}
+/* entry page: on first visit and whenever the app opens with no match in progress */
+function showHome(){const H=$("#home"),has=S.events.length>0;
+  H.innerHTML=`<div class="hw"><div class="hl"><img src="/icon-192.png" alt=""><h1>Match Analyst</h1></div><p class="hs">${t("h_sub")}</p>
+   <ul>${[["✍️",1],["📄",2],["🎬",3],["👤",4]].map(([i,n])=>`<li><i>${i}</i><span><b>${t("h_f"+n)}</b>${t("h_f"+n+"d")}</span></li>`).join("")}</ul>
+   <div class="hb">${has?`<button class="go" id="hback">${t("h_back")}</button>`:""}<button class="${has?"":"go"}" id="hdemo">${t("h_demo")}</button><button id="hstart">${t("h_start")}</button>
+   ${isApp()?"":`<button id="hinst">📲 ${t("inst_t")}</button>`}</div>
+   <div class="hlang"><button data-hl="ro" class="${S.lang==="ro"?"sel":""}">Română</button><button data-hl="en" class="${S.lang==="en"?"sel":""}">English</button></div>
+   <p class="hf">${t("h_foot")}</p></div>`;
+  H.hidden=false;H.scrollTop=0;document.body.style.overflow="hidden";
+  const go=f=>()=>{hideHome();f&&f()};
+  $("#hdemo").onclick=go(()=>{if(S.events.length)askDemo();else loadDemo()});
+  $("#hstart").onclick=go(()=>setTab("setup"));
+  const b=$("#hback");if(b)b.onclick=go(()=>setTab(S.tab==="video"?"video":"match"));
+  const i=$("#hinst");if(i)i.onclick=installGo;
+  H.querySelectorAll("[data-hl]").forEach(x=>x.onclick=()=>{setLang(x.dataset.hl);showHome()})}
+function hideHome(){$("#home").hidden=true;document.body.style.overflow="";S.seen=1;persist()}
 function langCard(){return`${installCard()}<div class="card"><h3>${t("language")} / ${S.lang==="ro"?"Language":"Limbă"}</h3>
   <div class="seg"><button data-lang="ro" class="${S.lang==="ro"?"sel":""}">Română</button><button data-lang="en" class="${S.lang==="en"?"sel":""}">English</button></div></div>`}
 function bindLang(){$("#view").querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>setLang(b.dataset.lang));const i=$("#inst");if(i)i.onclick=installGo}
@@ -1394,9 +1436,9 @@ function guideSections(){return[
    <li><b>${G("Echilibru defensiv","Rest defence")}</b> – ${G("jucătorii lăsați în spate cât echipa atacă.","the players kept behind the ball while attacking.")}</li>
    <li><b>${G("Bloc sus / mediu / jos","High / mid / low block")}</b> – ${G("înălțimea la care echipa începe să apere.","the height at which the team starts defending.")}</li></ul>`}]}
 function renderGuide(){const secs=guideSections();
-  $("#view").innerHTML=`<div class="card"><h3>${G("Ghid","Guide")}</h3><div class="seg">${secs.map(s=>`<button data-gj="${s.id}">${esc(s.title.replace(/^\d\.\s*/,"").split(":")[0])}</button>`).join("")}</div></div>
+  $("#view").innerHTML=`<div class="card"><h3 style="display:flex;justify-content:space-between;align-items:center;gap:8px">${G("Ghid","Guide")}<button class="btn sm" id="ghome">🏠 ${t("h_home")}</button></h3><div class="seg">${secs.map(s=>`<button data-gj="${s.id}">${esc(s.title.replace(/^\d\.\s*/,"").split(":")[0])}</button>`).join("")}</div></div>
    <div class="guide">${secs.map(s=>`<details id="g-${s.id}" ${s.id==="start"?"open":""}><summary>${esc(s.title)}</summary><div class="gb">${s.body}</div></details>`).join("")}</div>`;
-  $("#view").querySelectorAll("[data-gj]").forEach(b=>b.onclick=()=>{const d=$("#g-"+b.dataset.gj);if(!d)return;d.open=true;d.scrollIntoView({behavior:"smooth",block:"start"})})}
+  $("#view").querySelectorAll("[data-gj]").forEach(b=>b.onclick=()=>{const d=$("#g-"+b.dataset.gj);if(!d)return;d.open=true;d.scrollIntoView({behavior:"smooth",block:"start"})});const gh=$("#ghome");if(gh)gh.onclick=showHome}
 
 /* ================= Import from the match sheet (AI, via /api/sheet) ================= */
 const IT={ro:{title:"Import din foaia de joc (AI)",desc:"Încarci capturi de ecran sau un PDF cu foaia de joc (ex. Hai la fotbal) ori lipești textul. AI-ul citește loturile, golurile, cartonașele și schimbările, iar tu verifici înainte de import.",
@@ -1626,6 +1668,7 @@ document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>setTab(b.d
 setInterval(()=>{if(!S.clock.running)return;const c=$("#clk");if(c)c.textContent=clockText();const p=$("#per");const m=nowMinute();
   if(p)p.textContent=`${perLabel(SPORT.periods[S.clock.p].id)} · ${t("min")} ${fmtMin(m.min,m.add)}`},500);
 mountVideo();render();
+showHome();
 try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("/sw.js").catch(()=>{})}catch(e){}
 
 </script>
