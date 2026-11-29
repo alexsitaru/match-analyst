@@ -213,6 +213,8 @@ nav.tabs button[aria-current="page"]{color:var(--ink);box-shadow:inset 0 3px 0 v
 #view.vgrid .vleft,#view.vgrid .vright{display:contents}
 .c-tag{order:1}.c-clips{order:2}.c-lib{order:3}.c-src{order:4}.c-sync{order:5}
 .c-rec{order:1}
+.lsw{margin-top:12px}.lsw button{flex:1}
+.note .btn{margin-left:6px}
 #view.secd .vleft>*{order:1}.vnav{order:0!important;margin-top:12px}.vnav button{flex:1;min-width:0}
 .taste ul{margin:4px 0 10px;padding-left:20px}.taste li{margin:3px 0}.recon{background:var(--red);border-color:var(--red);color:#fff}
 .libg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
@@ -313,7 +315,7 @@ ro:{tab_match:"Meci",tab_video:"Video",tab_pro:"Tactică",tab_guide:"Ghid",
  v_pick:"Alege jucătorul",v_clips:"Clipuri",v_all_teams:"Ambele echipe",v_all_ev:"Toate fazele",v_all_pl:"Toți jucătorii",
  v_play_all:"Rulează toate ({0})",v_stop:"Oprește",v_no_clips:"Niciun clip încă. Marchează pe video sau înregistrează în ecranul Meci și setează sincronizarea.",
  v_start:"Început",v_end:"Final",v_adj_hint:"− mai devreme, + mai târziu",v_len:"Clip: {0} s înainte · {1} s după",v_changed:"Video nou: sincronizarea a fost resetată.",v_nosync:"fără sincronizare",
- demo_btn:"Încarcă meciul de test",v_sec_mark:"Marcare",v_sec_players:"Jucători",v_sec_tac:"Tactică",v_sec_src:"Sursă",
+ demo_btn:"Încarcă meciul de test",ls_clock:"⏱ Live (cronometru)",ls_video:"▶ După video",ls_need:"Ca să notezi după video, pune video-ul și setează startul reprizelor în Video → Sursă.",ls_go:"Mergi la Sursă",v_sec_mark:"Marcare",v_sec_players:"Jucători",v_sec_tac:"Tactică",v_sec_src:"Sursă",
  taste_t:"Analiză video completă",taste_d:"În planul Date vezi ca clipuri golurile și cartonașele din foaia de joc. Cu Analiză video primești în plus:",
  taste_1:"toate fazele ca clipuri: marcate live, pe video sau din comentariul vocal",taste_2:"biblioteca fiecărui jucător",taste_3:"analiză tactică: cele 4 momente ale jocului și fazele fixe, cu filtre încrucișate",taste_4:"tăierea clipurilor din MP4 (în curând)",
  taste_btn:"Activează Analiză video",taste_note:"Deocamdată se activează gratuit, și din Setări → Plan; abonamentul vine odată cu conturile.",taste_clips:"Goluri și cartonașe",
@@ -377,7 +379,7 @@ en:{tab_match:"Match",tab_video:"Video",tab_pro:"Tactics",tab_guide:"Guide",
  v_pick:"Pick the player",v_clips:"Clips",v_all_teams:"Both teams",v_all_ev:"All events",v_all_pl:"All players",
  v_play_all:"Play all ({0})",v_stop:"Stop",v_no_clips:"No clips yet. Tag on the video, or log on the Match screen and set the sync.",
  v_start:"Start",v_end:"End",v_adj_hint:"− earlier, + later",v_len:"Clip: {0} s before · {1} s after",v_changed:"New video: the sync was reset.",v_nosync:"not synced",
- demo_btn:"Load the test match",v_sec_mark:"Tagging",v_sec_players:"Players",v_sec_tac:"Tactics",v_sec_src:"Source",
+ demo_btn:"Load the test match",ls_clock:"⏱ Live (clock)",ls_video:"▶ From video",ls_need:"To log from the video, add the video and set the kick-off of each half in Video → Source.",ls_go:"Go to Source",v_sec_mark:"Tagging",v_sec_players:"Players",v_sec_tac:"Tactics",v_sec_src:"Source",
  taste_t:"Full video analysis",taste_d:"On the Data plan you see the goals and cards from the match sheet as clips. Video analysis adds:",
  taste_1:"every action as a clip: tagged live, on the video or from voice commentary",taste_2:"a library for every player",taste_3:"tactical analysis: the 4 moments of the game and set pieces, with cross-filters",taste_4:"cutting clips from an MP4 (coming soon)",
  taste_btn:"Turn on Video analysis",taste_note:"For now it's free to turn on, also from Settings → Plan; the subscription comes with accounts.",taste_clips:"Goals and cards",
@@ -559,8 +561,13 @@ function swapSlots(side,a,b){const n=basePositions(side).length;const pm=(S.perm
 
 /* ================= Recording flow: event → (zone) → player → (details) ================= */
 const needZone=()=>P&&cfg(P.t).zone&&P.t!=="sub";
+const byVideo=()=>S.tab==="match"&&S.logSrc==="video"&&isFull();
+/* when the event happened: from the clock (live) or from the video (logging after the match) */
+function stamp(){if(byVideo()){if(!VP||!Object.keys(S.video.k).length){toast(t("ls_need"));return null}
+    const vt=Math.round(VP.get()*10)/10,m=minuteAtVT(vt);if(!m){toast(t("v_need_sync"));return null}return{min:m.min,add:m.add,s:m.s,vt}}
+  const m=nowMinute();return{min:m.min,add:m.add,s:gameSec(),vt:null}}
 function startEvent(id){if(roster(S.side).length<SPORT.starters){toast(t("fill_roster"));return}
-  const m=nowMinute();P={t:id,team:S.side,min:m.min,add:m.add,s:gameSec(),zone:null,pid:null};
+  const st=stamp();if(!st)return;P={t:id,team:S.side,min:st.min,add:st.add,s:st.s,vt:st.vt,zone:null,pid:null};
   if(cfg(id).player==="none"&&!cfg(id).zone)return proceed();renderMatch()}
 function cancelEvent(){P=null;renderMatch()}
 function chooseZone(z){if(!P)return;P.zone=z;if(cfg(P.t).player==="none"){P.pid=null;return proceed()}renderMatch()}
@@ -610,7 +617,7 @@ function quickSheet(no){const side=S.side,L=lineup(side);
   if(L.sentOff.has(no)){openSheet(`<h2>${esc(plabel(side,no))}</h2><p>${t("sent_off")}</p><button class="btn block" data-x="close">${t("close")}</button>`);return}
   openSheet(`<h2>${esc(plabel(side,no))}</h2><p>${t("quick_hint")}</p>
    <div class="grid2">${activeDefs().filter(d=>cfg(d.id).player!=="none").map(d=>`<button class="ev" data-x="ev" data-v="${d.id}"><i style="background:${d.color}"></i>${esc(evLabel(d.id))}</button>`).join("")}</div>`,
-  {ev:id=>{const m=nowMinute();P={t:id,team:side,min:m.min,add:m.add,s:gameSec(),zone:null,pid:no};closeSheet();proceed()}})}
+  {ev:id=>{const st=stamp();if(!st)return;P={t:id,team:side,min:st.min,add:st.add,s:st.s,vt:st.vt,zone:null,pid:no};closeSheet();proceed()}})}
 function eventSheet(id){const e=S.events.find(x=>x.id===id);if(!e)return;const d=describe(e);
   const fix=e.inc?`<h4>${t("fix_player")}</h4><div class="grid2">${roster(e.team).map(p=>`<button class="ev" data-x="pick" data-v="${esc(p.no)}"><b>#${esc(p.no)}</b> ${esc(p.name)}</button>`).join("")}</div>`:"";
   openSheet(`<h2>${esc(d.title)} · ${fmtMin(e.min,e.add)}</h2><p>${esc(d.detail)}</p>
@@ -657,16 +664,18 @@ function renderMatch(){const V=$("#view");
     pl+=`<div class="pl ${cls}" style="left:${p.x}%;top:${p.y}%"><button class="shirt" data-p="${esc(no)}" data-k="${k}" style="background:${T.color};color:${ink(T.color)}" aria-label="${esc(plabel(side,no))}">${esc(no)}${tag}${g}</button><span class="nm">${esc(pname(side,no))}</span></div>`});
   const bench=[...L.bench.filter(n=>!L.cameIn.has(n)).map(n=>`<span class="chip"><b>${esc(n)}</b>${esc(pname(side,n))}</span>`),
     ...[...L.out].map(n=>`<span class="chip used"><b>${esc(n)}</b>${esc(pname(side,n))} ${t("out")}</span>`)].join("");
-  V.innerHTML=`<div class="toggle">${["home","away"].map(x=>`<button data-side="${x}" aria-pressed="${x===side}" ${P||SWAP?"disabled":""}><i class="swatch" style="background:${S.teams[x].color}"></i>${esc(S.teams[x].name)}</button>`).join("")}</div>
+  const lsw=isFull()?`<div class="seg lsw">${[["clock","ls_clock"],["video","ls_video"]].map(([k,l])=>`<button data-ls="${k}" class="${(byVideo()?"video":"clock")===k?"sel":""}" ${P||SWAP?"disabled":""}>${t(l)}</button>`).join("")}</div>
+   ${byVideo()&&(!VP||!Object.keys(S.video.k).length)?`<div class="note">${t("ls_need")} <button class="btn sm" id="lsgo">${t("ls_go")}</button></div>`:""}`:"";
+  V.innerHTML=`${lsw}<div class="toggle">${["home","away"].map(x=>`<button data-side="${x}" aria-pressed="${x===side}" ${P||SWAP?"disabled":""}><i class="swatch" style="background:${S.teams[x].color}"></i>${esc(S.teams[x].name)}</button>`).join("")}</div>
    ${S.events.length&&!P&&!SWAP?`<div class="recent">${recent}<button id="undo">${t("undo_last")}</button></div>`:""}
    ${top}
    <div class="pitch ${SWAP?"swapping":""} ${zNeed&&!P.zone?"picking":""}"><i class="ln out"></i><i class="ln half"></i><i class="ln circle"></i><i class="ln boxB"></i><i class="ln boxT"></i><i class="ln sixB"></i><i class="ln sixT"></i>
     <span class="dir">${esc(t("attacks_up",T.name))}</span>${zones}${pl}</div>
    ${P||SWAP?"":`<div class="row"><button class="btn sm" id="sw">${t("swap_btn")}</button></div>
-   <div class="sectionh">${t("bench")} <small>${t("subs_used",L.subs,SPORT.maxSubs)}</small></div><div class="bench">${bench||`<span class="hint">${t("no_bench")}</span>`}</div>${recCard("clock")}`}`;
+   <div class="sectionh">${t("bench")} <small>${t("subs_used",L.subs,SPORT.maxSubs)}</small></div><div class="bench">${bench||`<span class="hint">${t("no_bench")}</span>`}</div>${recCard(byVideo()?"video":"clock")}`}`;
   V.querySelectorAll("[data-side]").forEach(b=>b.onclick=()=>{S.side=b.dataset.side;persist();renderMatch()});
   V.querySelectorAll("[data-ev]").forEach(b=>b.onclick=()=>startEvent(b.dataset.ev));
-  V.querySelectorAll("[data-lm]").forEach(b=>b.onclick=()=>proStart(b.dataset.lm,S.side,"live"));
+  V.querySelectorAll("[data-lm]").forEach(b=>b.onclick=()=>proStart(b.dataset.lm,S.side,byVideo()?"video":"live"));
   V.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>chooseZone(+b.dataset.z));
   V.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>choosePlayer(b.dataset.p,+b.dataset.k));
   const on=(id,f)=>{const el=$(id);if(el)el.onclick=f};
@@ -674,7 +683,9 @@ function renderMatch(){const V=$("#view");
   on("#cx",cancelEvent);on("#np2",noPlayer);
   on("#sw",()=>{SWAP=true;SEL=null;renderMatch()});on("#sd",()=>{SWAP=false;SEL=null;renderMatch()});
   on("#rp",()=>{S.perm[side]=[];SEL=null;persist();renderMatch()});
-  if(!P&&!SWAP)bindRec("clock");
+  if(!P&&!SWAP)bindRec(byVideo()?"video":"clock");
+  V.querySelectorAll("[data-ls]").forEach(b=>b.onclick=()=>{S.logSrc=b.dataset.ls;persist();render()});
+  const lg=$("#lsgo");if(lg)lg.onclick=()=>{S.vsec="src";setTab("video")};
   const pm=$("#pm");if(pm)pm.onchange=()=>{const m=parseMin(pm.value);if(!m){toast(t("bad_minute"));pm.value=minStr(P.min,P.add);return}P.min=m.min;P.add=m.add;P.s=(m.min-1+m.add)*60}}
 
 function sortedEvents(){const o=Object.fromEntries(SPORT.periods.map((p,i)=>[p.id,i]));
@@ -880,7 +891,7 @@ function playClip(id){const e=S.events.find(x=>x.id===id),p=e?null:S.pro.find(x=
   VCUR=id;VSTOP=r[1];VP.seek(r[0]);VP.play();rerenderV()}
 function next(){if(VQ.length)playClip(VQ.shift());else stopClip()}
 function stopClip(){VQ=[];VSTOP=null;if(VCUR){VCUR=null;if(VP)VP.pause();rerenderV()}}
-setInterval(()=>{if(!VP||(S.tab!=="video"&&S.tab!=="pro"))return;const x=VP.get();$("#vtime").textContent=fmtT(x);
+setInterval(()=>{if(!VP||(S.tab!=="video"&&S.tab!=="pro"&&!byVideo()))return;const x=VP.get();$("#vtime").textContent=fmtT(x);
   const m=minuteAtVT(x);$("#vmin").innerHTML=m?`<b>${perLabel(SPORT.periods[periodAtVT(x)].id)} · ${fmtMin(m.min,m.add)}</b>`:esc(t("v_nosync"));
   if(VSTOP!=null&&x>=VSTOP){VSTOP=null;next()}},250);
 
@@ -998,13 +1009,13 @@ function cAdj(b){const id=b.dataset.e,d=+b.dataset.d,k=b.dataset.cadj,e=S.events
   if(e){if(k==="start")e.vpre=Math.max(0,clipPre(e)-d);else e.vpost=Math.max(-50,clipPost(e)+d)}
   else{const p=S.pro.find(x=>x.id===id);if(!p)return;if(k==="start")p.vpre=Math.max(0,proPre(p)-d);else p.vpost=Math.max(-50,proPost(p)+d)}
   persist();playClip(id)}
-const VSECS=[["mark","v_sec_mark"],["players","v_sec_players"],["tac","v_sec_tac"],["src","v_sec_src"]];
+const VSECS=[["players","v_sec_players"],["tac","v_sec_tac"],["src","v_sec_src"]];
 const vNav=()=>`<div class="seg vnav">${VSECS.map(([k,l])=>`<button data-vsec="${k}" class="${(S.vsec||"mark")===k?"sel":""}">${t(l)}</button>`).join("")}</div>`;
 function bindVNav(){document.querySelectorAll("[data-vsec]").forEach(b=>b.onclick=()=>{S.vsec=b.dataset.vsec;persist();renderVideo()})}
 function tasteCard(){return`<div class="card c-tag taste"><h3>${t("taste_t")}</h3><p>${t("taste_d")}</p><ul>${["taste_1","taste_2","taste_3","taste_4"].map(k=>`<li>${t(k)}</li>`).join("")}</ul>
   <button class="btn primary block" id="goplan">${t("taste_btn")}</button><p class="hint">${t("taste_note")}</p></div>`}
 function renderVideo(){const V=$("#view"),Vd=S.video,full=isFull();
-  if(full&&!S.vsec)S.vsec=Vd.src?"mark":"src";
+  if(full&&(!S.vsec||S.vsec==="mark"))S.vsec=Vd.src?"players":"src";
   const sec=full?S.vsec:"taste";
   if(sec==="tac"){renderPro(vNav());bindVNav();return}
   V.classList.add("secd");
@@ -1022,9 +1033,9 @@ function renderVideo(){const V=$("#view"),Vd=S.video,full=isFull();
   const lib=playerLib();
   const libc=`<div class="card c-lib"><h3>${t("lib")}</h3>${lib.length?`<div class="libg">${lib.map(x=>`<button class="libb" data-lib="${x.team}|${esc(x.no)}" style="--tc:${S.teams[x.team].color}"><b>#${esc(x.no)}</b> ${esc(pname(x.team,x.no))}<span>${x.ids.length}</span></button>`).join("")}</div><p class="hint">${t("lib_hint")}</p>`:`<p class="hint">${t("lib_empty")}</p>`}</div>`;
   const C=clipsCard(!full);
-  const left=full?vNav()+({mark:mark+recCard("video"),players:libc,src:sync+src}[sec]||""):tasteCard()+sync+src;
+  const left=full?vNav()+({players:libc,src:sync+src}[sec]||""):tasteCard()+sync+src;
   V.innerHTML=`<div class="vleft">${left}</div><div class="vright">${C.html}</div>`;
-  if(full){bindVNav();if(sec==="mark")bindRec("video")}
+  if(full)bindVNav();
   const on=(id,f)=>{const el=$(id);if(el)el.onclick=f};
   V.querySelectorAll("[data-lib]").forEach(b=>b.onclick=()=>{const[tm,no]=b.dataset.lib.split("|");const x=lib.find(y=>y.team===tm&&y.no===no);if(x)libSheet(tm,no,x.ids)});
   on("#vgo",()=>{const r=parseVideo($("#vurl").value);if(!r)return toast(t("v_bad"));setSource({...r,file:null})});
@@ -1041,7 +1052,7 @@ function renderVideo(){const V=$("#view"),Vd=S.video,full=isFull();
   V.querySelectorAll("[data-play]").forEach(b=>b.onclick=()=>{VQ=[];playClip(b.dataset.play)});
   V.querySelectorAll("[data-cadj]").forEach(b=>b.onclick=()=>cAdj(b));
   V.querySelectorAll("[data-ue]").forEach(b=>b.onclick=()=>{const id=b.dataset.ue;if(S.events.some(e=>e.id===id))eventSheet(id);else proEdit(id)});
-  on("#goplan",()=>{S.plan="video";S.vsec="mark";persist();render()});
+  on("#goplan",()=>{S.plan="video";S.vsec="players";persist();render()});
   on("#vdemo",askDemo);
   on("#vall",()=>{const ids=C.list.map(x=>x.id);VQ=ids.slice(1);playClip(ids[0])});on("#vstop",stopClip)}
 
@@ -1052,7 +1063,7 @@ const PT={ro:{moments:"Marchează momentul",team:"Echipa analizată",zone_hint:"
   hint:"Apasă momentul în timp ce rulează video-ul. Toate rândurile sunt opționale: poți salva din prima și completa detaliile mai târziu, atingând clipul.",
   outcome:"Rezultat",players:"Jucători implicați",note:"Notă",save:"Salvează",cancel:"Renunță",del:"Șterge",clips:"Clipuri analiză",
   all_m:"Toate momentele",all_o:"Toate rezultatele",all_t:"Ambele echipe",all_p:"Toți jucătorii",summary:"Rezumat",
-  none:"Nimic marcat încă. Marchezi momentele din Video → Marcare sau, live, din ecranul Meci (nivelul 4).",clear:"Șterge filtrele",
+  none:"Nimic marcat încă. Momentele se marchează pe ecranul Meci (nivelul 4), live sau după video.",clear:"Șterge filtrele",
   regain:"recuperare după {0} s",autopause:"Oprește video-ul cât completez",csv:"CSV analiză tactică",
   csv_hint:"Un rând pe clip, cu o coloană pentru fiecare descriptor; codurile sunt în engleză, ca să meargă în orice tabel.",
   tap:"Atinge o valoare ca s-o adaugi la filtre. Filtrele se combină (ex. recuperare sus + pasă verticală + șut).",
@@ -1062,7 +1073,7 @@ const PT={ro:{moments:"Marchează momentul",team:"Echipa analizată",zone_hint:"
   hint:"Tap the moment while the video plays. Every row is optional: save straight away and fill in the details later by tapping the clip.",
   outcome:"Outcome",players:"Players involved",note:"Note",save:"Save",cancel:"Cancel",del:"Delete",clips:"Analysis clips",
   all_m:"All moments",all_o:"All outcomes",all_t:"Both teams",all_p:"All players",summary:"Summary",
-  none:"Nothing tagged yet. Tag moments from Video → Tagging or, live, from the Match screen (level 4).",clear:"Clear filters",
+  none:"Nothing tagged yet. Moments are tagged on the Match screen (level 4), live or from the video.",clear:"Clear filters",
   regain:"regained after {0} s",autopause:"Pause the video while I fill in",csv:"Tactical analysis CSV",
   csv_hint:"One row per clip, one column per descriptor; codes are in English so they work in any spreadsheet.",
   tap:"Tap a value to add it to the filters. Filters combine (e.g. high regain + vertical pass + shot).",
@@ -1257,6 +1268,7 @@ function guideSections(){return[
    <p>${G("Pe <b>Meci</b> apeși <b>Start</b> la fluier. Când se întâmplă ceva, apeși <b>evenimentul</b> (Gol, Galben, Șut…) și apoi <b>jucătorul</b> pe teren. Minutul se pune singur.","On <b>Match</b> tap <b>Start</b> at the whistle. When something happens, tap the <b>event</b> (Goal, Yellow, Shot…) then the <b>player</b> on the pitch. The minute is filled in for you.")}</p>
    ${GIMG("match",G("Ecranul Meci","The Match screen"))}
    <ul><li>${G("Schimbi echipa din cele două butoane de deasupra terenului.","Switch team with the two buttons above the pitch.")}</li>
+   <li>${G("<b>Notezi după meci, la video?</b> Sus alegi <b>▶ După video</b>: apare filmarea deasupra terenului și minutul se ia din video. Totul se notează tot aici, pe Meci; tabul Video doar arată și sortează clipurile.","<b>Logging after the match, from the video?</b> At the top choose <b>▶ From video</b>: the footage appears above the pitch and the minute comes from the video. Everything is still logged here on Match; the Video tab only shows and sorts the clips.")}</li>
    <li>${G("Ai greșit? „Anulează ultimul”, sau corectezi oricând în <b>Jurnal</b>.","Made a mistake? “Undo last”, or fix it any time in the <b>Log</b>.")}</li></ul>
    <h4>${G("Faze fixe","Set pieces")}</h4>
    <p>${G("Butonul <b>Fază fixă</b>: alegi corner, lovitură liberă sau aruncare și dacă e <b>a noastră</b> (pentru) sau <b>a lor</b> (împotrivă). Așa le ai și pe ale adversarului.","The <b>Set piece</b> button: choose corner, free kick or throw-in and whether it's <b>ours</b> (for) or <b>theirs</b> (against). That way you also have the opponent's.")}</p>
@@ -1542,7 +1554,7 @@ function recRender(){if(S.tab==="match"&&!P&&!SWAP)renderMatch();else if(S.tab==
 function setTab(x){if(x!=="match"){P=null;SWAP=false;SEL=null}S.tab=x;persist();render();window.scrollTo(0,0)}
 function render(){if(S.tab==="pro"){S.tab="video";S.vsec="tac"}if(!S.plan)S.plan="video";$("#view").classList.remove("secd");document.documentElement.lang=S.lang;renderBoard();
   document.querySelectorAll("nav.tabs button").forEach(b=>{b.textContent=t("tab_"+b.dataset.tab);b.setAttribute("aria-current",b.dataset.tab===S.tab?"page":"false")});
-  const vt=S.tab==="video"||S.tab==="pro";$("#vbox").hidden=!vt;document.body.classList.toggle("tv",vt);$("#view").classList.toggle("vgrid",vt);
+  const vt=S.tab==="video"||S.tab==="pro";$("#vbox").hidden=!(vt||byVideo());document.body.classList.toggle("tv",vt);$("#view").classList.toggle("vgrid",vt);
   ({match:renderMatch,video:renderVideo,pro:renderPro,guide:renderGuide,log:renderLog,setup:renderSetup,config:renderConfig,export:renderExport}[S.tab]||renderSetup)()}
 document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 setInterval(()=>{if(!S.clock.running)return;const c=$("#clk");if(c)c.textContent=clockText();const p=$("#per");const m=nowMinute();
