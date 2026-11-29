@@ -856,6 +856,8 @@ setInterval(()=>{if(!VP||(S.tab!=="video"&&S.tab!=="pro"))return;const x=VP.get(
   if(VSTOP!=null&&x>=VSTOP){VSTOP=null;next()}},250);
 
 const DEMO_URL="https://www.youtube.com/live/yYHIiorQ7j4";
+const DEMO_AI=[[587,0,"Intercepted_Loss","pasă înainte interceptată · stânga · high"],[907,2,"Dispossessed","deposedat la ieșirea din apărare · centru · high"],
+  [1577,4,"Intercepted_Loss","pasă greșită interceptată · dreapta · high"],[2051,2,"Intercepted_Loss","pasă / degajare interceptată · centru · high"]];
 /* CS Drobeta – CSM Târgu Jiu 4-2. [event, team, shirt no., minute, extra] — filled in from the official match sheet */
 const DEMO_HOME=`1 Ibinceanu-Nistor Mario
 23 Dragu Denis
@@ -909,7 +911,11 @@ function loadDemo(){const N=["Popescu","Ionescu","Stan","Dumitru","Matei","Const
   S.perm={home:[],away:[]};S.info={...S.info,competition:S.lang==="ro"?"Meci de test":"Test match"};S.clock={p:0,running:false,acc:0,since:0};S.side="home";P=null;
   const ev=(tp,team,pid,min,x={})=>({t:tp,team,pid,min,add:x.add||0,s:(min-1+(x.add||0))*60+30,zone:null,inc:false,period:periodOfMin(min),id:"demo"+min+tp+Math.random().toString(36).slice(2,6),vt:null,...x});
   S.events=DEMO_EVENTS.map(a=>ev(...a));S.pro=[];
-  S.video={...parseVideo(DEMO_URL),file:null,k:{R1:839,R2:4672}};VF={team:"",ev:"",pid:""};
+  S.video={...parseVideo(DEMO_URL),file:null,k:{R1:839,R2:4672}};
+  /* temporary: what Gemini (AI Studio) found for "Drobeta loses the ball in its own half", to check against the video */
+  S.pro=DEMO_AI.map(([vt,lane,cause,note],i)=>{const m=minuteAtVT(vt),pi=periodAtVT(vt);
+    return{id:"ai"+i,m:"att_def",team:"home",vt,s:m?m.s:null,period:pi!=null?SPORT.periods[pi].id:null,min:m?m.min:null,add:m?m.add:0,
+      zone:1+lane,d:cause?{loss_cause:cause}:{},out:null,pl:[],note:"Gemini (test): "+note,vpre:15,vpost:15}});VF={team:"",ev:"",pid:""};
   persist();closeSheet();stopClip();mountVideo();S.tab="video";render();window.scrollTo(0,0);toast(t("demo_ok"))}
 function askDemo(){if(!S.events.length)return loadDemo();
   openSheet(`<h2>${t("demo_q")}</h2><p>${t("demo_desc")}</p><div class="grid2"><button class="btn" data-x="close">${t("cancel")}</button><button class="btn primary" data-x="ok">${t("demo_btn")}</button></div>`,{ok:loadDemo})}
