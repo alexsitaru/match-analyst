@@ -187,7 +187,15 @@ nav.tabs button[aria-current="page"]{color:var(--ink);box-shadow:inset 0 3px 0 v
 #vbox{margin:12px 0 0}
 #vbox[hidden]{display:none}
 .vframe{position:relative;aspect-ratio:16/9;background:#000;border-radius:10px;overflow:hidden}
-.vframe>video,.vframe>iframe,.vframe>div{position:absolute;inset:0;width:100%;height:100%;border:0}
+.vframe>div,#vplayer>video,#vplayer>iframe,#vplayer>div{position:absolute;inset:0;width:100%;height:100%;border:0}
+#dcan{position:absolute;inset:0;width:100%;height:100%;z-index:4;pointer-events:none;touch-action:none}#dcan.on{pointer-events:auto;cursor:crosshair}
+#dbar{margin-top:8px;display:grid;gap:8px}#dbar[hidden]{display:none}
+.dtools{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.dtools button{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 2px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:500 12px var(--body);cursor:pointer;min-width:0}
+.dtools button b{font-size:18px;line-height:1.1}.dtools button.sel{border-color:var(--accent);box-shadow:inset 0 0 0 2px var(--accent)}
+.drow{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.drow .btn{flex:1}.drow .btn.sm{flex:0 0 auto}
+.dcols{display:flex;gap:6px;flex:1}.dcols button{width:34px;height:34px;border-radius:50%;border:2px solid var(--line);cursor:pointer}.dcols button.sel{border:3px solid var(--ink)}
+.dshow{font:600 14px var(--body);color:var(--muted)}
 .vframe .fb-video,.vframe .fb-video span,.vframe .fb-video iframe{width:100%!important;height:100%!important}
 .vmsg{position:absolute;inset:0;display:grid;place-items:center;color:#fff;text-align:center;padding:16px;font-size:14px;background:#111}
 .vnow{display:flex;justify-content:space-between;align-items:center;font:600 15px var(--cond);color:var(--muted);margin-top:6px;gap:8px}
@@ -231,7 +239,7 @@ nav.tabs button[aria-current="page"]{color:var(--ink);box-shadow:inset 0 3px 0 v
   body.tv .board{grid-area:board}
   body.tv #vbox{grid-area:vbox}
   body.tv .vframe{width:min(100%,calc((100vh - 400px)*16/9));min-width:min(100%,480px);margin:0 auto}
-  body.tv .vnow{width:min(100%,calc((100vh - 400px)*16/9));min-width:min(100%,480px);margin-left:auto;margin-right:auto}
+  body.tv .vnow,body.tv #dbar{width:min(100%,calc((100vh - 400px)*16/9));min-width:min(100%,480px);margin-left:auto;margin-right:auto}
   body.tv #view{display:contents}
   body.tv #view .vleft{display:block;grid-area:left}
   body.tv #view .vright{display:block;grid-area:right;position:sticky;top:118px;max-height:calc(100vh - 190px);overflow:auto;margin-top:12px;border-radius:12px}
@@ -301,8 +309,8 @@ nav.tabs button[aria-current="page"]{color:var(--ink);box-shadow:inset 0 3px 0 v
 <div id="home" hidden></div>
 <div class="wrap">
   <header class="board" id="board"></header>
-  <section id="vbox" hidden><div class="vframe" id="vplayer"><div class="vmsg" id="vmsg"></div></div>
-    <div class="vnow"><span id="vtime">0:00</span><span id="vmin"></span></div></section>
+  <section id="vbox" hidden><div class="vframe"><div id="vplayer"><div class="vmsg" id="vmsg"></div></div><canvas id="dcan"></canvas></div>
+    <div class="vnow"><span id="vtime">0:00</span><button class="btn sm" id="vdraw" hidden></button><span id="vmin"></span></div><div id="dbar" hidden></div></section>
   <main id="view"></main>
 </div>
 <nav class="tabs"><div>
@@ -328,7 +336,7 @@ ro:{tab_match:"Meci",tab_video:"Video",tab_pro:"Tactică",tab_guide:"Ghid",
  v_media_err:"Video-ul nu poate fi redat. Verifică linkul sau formatul (recomandat MP4).",
  v_reopen:"Redeschide fișierul „{0}” ca să vezi clipurile.",v_none:"Încarcă un video ca să legi evenimentele de clipuri.",v_loading:"Se încarcă playerul…",
  v_sync:"Sincronizare",v_sync_hint:"Oprește video-ul la fluierul de start al reprizei și apasă „Aici”, sau scrie ora direct (ex. 1:17:52). Butoanele −3m … +3m mută startul și sar în video, ca să verifici. Evenimentele notate live se aliniază automat.",
- v_here:"Aici",v_kph:"ex. 1:17:52",v_kbad:"Scrie ora așa: 1:17:52 sau 13:59.",v_notset:"nesetat",v_shift:"Mută toate marcajele",
+ v_here:"Aici",v_draw:"✏️ Desenează",d_go:"Continuă",d_edit:"Modifică",d_save:"Salvează desenul",d_clear:"Șterge tot",d_saved:"Desen salvat. Apare singur când video-ul trece pe aici.",d_text:"Scrie textul",d_list:"Desene",d_show:"Desen la {0}",d_empty:"Niciun desen încă. Oprește video-ul la o fază și apasă „✏️ Desenează”.",dt_arrow:"Pasă",dt_run:"Alergare",dt_line:"Linie",dt_circle:"Jucător",dt_zone:"Zonă",dt_text:"Text",v_kph:"ex. 1:17:52",v_kbad:"Scrie ora așa: 1:17:52 sau 13:59.",v_notset:"nesetat",v_shift:"Mută toate marcajele",
  v_need_sync:"Setează mai întâi startul Reprizei 1 (Sincronizare), apoi marchează.",v_need_k:"Setează startul pentru {0} ca să vezi clipul.",v_noplayer:"Încarcă mai întâi un video.",
  v_tag:"Marchează pe video",v_tag_hint:"Apasă evenimentul în timp ce rulează video-ul. Momentul se ia de la apăsare, apoi alegi jucătorul.",
  v_pick:"Alege jucătorul",v_clips:"Clipuri",v_all_teams:"Ambele echipe",v_all_ev:"Toate fazele",v_all_pl:"Toți jucătorii",
@@ -398,7 +406,7 @@ en:{tab_match:"Match",tab_video:"Video",tab_pro:"Tactics",tab_guide:"Guide",
  v_media_err:"The video cannot be played. Check the link or the format (MP4 recommended).",
  v_reopen:"Reopen the file \u201c{0}\u201d to see the clips.",v_none:"Load a video to link events to clips.",v_loading:"Loading the player…",
  v_sync:"Sync",v_sync_hint:"Pause the video at the kick-off whistle of the half and tap \u201cHere\u201d, or type the time directly (e.g. 1:17:52). The −3m … +3m buttons move the start and jump the video there so you can check. Events logged live line up automatically.",
- v_here:"Here",v_kph:"e.g. 1:17:52",v_kbad:"Type the time like 1:17:52 or 13:59.",v_notset:"not set",v_shift:"Shift all marks",
+ v_here:"Here",v_draw:"✏️ Draw",d_go:"Continue",d_edit:"Edit",d_save:"Save drawing",d_clear:"Clear",d_saved:"Drawing saved. It shows up by itself when the video passes here.",d_text:"Type the text",d_list:"Drawings",d_show:"Drawing at {0}",d_empty:"No drawings yet. Pause the video on an action and tap “✏️ Draw”.",dt_arrow:"Pass",dt_run:"Run",dt_line:"Line",dt_circle:"Player",dt_zone:"Zone",dt_text:"Text",v_kph:"e.g. 1:17:52",v_kbad:"Type the time like 1:17:52 or 13:59.",v_notset:"not set",v_shift:"Shift all marks",
  v_need_sync:"Set the 1st half kick-off first (Sync), then tag.",v_need_k:"Set the kick-off for {0} to see this clip.",v_noplayer:"Load a video first.",
  v_tag:"Tag on video",v_tag_hint:"Tap the event while the video plays. The moment is taken from the tap, then you pick the player.",
  v_pick:"Pick the player",v_clips:"Clips",v_all_teams:"Both teams",v_all_ev:"All events",v_all_pl:"All players",
@@ -800,7 +808,7 @@ function renderSetup(){const I=S.info;
   $("#go").onclick=()=>{if(validate("home")&validate("away"))setTab("match")};
   $("#reset").onclick=()=>openSheet(`<h2>${t("new_q")}</h2><p>${t("new_desc")}</p>
    <div class="grid2"><button class="btn" data-x="close">${t("cancel")}</button><button class="btn danger" data-x="ok">${t("delete_match")}</button></div>`,
-   {ok:()=>{S.events=[];S.pro=[];S.clock={p:0,running:false,acc:0,since:0};P=null;persist();closeSheet();render();toast(t("new_ready"))}});
+   {ok:()=>{S.events=[];S.pro=[];S.draws=[];S.clock={p:0,running:false,acc:0,since:0};P=null;persist();closeSheet();render();toast(t("new_ready"))}});
   validate("home");validate("away")}
 function validate(side){const{players,errs}=parsePlayers(S.teams[side].text);
   if(players.length<SPORT.starters)errs.push(t("err_count",players.length,SPORT.starters));
@@ -929,7 +937,7 @@ function mountVideo(){const V=S.video;VP=null;
   else if(V.src==="file"){if(VFILE)VP=html5(URL.createObjectURL(VFILE));else vmsg(t("v_reopen",V.file?V.file.name:""))}
   else vmsg(t("v_none"))}
 function setSource(next){const V=S.video;const same=V.src===next.src&&(next.src==="file"?V.file&&next.file&&V.file.name===next.file.name&&V.file.size===next.file.size:V.url===next.url);
-  if(!same&&Object.keys(V.k).length){V.k={};S.events.forEach(e=>{delete e.vt});toast(t("v_changed"))}
+  if(!same&&(Object.keys(V.k).length||draws().length)){V.k={};S.draws=[];S.events.forEach(e=>{delete e.vt});toast(t("v_changed"))}
   S.video={...next,k:V.k};persist();stopClip();mountVideo();renderVideo()}
 /* video time ↔ match time */
 function eventVT(e){if(e.vt!=null)return e.vt;const k=S.video.k[e.period];if(k==null)return null;const p=SPORT.periods.find(p=>p.id===e.period);return k+(e.s-p.start*60)}
@@ -951,12 +959,12 @@ function vClips(){return sortedEvents().filter(e=>(!VF.team||e.team===VF.team)&&
 const rerenderV=()=>{if(S.tab==="video")renderVideo()};
 function playClip(id){const e=S.events.find(x=>x.id===id),p=e?null:S.pro.find(x=>x.id===id);if(!e&&!p)return;if(!VP)return toast(t("v_noplayer"));
   const r=e?clipRange(e):proRange(p);if(!r){toast(e?t("v_need_k",perLabel(e.period)):tp("sync_note"));return next()}
-  VCUR=id;VSTOP=r[1];VP.seek(r[0]);VP.play();rerenderV()}
+  if(DM){DM=null;dBar();dPaint()}DLAST=null;VCUR=id;VSTOP=r[1];VP.seek(r[0]);VP.play();rerenderV()}
 function next(){if(VQ.length)playClip(VQ.shift());else stopClip()}
 function stopClip(){VQ=[];VSTOP=null;if(VCUR){VCUR=null;if(VP)VP.pause();rerenderV()}}
 setInterval(()=>{if(!VP||(S.tab!=="video"&&S.tab!=="pro"&&!byVideo()))return;const x=VP.get();$("#vtime").textContent=fmtT(x);
   const m=minuteAtVT(x);$("#vmin").innerHTML=m?`<b>${perLabel(SPORT.periods[periodAtVT(x)].id)} · ${fmtMin(m.min,m.add)}</b>`:esc(t("v_nosync"));
-  if(VSTOP!=null&&x>=VSTOP){VSTOP=null;next()}},250);
+  dTick(x);if(DM)return;if(VSTOP!=null&&x>=VSTOP){VSTOP=null;next()}},250);
 
 const DEMO_URL="https://www.youtube.com/live/yYHIiorQ7j4";
 /* CS Drobeta – CSM Târgu Jiu 4-2. [event, team, shirt no., minute, extra] — filled in from the official match sheet */
@@ -1011,7 +1019,7 @@ function loadDemo(){const N=["Popescu","Ionescu","Stan","Dumitru","Matei","Const
   S.teams.away={name:"CSM Târgu Jiu",color:"#C8102E",coach:"",formation:"3-5-2",text:DEMO_AWAY};
   S.perm={home:[],away:[]};S.info={...S.info,competition:S.lang==="ro"?"Meci de test":"Test match"};S.clock={p:0,running:false,acc:0,since:0};S.side="home";P=null;
   const ev=(tp,team,pid,min,x={})=>({t:tp,team,pid,min,add:x.add||0,s:(min-1+(x.add||0))*60+30,zone:null,inc:false,period:periodOfMin(min),id:"demo"+min+tp+Math.random().toString(36).slice(2,6),vt:null,...x});
-  S.events=DEMO_EVENTS.map(a=>ev(...a));S.pro=[];
+  S.events=DEMO_EVENTS.map(a=>ev(...a));S.pro=[];S.draws=[];
   S.video={...parseVideo(DEMO_URL),file:null,k:{R1:839,R2:4672}};
   S.pro=[];VF={team:"",ev:"",pid:""};
   persist();closeSheet();stopClip();mountVideo();S.tab="video";render();window.scrollTo(0,0);toast(t("demo_ok"))}
@@ -1096,7 +1104,7 @@ function adjBox(id,pre,post,r){return`<div class="adjbox"><div class="hint">${es
 function uRow(x){const e=x.k==="e"?S.events.find(y=>y.id===x.id):null,p=e?null:S.pro.find(y=>y.id===x.id),cur=VCUR===x.id,r=x.r;
   const color=e?S.teams[e.team].color:MOMBY[p.m].color,min=e?fmtMin(e.min,e.add):(p.min!=null?fmtMin(p.min,p.add):"–");
   return`<li class="${cur?"cur":""}"><div class="r"><span class="m">${esc(min)}</span><button class="pinfo" data-ue="${x.id}"><span class="t"><i class="stripe" style="background:${color}"></i>${esc(x.label.replace(/^[^·]*· /,""))}${p?" · "+esc(S.teams[p.team].name):""}</span>
-   ${x.det?`<br><span class="d">${esc(x.det)}</span>`:""}<br><span class="d">${r?"▶ "+fmtT(r[0])+"–"+fmtT(r[1]):esc(t("v_nosync"))}</span></button>
+   ${x.det?`<br><span class="d">${esc(x.det)}</span>`:""}<br><span class="d">${r?"▶ "+fmtT(r[0])+"–"+fmtT(r[1]):esc(t("v_nosync"))}${r&&draws().some(d=>d.vt>=r[0]&&d.vt<=r[1])?" · ✏️":""}</span></button>
    <button class="play" data-play="${x.id}" aria-label="▶">▶</button></div>${cur&&r?adjBox(x.id,e?clipPre(e):proPre(p),e?clipPost(e):proPost(p),r):""}</li>`}
 function clipsCard(keyOnly){const all=uItems(keyOnly),list=all.filter(x=>(!VF.team||x.team===VF.team)&&(!VF.ev||x.type===VF.ev)&&(!VF.pid||x.pls.includes(VF.pid)));
   const types=[...new Set(all.map(x=>x.type))],plset=new Set(all.flatMap(x=>x.pls)),pls=[];
@@ -1140,7 +1148,7 @@ function renderVideo(){const V=$("#view"),Vd=S.video,full=isFull();
    ${lib.length?`<div class="libg">${lib.map(x=>`<button class="libb" data-lib="${x.team}|${esc(x.no)}" style="--tc:${S.teams[x.team].color}"><b>#${esc(x.no)}</b> ${esc(pname(x.team,x.no))}<span>${x.ids.length}</span></button>`).join("")}</div><p class="hint">${t("lib_hint")}</p>`:`<p class="hint">${t("lib_empty")}</p>`}</div>`;
   const C=clipsCard(!full);
   const left=full?vNav()+({players:libc,src:sync+src}[sec]||""):tasteCard()+sync+src;
-  V.innerHTML=`<div class="vleft">${left}</div><div class="vright">${C.html}</div>`;
+  V.innerHTML=`<div class="vleft">${left}</div><div class="vright">${C.html}${full?drawsCard():""}</div>`;
   if(full)bindVNav();
   const on=(id,f)=>{const el=$(id);if(el)el.onclick=f};
   V.querySelectorAll("[data-libt]").forEach(b=>b.onclick=()=>{S.libTeam=b.dataset.libt;persist();renderVideo()});
@@ -1164,8 +1172,62 @@ function renderVideo(){const V=$("#view"),Vd=S.video,full=isFull();
   V.querySelectorAll("[data-ue]").forEach(b=>b.onclick=()=>{const id=b.dataset.ue;if(S.events.some(e=>e.id===id))eventSheet(id);else proEdit(id)});
   on("#goplan",()=>{S.plan="video";S.vsec="players";persist();render()});
   on("#vdemo",askDemo);
-  on("#vall",()=>{const ids=C.list.map(x=>x.id);VQ=ids.slice(1);playClip(ids[0])});on("#vstop",stopClip)}
+  on("#vall",()=>{const ids=C.list.map(x=>x.id);VQ=ids.slice(1);playClip(ids[0])});on("#vstop",stopClip);
+  V.querySelectorAll("[data-dsh]").forEach(b=>b.onclick=()=>{const d=draws().find(x=>x.id===b.dataset.dsh);if(!d||!VP)return;stopClip();DSEEN.add(d.id);dShow(d);window.scrollTo({top:0,behavior:"smooth"})})}
 
+
+/* ================= Drawing on the video =================
+   Pause on an action, draw (pass, run, line, player ring, zone, text), save. The drawing is kept at that video second;
+   whenever the video passes it (a clip, "play all" or normal play) it pauses there and shows the drawing.
+   Points are stored as 0–1 of the frame, so they fit any screen size. */
+const DTOOLS=[["arrow","➜"],["run","⇢"],["line","―"],["circle","◯"],["zone","▭"],["text","T"]],DCOL=["#F2C230","#E5383B","#FFFFFF","#3A86FF"];
+let DM=null,DLAST=null,DSEEN=new Set();
+const draws=()=>S.draws||(S.draws=[]);
+function dPaint(){const c=$("#dcan");if(!c)return;const r=c.getBoundingClientRect(),dpr=devicePixelRatio||1;c.width=Math.max(1,Math.round(r.width*dpr));c.height=Math.max(1,Math.round(r.height*dpr));
+  const x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);c.classList.toggle("on",!!DM&&DM.mode==="edit");if(!DM)return;
+  (DM.cur?[...DM.sh,DM.cur]:DM.sh).forEach(sh=>dShape(x,c.width,c.height,sh))}
+function dShape(x,w,h,sh){const lw=Math.max(2,w*.006),P=q=>[q[0]*w,q[1]*h],a=P(sh.p[0]),b=P(sh.p[1]||sh.p[0]);
+  x.save();x.strokeStyle=x.fillStyle=sh.c;x.lineWidth=lw;x.lineCap="round";x.lineJoin="round";x.shadowColor="rgba(0,0,0,.65)";x.shadowBlur=lw;
+  if(sh.k==="arrow"||sh.k==="run"||sh.k==="line"){if(sh.k==="run")x.setLineDash([lw*2.4,lw*2]);x.beginPath();x.moveTo(a[0],a[1]);x.lineTo(b[0],b[1]);x.stroke();x.setLineDash([]);
+    if(sh.k!=="line"){const an=Math.atan2(b[1]-a[1],b[0]-a[0]),L=lw*4.5;x.beginPath();x.moveTo(b[0],b[1]);x.lineTo(b[0]-L*Math.cos(an-.45),b[1]-L*Math.sin(an-.45));x.lineTo(b[0]-L*Math.cos(an+.45),b[1]-L*Math.sin(an+.45));x.closePath();x.fill()}}
+  else if(sh.k==="circle"){const rx=Math.max(Math.abs(b[0]-a[0]),Math.hypot(b[0]-a[0],b[1]-a[1]),lw*4);x.beginPath();x.ellipse(a[0],a[1],rx,rx*.4,0,0,Math.PI*2);x.stroke()}
+  else if(sh.k==="zone"){const X=Math.min(a[0],b[0]),Y=Math.min(a[1],b[1]),W=Math.abs(b[0]-a[0]),H=Math.abs(b[1]-a[1]);x.globalAlpha=.28;x.fillRect(X,Y,W,H);x.globalAlpha=1;x.strokeRect(X,Y,W,H)}
+  else if(sh.k==="text"){x.font=`700 ${Math.round(w*.04)}px Barlow,Arial,sans-serif`;x.textBaseline="middle";x.shadowBlur=0;x.lineWidth=lw*1.4;x.strokeStyle="rgba(0,0,0,.8)";x.strokeText(sh.t,a[0],a[1]);x.fillText(sh.t,a[0],a[1])}
+  x.restore()}
+function dBar(){const B=$("#dbar");if(!B)return;if(!DM){B.hidden=true;B.innerHTML="";return}B.hidden=false;const on=(id,f)=>{const el=$(id);if(el)el.onclick=f};
+  if(DM.mode==="show"){B.innerHTML=`<div class="dshow">${esc(t("d_show",fmtT(DM.vt)))}</div><div class="drow"><button class="btn primary" id="dgo">▶ ${t("d_go")}</button><button class="btn" id="ded">✏️ ${t("d_edit")}</button><button class="btn danger" id="ddel">${t("delete")}</button></div>`;
+    on("#dgo",dContinue);on("#ded",()=>dEdit(draws().find(d=>d.id===DM.id)));on("#ddel",()=>{S.draws=draws().filter(d=>d.id!==DM.id);persist();dContinue()});return}
+  B.innerHTML=`<div class="dtools">${DTOOLS.map(([k,i])=>`<button data-dt="${k}" class="${DM.tool===k?"sel":""}"><b>${i}</b>${t("dt_"+k)}</button>`).join("")}</div>
+   <div class="drow"><span class="dcols">${DCOL.map(c=>`<button data-dc="${c}" class="${DM.col===c?"sel":""}" style="background:${c}" aria-label="${c}"></button>`).join("")}</span><button class="btn sm" id="dun" aria-label="undo">↶</button><button class="btn sm" id="dclr">${t("d_clear")}</button></div>
+   <div class="drow"><button class="btn primary" id="dok">${t("d_save")}</button><button class="btn" id="dno">${t("cancel")}</button></div>`;
+  B.querySelectorAll("[data-dt]").forEach(b=>b.onclick=()=>{DM.tool=b.dataset.dt;dBar()});
+  B.querySelectorAll("[data-dc]").forEach(b=>b.onclick=()=>{DM.col=b.dataset.dc;dBar()});
+  on("#dun",()=>{DM.sh.pop();dPaint()});on("#dclr",()=>{DM.sh=[];dPaint()});on("#dno",dClose);on("#dok",dSave)}
+function dEdit(d){if(!VP)return toast(t("v_noplayer"));try{VP.pause()}catch(e){}
+  const vt=d?d.vt:Math.round(VP.get()*10)/10;if(d)VP.seek(d.vt);
+  DM={mode:"edit",id:d?d.id:null,vt,sh:d?JSON.parse(JSON.stringify(d.sh)):[],tool:DM&&DM.tool||"arrow",col:DM&&DM.col||DCOL[0]};dBar();dPaint()}
+function dSave(){const L=draws(),i=L.findIndex(d=>d.id===DM.id);
+  if(DM.sh.length){const d={id:DM.id||"d"+Date.now().toString(36),vt:DM.vt,sh:DM.sh};if(i>-1)L[i]=d;else L.push(d);DSEEN.add(d.id);toast(t("d_saved"))}
+  else if(i>-1)L.splice(i,1);
+  L.sort((a,b)=>a.vt-b.vt);persist();dClose()}
+function dClose(){DM=null;dBar();dPaint();rerenderV()}
+function dShow(d){try{VP.pause();VP.seek(d.vt)}catch(e){}DM={mode:"show",id:d.id,vt:d.vt,sh:d.sh};dBar();dPaint()}
+function dContinue(){DM=null;dBar();dPaint();rerenderV();if(VP)VP.play()}
+function dText(q){openSheet(`<h2>${t("d_text")}</h2><input type="text" id="dtx" maxlength="40"><div class="row"><button class="btn primary" data-x="ok">OK</button><button class="btn" data-x="close">${t("cancel")}</button></div>`,
+  {ok:()=>{const v=$("#dtx").value.trim();closeSheet();if(v&&DM){DM.sh.push({k:"text",c:DM.col,p:[q],t:v});dPaint()}}});setTimeout(()=>{const i=$("#dtx");i&&i.focus()},50)}
+/* called by the video timer: pause on a drawing when the video passes it */
+function dTick(x){if(DM){DLAST=x;return}
+  if(DLAST==null||x<DLAST-.5||x-DLAST>3){DSEEN=new Set(draws().filter(d=>d.vt<=x).map(d=>d.id));DLAST=x;return}
+  const d=draws().find(d=>d.vt>DLAST&&d.vt<=x+.05&&!DSEEN.has(d.id));DLAST=x;if(d){DSEEN.add(d.id);dShow(d)}}
+function drawsCard(){const L=draws();return`<div class="card c-draws"><h3>${t("d_list")} <small style="font:500 14px var(--body);color:var(--muted)">${L.length}</small></h3>
+  ${L.length?`<ul class="clips">${L.map(d=>{const m=minuteAtVT(d.vt);return`<li><div class="r"><span class="m">${m?esc(fmtMin(m.min,m.add)):""}</span><button class="pinfo" data-dsh="${d.id}"><span class="t">✏️ ${fmtT(d.vt)}</span><br><span class="d">${d.sh.map(x=>t("dt_"+x.k)).filter((v,i,a)=>a.indexOf(v)===i).join(" · ")}</span></button><button class="play" data-dsh="${d.id}" aria-label="▶">▶</button></div></li>`}).join("")}</ul>`:`<p class="empty">${t("d_empty")}</p>`}</div>`}
+(()=>{const c=$("#dcan");if(!c)return;const pos=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height].map(v=>+Math.min(1,Math.max(0,v)).toFixed(4))};
+  c.addEventListener("pointerdown",e=>{if(!DM||DM.mode!=="edit")return;e.preventDefault();const q=pos(e);if(DM.tool==="text")return dText(q);
+    try{c.setPointerCapture(e.pointerId)}catch(_){}DM.cur={k:DM.tool,c:DM.col,p:[q,q]};dPaint()});
+  c.addEventListener("pointermove",e=>{if(!DM||!DM.cur)return;DM.cur.p[1]=pos(e);dPaint()});
+  const up=()=>{if(!DM||!DM.cur)return;const sh=DM.cur,[a,b]=sh.p;DM.cur=null;if(Math.hypot(a[0]-b[0],a[1]-b[1])>.012||sh.k==="circle")DM.sh.push(sh);dPaint()};
+  c.addEventListener("pointerup",up);c.addEventListener("pointercancel",up);addEventListener("resize",dPaint);
+  $("#vdraw").onclick=()=>dEdit(null)})();
 
 /* ================= Tactical analysis: 4 moments of the game + set pieces ================= */
 /* Each tag = one clip: moment (primary) + zone + descriptors + outcome + players. Codes stay English for CSV. */
@@ -1671,7 +1733,7 @@ function recRender(){if(S.tab==="match"&&!P&&!SWAP)renderMatch();else if(S.tab==
 function setTab(x){if(x!=="match"){P=null;SWAP=false;SEL=null}S.tab=x;persist();render();window.scrollTo(0,0)}
 function render(){if(S.tab==="pro"){S.tab="video";S.vsec="tac"}if(!S.plan)S.plan="video";$("#view").classList.remove("secd");document.documentElement.lang=S.lang;renderBoard();
   document.querySelectorAll("nav.tabs button").forEach(b=>{b.textContent=t("tab_"+b.dataset.tab);b.setAttribute("aria-current",b.dataset.tab===S.tab?"page":"false")});
-  const vt=S.tab==="video"||S.tab==="pro";$("#vbox").hidden=!(vt||byVideo());document.body.classList.toggle("tv",vt);$("#view").classList.toggle("vgrid",vt);
+  const vt=S.tab==="video"||S.tab==="pro";$("#vbox").hidden=!(vt||byVideo());const vd=$("#vdraw");vd.hidden=!(S.tab==="video"&&isFull()&&S.video.src);vd.textContent=t("v_draw");if(DM&&S.tab!=="video"){DM=null;dBar();dPaint()}document.body.classList.toggle("tv",vt);$("#view").classList.toggle("vgrid",vt);
   ({match:renderMatch,video:renderVideo,pro:renderPro,guide:renderGuide,log:renderLog,setup:renderSetup,config:renderConfig,export:renderExport}[S.tab]||renderSetup)()}
 document.querySelectorAll("nav.tabs button").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
 setInterval(()=>{if(!S.clock.running)return;const c=$("#clk");if(c)c.textContent=clockText();const p=$("#per");const m=nowMinute();
