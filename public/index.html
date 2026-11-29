@@ -330,7 +330,7 @@ ro:{tab_match:"Meci",tab_video:"Video",tab_pro:"Tactică",tab_guide:"Ghid",
  need_roster:"Adaugă cel puțin {0} jucători pentru fiecare echipă în ecranul Echipe.",go_setup:"Mergi la Echipe",fill_roster:"Completează lotul în Echipe.",
  step_sub:"Atinge jucătorul care iese.",step_zone:"Atinge zona de pe teren unde s-a petrecut faza.",step_player:"Atinge jucătorul. Cei din zonă sunt evidențiați.",
  later:"Completez după",no_player:"Fără jucător",cancel:"Renunță",attacks_up:"{0} atacă în sus ↑",
- swap_btn:"Schimbă pozițiile jucătorilor",swap_done:"Gata",swap_reset:"Pozițiile din formație",swap_hint:"Atinge doi jucători ca să le schimbi locurile.",swapped:"Schimbat: #{0} ↔ #{1}",
+ swap_btn:"Schimbă pozițiile jucătorilor",inst_t:"Instalează aplicația",inst_h:"O pui pe ecranul telefonului sau pe calculator, ca o aplicație obișnuită. Se deschide direct, pe tot ecranul, și notarea merge și fără internet.",inst_b:"Instalează",inst_done:"Aplicația a fost instalată.",inst_ios:"Pe iPhone / iPad, în <b>Safari</b>: apasă <b>Partajează</b> (pătratul cu săgeata în sus), apoi <b>Adaugă pe ecranul principal</b> → <b>Adaugă</b>.",inst_other:"Deschide pagina în <b>Chrome</b> sau <b>Edge</b>. Pe Android: meniul <b>⋮</b> → <b>Instalează aplicația</b> (sau „Adaugă pe ecranul de pornire”). Pe calculator: iconița de instalare din bara de adrese.",swap_done:"Gata",swap_reset:"Pozițiile din formație",swap_hint:"Atinge doi jucători ca să le schimbi locurile.",swapped:"Schimbat: #{0} ↔ #{1}",
  bench:"Rezerve",subs_used:"schimbări {0}/{1}",no_bench:"Nicio rezervă.",out:"(ieșit)",undo_last:"Anulează ultimul",undone:"Anulat: {0}",
  sent_off:"Jucătorul a fost eliminat.",pending_tag:"de completat",result:"Rezultat",body:"Partea corpului",none:"Fără",save:"Salvează",
  suggestion:"Sugestie: {0}, din {1}.",sub_out:"Iese {0}",who_in:"Cine intră? ({0})",subs_warn:"Echipa a folosit deja {0} schimbări (limita: {1}).",no_subs_left:"Nu mai sunt rezerve disponibile.",
@@ -394,7 +394,7 @@ en:{tab_match:"Match",tab_video:"Video",tab_pro:"Tactics",tab_guide:"Guide",
  need_roster:"Add at least {0} players for each team on the Teams screen.",go_setup:"Go to Teams",fill_roster:"Complete the squad on the Teams screen.",
  step_sub:"Tap the player coming off.",step_zone:"Tap the area of the pitch where it happened.",step_player:"Tap the player. Players in the zone are highlighted.",
  later:"Fill in later",no_player:"No player",cancel:"Cancel",attacks_up:"{0} attacking upwards ↑",
- swap_btn:"Swap player positions",swap_done:"Done",swap_reset:"Reset to formation",swap_hint:"Tap two players to swap their places.",swapped:"Swapped: #{0} ↔ #{1}",
+ swap_btn:"Swap player positions",inst_t:"Install the app",inst_h:"Put it on your phone screen or computer like a normal app. It opens straight away, full screen, and logging works offline too.",inst_b:"Install",inst_done:"The app has been installed.",inst_ios:"On iPhone / iPad, in <b>Safari</b>: tap <b>Share</b> (the square with the up arrow), then <b>Add to Home Screen</b> → <b>Add</b>.",inst_other:"Open the page in <b>Chrome</b> or <b>Edge</b>. On Android: the <b>⋮</b> menu → <b>Install app</b> (or “Add to Home screen”). On a computer: the install icon in the address bar.",swap_done:"Done",swap_reset:"Reset to formation",swap_hint:"Tap two players to swap their places.",swapped:"Swapped: #{0} ↔ #{1}",
  bench:"Substitutes",subs_used:"subs {0}/{1}",no_bench:"No substitutes.",out:"(off)",undo_last:"Undo last",undone:"Undone: {0}",
  sent_off:"This player has been sent off.",pending_tag:"to complete",result:"Outcome",body:"Body part",none:"None",save:"Save",
  suggestion:"Suggestion: {0}, from {1}.",sub_out:"Off: {0}",who_in:"Who comes on? ({0})",subs_warn:"The team has already made {0} substitutions (limit: {1}).",no_subs_left:"No substitutes available.",
@@ -712,9 +712,18 @@ function renderLog(){const PO=Object.fromEntries(SPORT.periods.map((p,i)=>[p.id,
   $("#view").querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>eventSheet(b.dataset.e));
   $("#view").querySelectorAll("[data-pe]").forEach(b=>b.onclick=()=>proEdit(b.dataset.pe))}
 
-function langCard(){return`<div class="card"><h3>${t("language")} / ${S.lang==="ro"?"Language":"Limbă"}</h3>
+/* install: Chrome/Edge/Android give a prompt; iPhone/iPad need Share → Add to Home Screen */
+let INSTALL=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();INSTALL=e;if(S&&S.tab==="setup")render()});
+window.addEventListener("appinstalled",()=>{INSTALL=null;toast(t("inst_done"));render()});
+const isApp=()=>{try{return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}catch(e){return false}};
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+function installCard(){if(isApp())return"";return`<div class="card"><h3>📲 ${t("inst_t")}</h3><p class="hint" style="margin-top:0">${t("inst_h")}</p>
+  <button class="btn primary block" id="inst">${t("inst_b")}</button></div>`}
+function installGo(){if(INSTALL){INSTALL.prompt();INSTALL.userChoice.finally(()=>{INSTALL=null;render()});return}
+  openSheet(`<h2>${t("inst_t")}</h2><p>${isIOS()?t("inst_ios"):t("inst_other")}</p><button class="btn block" style="margin-top:12px" data-x="close">${t("swap_done")}</button>`,{})}
+function langCard(){return`${installCard()}<div class="card"><h3>${t("language")} / ${S.lang==="ro"?"Language":"Limbă"}</h3>
   <div class="seg"><button data-lang="ro" class="${S.lang==="ro"?"sel":""}">Română</button><button data-lang="en" class="${S.lang==="en"?"sel":""}">English</button></div></div>`}
-function bindLang(){$("#view").querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>setLang(b.dataset.lang))}
+function bindLang(){$("#view").querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>setLang(b.dataset.lang));const i=$("#inst");if(i)i.onclick=installGo}
 function setLang(l){const prev=S.lang;S.lang=l;
   for(const side of["home","away"]){const d=DICT[prev][side+"_default"];if(S.teams[side].name===d)S.teams[side].name=DICT[l][side+"_default"]}
   document.documentElement.lang=l;persist();render()}
@@ -1366,7 +1375,7 @@ function guideSections(){return[
   {id:"faq",title:G("Întrebări frecvente","FAQ"),body:`
    <p><b>${G("Unde se salvează datele?","Where is my data saved?")}</b><br>${G("Pe telefonul sau calculatorul tău. Rămân și după ce închizi aplicația, dar nu trec singure pe alt dispozitiv. Exportă după fiecare meci.","On your phone or computer. They stay after you close the app but don't move to another device by themselves. Export after every match.")}</p>
    <p><b>${G("Merge fără internet?","Does it work offline?")}</b><br>${G("Notarea meciului da. Video-urile de pe YouTube/Facebook și citirea automată au nevoie de internet.","Logging the match does. YouTube/Facebook videos and the automatic reading need the internet.")}</p>
-   <p><b>${G("Cum o pun pe telefon ca aplicație?","How do I put it on my phone as an app?")}</b><br>${G("Android (Chrome): meniul ⋮ → „Adaugă pe ecranul de pornire”. iPhone (Safari): Partajează → „Adaugă pe ecranul principal”.","Android (Chrome): ⋮ menu → “Add to Home screen”. iPhone (Safari): Share → “Add to Home Screen”.")}</p>
+   <p><b>${G("Cum o pun pe telefon ca aplicație?","How do I put it on my phone as an app?")}</b><br>${G("Apeși <b>Instalează</b> sus pe ecranul Echipe (sau în Setări). Pe iPhone (Safari): Partajează → „Adaugă pe ecranul principal”.","Tap <b>Install</b> at the top of the Teams screen (or in Settings). On iPhone (Safari): Share → “Add to Home Screen”.")}</p>
    <p><b>${G("Video-ul de pe Facebook nu pornește.","The Facebook video won't play.")}</b><br>${G("Trebuie să fie public, pe o pagină publică.","It must be public, on a public page.")}</p>
    <p><b>${G("Unde e butonul Fault?","Where is the Foul button?")}</b><br>${G("Faultul se notează la <b>Faze fixe → Lovitură liberă</b>: câștigată (faultat jucătorul nostru) sau comisă (am făcut noi fault). Așa ai și faultul, și faza fixă, fără să notezi de două ori.","Fouls are logged under <b>Set pieces → Free kick</b>: won (our player was fouled) or conceded (we committed the foul). That gives you both the foul and the set piece without logging twice.")}</p>
    <p><b>${G("Pot să-mi fac butoanele mele?","Can I make my own buttons?")}</b><br>${G("Da: sub teren, <b>＋ Butoanele mele</b> (vezi „Butoanele tale” la pasul 2).","Yes: below the pitch, <b>＋ My buttons</b> (see “Your own buttons” in step 2).")}</p>
