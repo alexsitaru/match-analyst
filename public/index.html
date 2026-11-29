@@ -1031,13 +1031,16 @@ function renderVideo(){const V=$("#view"),Vd=S.video,full=isFull();
    ${Object.keys(Vd.k).length?`<div class="adj">${t("v_shift")}: <button class="btn sm" data-sh="-5">−5s</button><button class="btn sm" data-sh="-1">−1s</button><button class="btn sm" data-sh="1">+1s</button><button class="btn sm" data-sh="5">+5s</button></div>`:""}</div>`;
   const mark=`<div class="card c-tag"><h3>${t("v_tag")}</h3><div class="toggle" style="margin-top:0">${["home","away"].map(x=>`<button data-side="${x}" aria-pressed="${x===S.side}"><i class="swatch" style="background:${S.teams[x].color}"></i>${esc(S.teams[x].name)}</button>`).join("")}</div>
    ${markPanel("video")}<label class="tick" style="margin-top:8px!important"><input type="checkbox" id="ppause" ${S.proPause!==false?"checked":""}>${tp("autopause")}</label><p class="hint">${t("v_tag_hint")}</p></div>`;
-  const lib=playerLib();
-  const libc=`<div class="card c-lib"><h3>${t("lib")}</h3>${lib.length?`<div class="libg">${lib.map(x=>`<button class="libb" data-lib="${x.team}|${esc(x.no)}" style="--tc:${S.teams[x.team].color}"><b>#${esc(x.no)}</b> ${esc(pname(x.team,x.no))}<span>${x.ids.length}</span></button>`).join("")}</div><p class="hint">${t("lib_hint")}</p>`:`<p class="hint">${t("lib_empty")}</p>`}</div>`;
+  const libAll=playerLib(),lt=S.libTeam||"",lib=libAll.filter(x=>!lt||x.team===lt);
+  const libc=`<div class="card c-lib"><h3>${t("lib")}</h3>
+   <div class="seg" style="margin-bottom:10px">${[["",t("v_all_teams")],["home",S.teams.home.name],["away",S.teams.away.name]].map(([k,l])=>`<button data-libt="${k}" class="${lt===k?"sel":""}">${k?`<i class="swatch" style="background:${S.teams[k].color};margin-right:6px;display:inline-block;vertical-align:-1px"></i>`:""}${esc(l)} <small>(${libAll.filter(x=>!k||x.team===k).length})</small></button>`).join("")}</div>
+   ${lib.length?`<div class="libg">${lib.map(x=>`<button class="libb" data-lib="${x.team}|${esc(x.no)}" style="--tc:${S.teams[x.team].color}"><b>#${esc(x.no)}</b> ${esc(pname(x.team,x.no))}<span>${x.ids.length}</span></button>`).join("")}</div><p class="hint">${t("lib_hint")}</p>`:`<p class="hint">${t("lib_empty")}</p>`}</div>`;
   const C=clipsCard(!full);
   const left=full?vNav()+({players:libc,src:sync+src}[sec]||""):tasteCard()+sync+src;
   V.innerHTML=`<div class="vleft">${left}</div><div class="vright">${C.html}</div>`;
   if(full)bindVNav();
   const on=(id,f)=>{const el=$(id);if(el)el.onclick=f};
+  V.querySelectorAll("[data-libt]").forEach(b=>b.onclick=()=>{S.libTeam=b.dataset.libt;persist();renderVideo()});
   V.querySelectorAll("[data-lib]").forEach(b=>b.onclick=()=>{const[tm,no]=b.dataset.lib.split("|");const x=lib.find(y=>y.team===tm&&y.no===no);if(x)libSheet(tm,no,x.ids)});
   on("#vgo",()=>{const r=parseVideo($("#vurl").value);if(!r)return toast(t("v_bad"));setSource({...r,file:null})});
   const vf=$("#vfile");if(vf)vf.onchange=ev=>{const f=ev.target.files[0];if(!f)return;VFILE=f;setSource({src:"file",url:"",id:"",file:{name:f.name,size:f.size}})};
@@ -1286,7 +1289,7 @@ function guideSections(){return[
    <ul><li>${G("Clipul e prea lung sau prea scurt? La clipul care rulează: <b>Început</b> / <b>Final</b> cu −10 / −5 / +5 / +10 secunde (minus = mai devreme, plus = mai târziu).","Clip too long or too short? On the clip that's playing: <b>Start</b> / <b>End</b> with −10 / −5 / +5 / +10 seconds (minus = earlier, plus = later).")}</li>
    <li>${G("Filtrele de sus: doar o echipă, doar un tip de fază sau doar un jucător.","The filters at the top: one team only, one kind of action or one player.")}</li></ul>`},
   {id:"players",title:G("4. Clipurile fiecărui jucător","4. Each player's clips"),body:`
-   <p>${G("<b>Video → Jucători</b>: fiecare jucător are un buton cu câte clipuri are. Îl atingi și îi vezi toate fazele din meci (goluri, pase greșite, faulturi, intrarea pe teren) și le rulezi una după alta. Bun pentru discuția cu jucătorul.","<b>Video → Players</b>: each player has a button with their number of clips. Tap it to see all their actions in the match (goals, bad passes, fouls, coming on) and play them one after another. Great for the talk with the player.")}</p>
+   <p>${G("<b>Video → Jucători</b>: alegi echipa (a ta, adversarul sau amândouă) și fiecare jucător are un buton cu câte clipuri are. Îl atingi și îi vezi toate fazele din meci (goluri, pase greșite, faulturi, intrarea pe teren) și le rulezi una după alta. Bun pentru discuția cu jucătorul.","<b>Video → Players</b>: choose the team (yours, the opponent or both) and each player has a button with their number of clips. Tap it to see all their actions in the match (goals, bad passes, fouls, coming on) and play them one after another. Great for the talk with the player.")}</p>
    ${GIMG("players",G("Biblioteca pe jucători","The player library"))}`},
   {id:"tactics",title:G("5. Analiză mai detaliată (opțional)","5. More detailed analysis (optional)"),body:`
    <p>${G("Pui <b>nivelul 4</b> în Setări. Pe lângă evenimente apar 4 butoane pentru <b>momentele jocului</b>:","Set <b>level 4</b> in Settings. Next to the events you get 4 buttons for the <b>moments of the game</b>:")}</p>
