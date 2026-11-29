@@ -228,6 +228,7 @@ nav.tabs button[aria-current="page"]{color:var(--ink);box-shadow:inset 0 3px 0 v
 .pnh{font:600 13px var(--cond);color:var(--muted);margin:2px 0 4px}.evbar.sp3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .ev.big{padding:16px 12px;font-size:17px;justify-content:center}
 .lsw{margin-top:12px}.lsw button{flex:1}
+.c-lang h3{font-size:16px;margin-bottom:6px}.c-lang .seg{display:inline-flex}.c-lang .seg button{padding:6px 16px}
 .note .btn{margin-left:6px}
 #view.secd .vleft>*{order:1}.vnav{order:0!important;margin-top:12px}.vnav button{flex:1;min-width:0}
 .taste ul{margin:4px 0 10px;padding-left:20px}.taste li{margin:3px 0}.recon{background:var(--red);border-color:var(--red);color:#fff}
@@ -253,7 +254,8 @@ nav.tabs button[aria-current="page"]{color:var(--ink);box-shadow:inset 0 3px 0 v
   body.mv nav.tabs div{max-width:1320px}
   /* Teams on a laptop: setup, match sheet and match details on the left, the two squads on the right */
   body.st .wrap{max-width:1320px}body.st nav.tabs div{max-width:1320px}
-  body.st #view{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px;align-items:start}body.st .mcol{display:block;min-width:0}
+  body.st #view{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:20px;align-items:start}body.st #view>*{min-width:0}
+  body.st .c-lang.wide{grid-column:1/-1}body.st .sbtns{margin-top:12px}
   /* Match → live (clock) on a laptop: buttons on the left, pitch on the right */
   body.ml .wrap{max-width:1320px}body.ml nav.tabs div{max-width:1320px}
   body.ml #view{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"a p" "b p";column-gap:24px;align-items:start}
@@ -370,7 +372,7 @@ ro:{tab_match:"Meci",tab_video:"Video",tab_pro:"Tactică",tab_guide:"Ghid",
  v_pick:"Alege jucătorul",v_clips:"Clipuri",v_all_teams:"Ambele echipe",v_all_ev:"Toate fazele",v_all_pl:"Toți jucătorii",
  v_play_all:"Rulează toate ({0})",v_stop:"Oprește",v_no_clips:"Niciun clip încă. Marchează pe video sau înregistrează în ecranul Meci și setează sincronizarea.",
  v_start:"Început",v_end:"Final",v_adj_hint:"− mai devreme, + mai târziu",v_len:"Clip: {0} s înainte · {1} s după",v_changed:"Video nou: sincronizarea a fost resetată.",v_nosync:"fără sincronizare",
- demo_btn:"Încarcă meciul de test",pn_card:"Cartonaș",pn_pen:"Penalty",pn_won:"Câștigat",pn_comm:"Comis",pn_wonf:"Câștigată",pn_commf:"Comisă",pn_lost:"Pierdut",pn_sp:"Faze fixe",pn_fk:"Lovitură liberă",pn_corner:"Corner",pn_other:"Altele",pn_2y:"Al doilea galben",pn_off:"Ofsaid",pn_pass:"Pasă",pn_mine:"Butoanele mele",pn_add:"Buton nou",pn_none:"Încă nu ai butoane proprii.",ls_clock:"⏱ Live (cronometru)",ls_video:"▶ După video",ls_need:"Ca să notezi după video, pune video-ul și setează startul reprizelor în Video → Sursă.",ls_go:"Mergi la Sursă",v_sec_mark:"Marcare",v_sec_players:"Jucători",v_sec_tac:"Tactică",v_sec_src:"Sursă",v_sec_board:"Tablă",
+ demo_btn:"Încarcă meciul de test",see_clips:"Vezi clipurile",see_need:"Pune video-ul și startul reprizelor (Sursă), apoi fazele notate devin clipuri.",end_match:"Final de meci",end_match_h:"Fazele notate devin clipuri în tabul Video. Ce faci acum?",go_et:"Mergem în prelungiri",pn_card:"Cartonaș",pn_pen:"Penalty",pn_won:"Câștigat",pn_comm:"Comis",pn_wonf:"Câștigată",pn_commf:"Comisă",pn_lost:"Pierdut",pn_sp:"Faze fixe",pn_fk:"Lovitură liberă",pn_corner:"Corner",pn_other:"Altele",pn_2y:"Al doilea galben",pn_off:"Ofsaid",pn_pass:"Pasă",pn_mine:"Butoanele mele",pn_add:"Buton nou",pn_none:"Încă nu ai butoane proprii.",ls_clock:"⏱ Notez live",ls_video:"▶ Notez pe video",ls_need:"Ca să notezi după video, pune video-ul și setează startul reprizelor în Video → Sursă.",ls_go:"Mergi la Sursă",v_sec_mark:"Marcare",v_sec_players:"Jucători",v_sec_tac:"Tactică",v_sec_src:"Sursă",v_sec_board:"Tablă",
  taste_t:"Analiză video completă",taste_d:"În planul Date vezi ca clipuri golurile și cartonașele din foaia de joc. Cu Analiză video primești în plus:",
  taste_1:"toate fazele ca clipuri: marcate live, pe video sau din comentariul vocal",taste_2:"biblioteca fiecărui jucător",taste_3:"analiză tactică: cele 4 momente ale jocului și fazele fixe, cu filtre încrucișate",taste_4:"tăierea clipurilor din MP4 (în curând)",
  taste_btn:"Activează Analiză video",taste_note:"Deocamdată se activează gratuit, și din Setări → Plan; abonamentul vine odată cu conturile.",taste_clips:"Goluri și cartonașe",
@@ -440,7 +442,7 @@ en:{tab_match:"Match",tab_video:"Video",tab_pro:"Tactics",tab_guide:"Guide",
  v_pick:"Pick the player",v_clips:"Clips",v_all_teams:"Both teams",v_all_ev:"All events",v_all_pl:"All players",
  v_play_all:"Play all ({0})",v_stop:"Stop",v_no_clips:"No clips yet. Tag on the video, or log on the Match screen and set the sync.",
  v_start:"Start",v_end:"End",v_adj_hint:"− earlier, + later",v_len:"Clip: {0} s before · {1} s after",v_changed:"New video: the sync was reset.",v_nosync:"not synced",
- demo_btn:"Load the test match",pn_card:"Card",pn_pen:"Penalty",pn_won:"Won",pn_comm:"Conceded",pn_wonf:"Won",pn_commf:"Conceded",pn_lost:"Lost",pn_sp:"Set pieces",pn_fk:"Free kick",pn_corner:"Corner",pn_other:"Other",pn_2y:"Second yellow",pn_off:"Offside",pn_pass:"Pass",pn_mine:"My buttons",pn_add:"New button",pn_none:"No buttons of your own yet.",ls_clock:"⏱ Live (clock)",ls_video:"▶ From video",ls_need:"To log from the video, add the video and set the kick-off of each half in Video → Source.",ls_go:"Go to Source",v_sec_mark:"Tagging",v_sec_players:"Players",v_sec_tac:"Tactics",v_sec_src:"Source",v_sec_board:"Board",
+ demo_btn:"Load the test match",see_clips:"See the clips",see_need:"Add the video and the kick-off times (Source), then the logged actions become clips.",end_match:"Full time",end_match_h:"The logged actions become clips in the Video tab. What next?",go_et:"Go to extra time",pn_card:"Card",pn_pen:"Penalty",pn_won:"Won",pn_comm:"Conceded",pn_wonf:"Won",pn_commf:"Conceded",pn_lost:"Lost",pn_sp:"Set pieces",pn_fk:"Free kick",pn_corner:"Corner",pn_other:"Other",pn_2y:"Second yellow",pn_off:"Offside",pn_pass:"Pass",pn_mine:"My buttons",pn_add:"New button",pn_none:"No buttons of your own yet.",ls_clock:"⏱ Log live",ls_video:"▶ Log on video",ls_need:"To log from the video, add the video and set the kick-off of each half in Video → Source.",ls_go:"Go to Source",v_sec_mark:"Tagging",v_sec_players:"Players",v_sec_tac:"Tactics",v_sec_src:"Source",v_sec_board:"Board",
  taste_t:"Full video analysis",taste_d:"On the Data plan you see the goals and cards from the match sheet as clips. Video analysis adds:",
  taste_1:"every action as a clip: tagged live, on the video or from voice commentary",taste_2:"a library for every player",taste_3:"tactical analysis: the 4 moments of the game and set pieces, with cross-filters",taste_4:"cutting clips from an MP4 (coming soon)",
  taste_btn:"Turn on Video analysis",taste_note:"For now it's free to turn on, also from Settings → Plan; the subscription comes with accounts.",taste_clips:"Goals and cards",
@@ -611,7 +613,14 @@ function parseMin(str){const m=String(str).trim().replace(/'/g,"").match(/^(\d{1
 function clockText(){const s=gameSec();return`${String(Math.floor(s/60)).padStart(2,"0")}:${String(Math.floor(s%60)).padStart(2,"0")}`}
 function toggleClock(){const c=S.clock;if(c.running){c.acc=elapsed();c.running=false}else{c.since=Date.now();c.running=true}persist();renderBoard()}
 function periodOfMin(min){let id=SPORT.periods[0].id;for(const p of SPORT.periods)if(min>p.start)id=p.id;return id}
-function nextPeriod(){const ps=SPORT.periods;if(S.clock.p>=ps.length-1){toast(t("last_period"));return}
+/* to the clips: the Video tab, or Source when the video / kick-off times are still missing */
+function goClips(){const ready=S.video.src&&Object.keys(S.video.k).length;if(isFull())S.vsec=ready?"players":"src";stopClock();setTab("video");if(!ready)toast(t("see_need"))}
+function stopClock(){if(S.clock.running){S.clock.acc=elapsed();S.clock.running=false;persist()}}
+function endMatchSheet(extra){openSheet(`<h2>${t("end_match")}</h2><p>${t("end_match_h")}</p>
+  <button class="btn primary block" data-x="clips">🎬 ${t("see_clips")}</button>${extra?`<button class="btn block" style="margin-top:8px" data-x="et">${t("go_et")}</button>`:""}
+  <button class="btn block" style="margin-top:8px" data-x="close">${t("cancel")}</button>`,{clips:()=>{closeSheet();goClips()},et:()=>{S.clock={p:S.clock.p+1,running:false,acc:0,since:0};persist();closeSheet();renderBoard()}})}
+function nextPeriod(){const ps=SPORT.periods;if(S.clock.p>=ps.length-1){endMatchSheet(false);return}
+  if(ps[S.clock.p].id==="R2"){endMatchSheet(true);return}
   const cur=perLabel(ps[S.clock.p].id),nx=ps[S.clock.p+1];
   openSheet(`<h2>${esc(t("end_q",cur))}</h2><p>${esc(t("end_desc",perLabel(nx.id),nx.start))}</p>
   <div class="grid2"><button class="btn" data-x="close">${t("cancel")}</button><button class="btn primary" data-x="np">${t("end_btn")}</button></div>`,
@@ -763,7 +772,7 @@ function renderMatch(){const V=$("#view");
    ${top}</div><div class="mcol mright">
    <div class="pitch ${SWAP?"swapping":""} ${zNeed&&!P.zone?"picking":""}"><i class="ln out"></i><i class="ln half"></i><i class="ln circle"></i><i class="ln boxB"></i><i class="ln boxT"></i><i class="ln sixB"></i><i class="ln sixT"></i>
     <span class="dir">${esc(t("attacks_up",T.name))}</span>${zones}${pl}</div></div><div class="mcol mbot">
-   ${P||SWAP?"":`<div class="row"><button class="btn sm" id="sw">${t("swap_btn")}</button><button class="btn sm" id="mybtn">＋ ${t("pn_mine")}</button></div>
+   ${P||SWAP?"":`<button class="btn block" id="seeclips" style="margin-top:12px">🎬 ${t("see_clips")}</button><div class="row"><button class="btn sm" id="sw">${t("swap_btn")}</button><button class="btn sm" id="mybtn">＋ ${t("pn_mine")}</button></div>
    <div class="sectionh">${t("bench")} <small>${t("subs_used",L.subs,SPORT.maxSubs)}</small></div><div class="bench">${bench||`<span class="hint">${t("no_bench")}</span>`}</div>${recCard(byVideo()?"video":"clock")}`}</div>`;
   V.querySelectorAll("[data-side]").forEach(b=>b.onclick=()=>{S.side=b.dataset.side;persist();renderMatch()});
   V.querySelectorAll("[data-ev]").forEach(b=>b.onclick=()=>startEvent(b.dataset.ev));
@@ -780,6 +789,7 @@ function renderMatch(){const V=$("#view");
   /* laptop, "from video": the voice card goes under the video, so the whole page fits on screen */
   const vr=$("#vrec");vr.innerHTML="";const rc=V.querySelector(".c-rec");if(rc&&byVideo()&&WIDE.matches)vr.appendChild(rc);
   V.querySelectorAll("[data-ls]").forEach(b=>b.onclick=()=>{S.logSrc=b.dataset.ls;persist();render()});
+  const scb=$("#seeclips");if(scb)scb.onclick=goClips;
   const mp=$("#mpause");if(mp)mp.onchange=e=>{S.proPause=e.target.checked;persist()};
   const lg=$("#lsgo");if(lg)lg.onclick=()=>{S.vsec="src";setTab("video")};
   const pm=$("#pm");if(pm)pm.onchange=()=>{const m=parseMin(pm.value);if(!m){toast(t("bad_minute"));pm.value=minStr(P.min,P.add);return}P.min=m.min;P.add=m.add;P.s=(m.min-1+m.add)*60}}
@@ -821,7 +831,7 @@ let INSTALL=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefa
 window.addEventListener("appinstalled",()=>{INSTALL=null;toast(t("inst_done"));render()});
 const isApp=()=>{try{return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true}catch(e){return false}};
 const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
-function installCard(){if(isApp())return"";return`<div class="card"><h3>📲 ${t("inst_t")}</h3><p class="hint" style="margin-top:0">${t("inst_h")}</p>
+function installCard(){if(isApp())return"";return`<div class="card c-inst"><h3>📲 ${t("inst_t")}</h3><p class="hint" style="margin-top:0">${t("inst_h")}</p>
   <button class="btn primary block" id="inst">${t("inst_b")}</button></div>`}
 function installGo(){if(INSTALL){INSTALL.prompt();INSTALL.userChoice.finally(()=>{INSTALL=null;render()});return}
   openSheet(`<h2>${t("inst_t")}</h2><p>${isIOS()?t("inst_ios"):t("inst_other")}</p><button class="btn block" style="margin-top:12px" data-x="close">${t("swap_done")}</button>`,{})}
@@ -841,7 +851,7 @@ function showHome(){const H=$("#home"),has=S.events.length>0;
   const i=$("#hinst");if(i)i.onclick=installGo;
   H.querySelectorAll("[data-hl]").forEach(x=>x.onclick=()=>{setLang(x.dataset.hl);showHome()})}
 function hideHome(){$("#home").hidden=true;document.body.style.overflow="";S.seen=1;persist()}
-function langCard(){return`${installCard()}<div class="card"><h3>${t("language")} / ${S.lang==="ro"?"Language":"Limbă"}</h3>
+function langCard(){return`${installCard()}<div class="card c-lang ${isApp()?"wide":""}"><h3>${t("language")} / ${S.lang==="ro"?"Language":"Limbă"}</h3>
   <div class="seg"><button data-lang="ro" class="${S.lang==="ro"?"sel":""}">Română</button><button data-lang="en" class="${S.lang==="en"?"sel":""}">English</button></div></div>`}
 function bindLang(){$("#view").querySelectorAll("[data-lang]").forEach(b=>b.onclick=()=>setLang(b.dataset.lang));const i=$("#inst");if(i)i.onclick=installGo}
 function setLang(l){const prev=S.lang;S.lang=l;
@@ -857,11 +867,11 @@ function teamCard(side){const T=S.teams[side];const opts=TEAMS.map((x,i)=>`<opti
    <div class="hint">${esc(t("players_hint",SPORT.starters))}</div>
    <div class="err" id="err-${side}"></div><div class="row"><button class="btn" data-save="${side}">${t("save_team")}</button></div></div>`}
 function renderSetup(){const I=S.info;
-  $("#view").innerHTML=`<div class="mcol sleft">${langCard()}${importCard()}<div class="card"><h3>${t("match_card")}</h3><label>${t("competition")}</label><input type="text" data-i="competition" value="${esc(I.competition)}">
+  $("#view").innerHTML=`${langCard()}${importCard()}<div class="card"><h3>${t("match_card")}</h3><label>${t("competition")}</label><input type="text" data-i="competition" value="${esc(I.competition)}">
    <div class="two"><div><label>${t("date")}</label><input type="date" data-i="date" value="${esc(I.date)}"></div><div><label>${t("referee")}</label><input type="text" data-i="referee" value="${esc(I.referee)}"></div></div>
-   <label>${t("venue")}</label><input type="text" data-i="venue" value="${esc(I.venue)}"></div></div>
-   <div class="mcol sright">${teamCard("home")}${teamCard("away")}${tbCard()}
-   <div class="row"><button class="btn primary" id="go" style="flex:1">${t("go_match")}</button><button class="btn danger" id="reset">${t("new_match")}</button></div>
+   <label>${t("venue")}</label><input type="text" data-i="venue" value="${esc(I.venue)}"></div>
+   ${teamCard("home")}${teamCard("away")}${tbCard()}
+   <div class="sbtns"><div class="row"><button class="btn primary" id="go" style="flex:1">${t("go_match")}</button><button class="btn danger" id="reset">${t("new_match")}</button></div>
    <div class="row"><button class="btn block" id="demo">${t("demo_btn")}</button></div></div>`;
   const V=$("#view");bindLang();bindImport();
   V.querySelectorAll("[data-i]").forEach(el=>el.oninput=()=>{S.info[el.dataset.i]=el.value;persist()});
@@ -1610,7 +1620,7 @@ function guideSections(){return[
    <p>${G("Pe <b>Meci</b> apeși <b>Start</b> la fluier. Când se întâmplă ceva, apeși <b>evenimentul</b> (Gol, Galben, Șut…) și apoi <b>jucătorul</b> pe teren. Minutul se pune singur.","On <b>Match</b> tap <b>Start</b> at the whistle. When something happens, tap the <b>event</b> (Goal, Yellow, Shot…) then the <b>player</b> on the pitch. The minute is filled in for you.")}</p>
    ${GIMG("match",G("Ecranul Meci","The Match screen"))}
    <ul><li>${G("Schimbi echipa din cele două butoane de deasupra terenului.","Switch team with the two buttons above the pitch.")}</li>
-   <li>${G("<b>Notezi după meci, la video?</b> (planul Analiză video) Sus alegi <b>▶ După video</b>: apare filmarea deasupra terenului și minutul se ia din video. Bifa <b>Oprește video-ul cât completez</b> oprește filmarea când apeși un buton și o pornește singură după ce salvezi sau renunți. Totul se notează tot aici, pe Meci; tabul Video doar arată și sortează clipurile.","<b>Logging after the match, from the video?</b> (Video analysis plan) At the top choose <b>▶ From video</b>: the footage appears above the pitch and the minute comes from the video. The <b>Pause the video while I fill in</b> tick pauses the footage when you tap a button and restarts it by itself once you save or cancel. Everything is still logged here on Match; the Video tab only shows and sorts the clips.")}</li>
+   <li>${G("<b>Notezi după meci, la video?</b> (planul Analiză video) Sus alegi <b>▶ Notez pe video</b>: apare filmarea deasupra terenului și minutul se ia din video. Bifa <b>Oprește video-ul cât completez</b> oprește filmarea când apeși un buton și o pornește singură după ce salvezi sau renunți. Totul se notează tot aici, pe Meci; tabul Video doar arată și sortează clipurile. Butonul <b>🎬 Vezi clipurile</b> (sub butoane) te duce direct la ele; la final de meci, <b>Final perioadă</b> după repriza a doua te întreabă același lucru.","<b>Logging after the match, from the video?</b> (Video analysis plan) At the top choose <b>▶ Log on video</b>: the footage appears above the pitch and the minute comes from the video. The <b>Pause the video while I fill in</b> tick pauses the footage when you tap a button and restarts it by itself once you save or cancel. Everything is still logged here on Match; the Video tab only shows and sorts the clips. The <b>🎬 See the clips</b> button (under the buttons) takes you straight there; at full time, <b>End period</b> after the 2nd half asks you the same.")}</li>
    <li>${G("Ai greșit? „Anulează ultimul”, sau corectezi oricând în <b>Jurnal</b>.","Made a mistake? “Undo last”, or fix it any time in the <b>Log</b>.")}</li></ul>
    <p>${G("<b>Primul rând</b>: Gol, <b>Cartonaș</b> (alegi galben, al doilea galben sau roșu), <b>Penalty</b> (câștigat sau comis), Schimbare. <b>Al doilea rând</b>: gol din penalty, autogol, penalty ratat și <b>Ofsaid</b> (prins în ofsaid, la atac, sau ofsaid provocat, la apărare). Dedesubt, la nivelul 4, cele 4 momente ale jocului.","<b>First row</b>: Goal, <b>Card</b> (choose yellow, second yellow or red), <b>Penalty</b> (won or conceded), Substitution. <b>Second row</b>: penalty goal, own goal, missed penalty and <b>Offside</b> (caught offside when attacking, or offside won when defending). Below, on level 4, the 4 moments of the game.")}</p>
    <h4>${G("Faze fixe","Set pieces")}</h4>
