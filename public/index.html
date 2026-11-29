@@ -745,21 +745,35 @@ function renderMatch(){const V=$("#view");
 
 function sortedEvents(){const o=Object.fromEntries(SPORT.periods.map((p,i)=>[p.id,i]));
   return S.events.map((e,i)=>({e,i})).sort((a,b)=>(o[a.e.period]-o[b.e.period])||(a.e.min-b.e.min)||(a.e.add-b.e.add)||(a.i-b.i)).map(x=>x.e)}
+let LF={team:"",ev:"",pid:""};
 function renderLog(){const PO=Object.fromEntries(SPORT.periods.map((p,i)=>[p.id,i]));
-  const items=[...sortedEvents().filter(e=>!e.link).map((e,i)=>({k:"e",e,key:PO[e.period]*1e4+(e.min+e.add/100)*10+i/1e3})),
+  const all=[...sortedEvents().filter(e=>!e.link).map((e,i)=>({k:"e",e,key:PO[e.period]*1e4+(e.min+e.add/100)*10+i/1e3})),
     ...S.pro.map((p,i)=>({k:"p",p,key:p.min!=null?PO[p.period]*1e4+(p.min+p.add/100)*10+.5+i/1e3:9e9}))].sort((a,b)=>a.key-b.key);
   const inc=S.events.filter(e=>e.inc).length;
-  if(!items.length){$("#view").innerHTML=`<p class="empty">${t("log_empty")}</p>`;return}
+  if(!all.length){$("#view").innerHTML=`<p class="empty">${t("log_empty")}</p>`;return}
+  /* filters, like on Video: team, kind of action, player */
+  all.forEach(x=>{if(x.k==="e"){const e=x.e;x.team=e.team;x.type=e.t;x.pls=[e.pid&&e.team+"|"+e.pid,e.p2&&(e.p2team||e.team)+"|"+e.p2,e.inPid&&e.team+"|"+e.inPid].filter(Boolean)}
+    else{const q=x.p;x.team=q.team;x.type="m:"+q.m;x.pls=(q.pl||[]).map(n=>q.team+"|"+n)}});
+  const items=all.filter(x=>(!LF.team||x.team===LF.team)&&(!LF.ev||x.type===LF.ev)&&(!LF.pid||x.pls.includes(LF.pid)));
+  const types=[...new Set(all.map(x=>x.type))],plset=new Set(all.flatMap(x=>x.pls)),pls=[];
+  ["home","away"].forEach(sd=>roster(sd).forEach(q=>{if(plset.has(sd+"|"+q.no))pls.push([sd+"|"+q.no,`#${q.no} ${q.name}`])}));
+  const tl=x=>x.startsWith("m:")?LL(MOMBY[x.slice(2)].l):evLabel(x),anyF=LF.team||LF.ev||LF.pid;
+  const filt=`<div class="filters" style="margin-top:12px"><select data-lf="team"><option value="">${t("v_all_teams")}</option>${["home","away"].map(x=>`<option value="${x}" ${LF.team===x?"selected":""}>${esc(S.teams[x].name)}</option>`).join("")}</select>
+    <select data-lf="ev"><option value="">${t("v_all_ev")}</option>${types.map(x=>`<option value="${esc(x)}" ${LF.ev===x?"selected":""}>${esc(tl(x))}</option>`).join("")}</select>
+    <select data-lf="pid"><option value="">${t("v_all_pl")}</option>${pls.map(([v,l])=>`<option value="${esc(v)}" ${LF.pid===v?"selected":""}>${esc(l)}</option>`).join("")}</select></div>
+    ${anyF?`<div class="row" style="margin-top:6px"><span class="hint" style="align-self:center;flex:1">${items.length} / ${all.length}</span><button class="btn sm" id="lfclr">${tp("clear")}</button></div>`:""}`;
   let lastP=null;
-  $("#view").innerHTML=`${inc?`<div class="warn" style="margin-top:12px">${esc(t("inc_warn",inc))}</div>`:""}
-   <ul class="log">${items.map(x=>{const per=x.k==="e"?x.e.period:x.p.period;const ph=per&&per!==lastP?`<li class="ph"><span class="sectionh" style="margin:0">${esc(perLabel(per))}</span></li>`:"";if(per)lastP=per;
+  $("#view").innerHTML=`${inc?`<div class="warn" style="margin-top:12px">${esc(t("inc_warn",inc))}</div>`:""}${filt}
+   ${items.length?"":`<p class="empty">${t("v_no_clips")}</p>`}<ul class="log">${items.map(x=>{const per=x.k==="e"?x.e.period:x.p.period;const ph=per&&per!==lastP?`<li class="ph"><span class="sectionh" style="margin:0">${esc(perLabel(per))}</span></li>`:"";if(per)lastP=per;
     if(x.k==="e"){const e=x.e,d=describe(e);
       return ph+`<li><button data-e="${e.id}"><span class="m">${fmtMin(e.min,e.add)}</span><span><span class="t"><i class="stripe" style="background:${S.teams[e.team].color}"></i>${esc(d.title)}</span><br><span class="d">${esc(d.detail)}</span>${e.inc?`<br><span class="i">${t("to_complete")}</span>`:""}</span></button></li>`}
     const p=x.p,M=MOMBY[p.m],det=[p.out?outOf(M,p.out):"",p.zone?zoneName(p.zone):"",...M.d.filter(r=>p.d[r.id]).map(r=>valOf(M,r.id,p.d[r.id])),p.pl.length?p.pl.map(n=>"#"+n).join(" "):""].filter(Boolean).join(" · ");
     return ph+`<li><button data-pe="${p.id}"><span class="m">${esc(p.min!=null?fmtMin(p.min,p.add):"–")}</span><span><span class="t"><i class="stripe" style="background:${M.color}"></i>${esc(LL(M.l))} · ${esc(S.teams[p.team].name)}</span>${det?`<br><span class="d">${esc(det)}</span>`:""}</span></button></li>`}).join("")}</ul>
    <p class="hint">${t("log_hint")}</p>`;
   $("#view").querySelectorAll("[data-e]").forEach(b=>b.onclick=()=>eventSheet(b.dataset.e));
-  $("#view").querySelectorAll("[data-pe]").forEach(b=>b.onclick=()=>proEdit(b.dataset.pe))}
+  $("#view").querySelectorAll("[data-pe]").forEach(b=>b.onclick=()=>proEdit(b.dataset.pe));
+  $("#view").querySelectorAll("[data-lf]").forEach(el=>el.onchange=()=>{LF[el.dataset.lf]=el.value;renderLog()});
+  const c=$("#lfclr");if(c)c.onclick=()=>{LF={team:"",ev:"",pid:""};renderLog()}}
 
 /* install: Chrome/Edge/Android give a prompt; iPhone/iPad need Share → Add to Home Screen */
 let INSTALL=null;window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();INSTALL=e;if(S&&S.tab==="setup")render()});
