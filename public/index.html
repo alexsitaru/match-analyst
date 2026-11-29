@@ -205,7 +205,7 @@ nav.tabs button[aria-current="page"]{color:var(--ink);box-shadow:inset 0 3px 0 v
 .sync .v{font:700 18px var(--cond);font-variant-numeric:tabular-nums}
 .sync .v.un{color:var(--muted);font-weight:500;font-size:15px}
 .sync .kin{width:8.5em;font:700 18px var(--cond);font-variant-numeric:tabular-nums;padding:6px 8px;margin-top:2px}
-#vseek{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:6px}#vseek[hidden]{display:none}#vseek .btn{padding-left:0;padding-right:0;min-width:0}
+#vseek{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:4px;margin-top:6px}#vseek .vm{grid-column:span 2}#vseek[hidden]{display:none}#vseek .btn{padding-left:0;padding-right:0;min-width:0}
 
 .sync .b{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
 .filters{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
@@ -1324,8 +1324,8 @@ addEventListener("resize",()=>{if(TB)tbFit()});
 const tbCard=()=>`<div class="card"><h3>📋 ${t("tb_t")}</h3><p class="hint" style="margin-top:0">${t("tb_card")}</p><button class="btn primary block" id="tbgo">${t("tb_open")}</button></div>`;
 
 /* jump buttons under the video: YouTube's own seeking is awkward on a phone */
-(()=>{const vs=$("#vseek");vs.innerHTML=[[-180,"−3m"],[-60,"−1m"],[-30,"−30s"],[-10,"−10s"],[-5,"−5s"],[-1,"−1s"],[1,"+1s"],[5,"+5s"],[10,"+10s"],[30,"+30s"],[60,"+1m"],[180,"+3m"]]
-  .map(([d,l])=>`<button class="btn sm" data-vj="${d}">${l}</button>`).join("");
+(()=>{const vs=$("#vseek");vs.innerHTML=[[-30,"−30s"],[-10,"−10s"],[-5,"−5s"],[-1,"−1s"],[1,"+1s"],[5,"+5s"],[10,"+10s"],[30,"+30s"],[-180,"−3m",1],[-60,"−1m",1],[60,"+1m",1],[180,"+3m",1]]
+  .map(([d,l,m])=>`<button class="btn sm${m?" vm":""}" data-vj="${d}">${l}</button>`).join("");
   vs.onclick=e=>{const b=e.target.closest("[data-vj]");if(!b||!VP)return;try{VP.seek(Math.max(0,VP.get()+ +b.dataset.vj))}catch(_){}}})();
 
 /* ================= Drawing on the video =================
@@ -1607,7 +1607,7 @@ function guideSections(){return[
    ${GIMG("voice",G("Comentariul vocal","Voice commentary"))}`},
   {id:"video",title:G("3. După meci: clipurile video","3. After the match: the video clips"),body:`
    <ol><li>${G("<b>Video → Sursă</b>: lipești linkul de YouTube sau Facebook (video public) ori alegi fișierul video de pe telefon/calculator.","<b>Video → Source</b>: paste the YouTube or Facebook link (public video) or pick the video file on your phone/computer.")}</li>
-   <li>${G("Rulezi video-ul, îl oprești <b>exact la fluierul de start</b> și apeși <b>Aici</b> la Repriza 1. La fel la Repriza 2. Știi deja ora? O scrii direct în casetă (ex. 1:17:52). Ca să ajungi repede la fluier, folosește butoanele de sub video: <b>−3m, −1m, −30s, −10s, −5s, −1s</b> și la fel cu plus. Merg oricând, și la clipuri.","Play the video, pause it <b>exactly at the kick-off whistle</b> and tap <b>Here</b> for the 1st half. Same for the 2nd half. Already know the time? Type it straight into the box (e.g. 1:17:52). To reach the whistle quickly, use the buttons under the video: <b>−3m, −1m, −30s, −10s, −5s, −1s</b> and the same with plus. They work any time, for clips too.")}</li></ol>
+   <li>${G("Rulezi video-ul, îl oprești <b>exact la fluierul de start</b> și apeși <b>Aici</b> la Repriza 1. La fel la Repriza 2. Știi deja ora? O scrii direct în casetă (ex. 1:17:52). Ca să ajungi repede la fluier, folosește butoanele de sub video: pe primul rând secundele (<b>−30s −10s −5s −1s</b> | <b>+1s +5s +10s +30s</b>), pe al doilea minutele (<b>−3m −1m</b> | <b>+1m +3m</b>). Merg oricând, și la clipuri.","Play the video, pause it <b>exactly at the kick-off whistle</b> and tap <b>Here</b> for the 1st half. Same for the 2nd half. Already know the time? Type it straight into the box (e.g. 1:17:52). To reach the whistle quickly, use the buttons under the video: seconds on the first row (<b>−30s −10s −5s −1s</b> | <b>+1s +5s +10s +30s</b>), minutes on the second (<b>−3m −1m</b> | <b>+1m +3m</b>). They work any time, for clips too.")}</li></ol>
    ${GIMG("sync",G("Sincronizarea","The sync"))}
    <p>${G("Acum fiecare eveniment are <b>clipul lui</b>. Apeși ▶ pe unul sau <b>Rulează toate</b>. Dacă ai notat live sau din foaia de joc, clipul ia minutul întreg plus o jumătate de minut înainte și după, ca să nu pierzi faza (la goluri vezi și construcția fazei). Dacă ai notat după video, clipul pornește cu 15 secunde înainte de momentul notat (la goluri cu un minut, ca să vezi construcția fazei).","Now every event has <b>its own clip</b>. Tap ▶ on one or <b>Play all</b>. If you logged live or from the match sheet, a clip covers the whole minute plus half a minute before and after, so you don't miss the action (for goals you also see the build-up). If you logged from the video, the clip starts 15 seconds before the moment you logged (for goals one minute, so you see the build-up).")}</p>
    ${GIMG("clips",G("Lista de clipuri","The clip list"))}
