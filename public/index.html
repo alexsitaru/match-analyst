@@ -210,6 +210,7 @@ nav.tabs button[aria-current="page"]{color:var(--ink);box-shadow:inset 0 3px 0 v
 #view.vgrid{display:flex;flex-direction:column}
 #view.vgrid .vleft,#view.vgrid .vright{display:contents}
 .c-tag{order:1}.c-clips{order:2}.c-lib{order:3}.c-src{order:4}.c-sync{order:5}
+.c-rec{order:1}.recon{background:var(--red);border-color:var(--red);color:#fff}
 .libg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px}
 .libb{border:1px solid var(--line);border-left:5px solid var(--tc);background:var(--bg);border-radius:8px;padding:9px 8px;text-align:left;display:flex;gap:6px;align-items:center;font-size:14px;min-height:44px}
 .libb b{font:700 16px var(--cond)}.libb span{margin-left:auto;font:700 17px var(--cond);color:var(--muted)}
@@ -646,7 +647,7 @@ function renderMatch(){const V=$("#view");
    <div class="pitch ${SWAP?"swapping":""} ${zNeed&&!P.zone?"picking":""}"><i class="ln out"></i><i class="ln half"></i><i class="ln circle"></i><i class="ln boxB"></i><i class="ln boxT"></i><i class="ln sixB"></i><i class="ln sixT"></i>
     <span class="dir">${esc(t("attacks_up",T.name))}</span>${zones}${pl}</div>
    ${P||SWAP?"":`<div class="row"><button class="btn sm" id="sw">${t("swap_btn")}</button></div>
-   <div class="sectionh">${t("bench")} <small>${t("subs_used",L.subs,SPORT.maxSubs)}</small></div><div class="bench">${bench||`<span class="hint">${t("no_bench")}</span>`}</div>`}`;
+   <div class="sectionh">${t("bench")} <small>${t("subs_used",L.subs,SPORT.maxSubs)}</small></div><div class="bench">${bench||`<span class="hint">${t("no_bench")}</span>`}</div>${recCard("clock")}`}`;
   V.querySelectorAll("[data-side]").forEach(b=>b.onclick=()=>{S.side=b.dataset.side;persist();renderMatch()});
   V.querySelectorAll("[data-ev]").forEach(b=>b.onclick=()=>startEvent(b.dataset.ev));
   V.querySelectorAll("[data-lm]").forEach(b=>b.onclick=()=>proStart(b.dataset.lm,S.side,"live"));
@@ -657,6 +658,7 @@ function renderMatch(){const V=$("#view");
   on("#cx",cancelEvent);on("#np2",noPlayer);
   on("#sw",()=>{SWAP=true;SEL=null;renderMatch()});on("#sd",()=>{SWAP=false;SEL=null;renderMatch()});
   on("#rp",()=>{S.perm[side]=[];SEL=null;persist();renderMatch()});
+  if(!P&&!SWAP)bindRec("clock");
   const pm=$("#pm");if(pm)pm.onchange=()=>{const m=parseMin(pm.value);if(!m){toast(t("bad_minute"));pm.value=minStr(P.min,P.add);return}P.min=m.min;P.add=m.add;P.s=(m.min-1+m.add)*60}}
 
 function sortedEvents(){const o=Object.fromEntries(SPORT.periods.map((p,i)=>[p.id,i]));
@@ -807,13 +809,13 @@ function vmsg(text){$("#vplayer").innerHTML=`<div class="vmsg">${esc(text)}</div
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement("script");s.src=src;s.async=true;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 function html5(src){$("#vplayer").innerHTML=`<video controls playsinline preload="metadata"></video>`;const v=$("#vplayer video");
   v.onerror=()=>vmsg(t("v_media_err"));v.src=src;
-  return{get:()=>v.currentTime||0,seek:x=>{v.currentTime=x},play:()=>{const p=v.play();if(p)p.catch(()=>{})},pause:()=>v.pause()}}
+  return{get:()=>v.currentTime||0,seek:x=>{v.currentTime=x},play:()=>{const p=v.play();if(p)p.catch(()=>{})},pause:()=>v.pause(),mute:()=>{v.muted=true},unmute:()=>{v.muted=false}}}
 let ytReady=null;
 function ytPlayer(id){vmsg(t("v_loading"));const a={get:()=>0,seek:()=>{},play:()=>{},pause:()=>{}};
   ytReady=ytReady||new Promise((ok,no)=>{window.onYouTubeIframeAPIReady=ok;loadScript("https://www.youtube.com/iframe_api").catch(no);setTimeout(()=>no(),9000)});
   ytReady.then(()=>{$("#vplayer").innerHTML=`<div id="ytp"></div>`;
     const p=new YT.Player("ytp",{videoId:id,playerVars:{playsinline:1,rel:0,modestbranding:1}});
-    Object.assign(a,{get:()=>p.getCurrentTime?p.getCurrentTime():0,seek:x=>p.seekTo&&p.seekTo(x,true),play:()=>p.playVideo&&p.playVideo(),pause:()=>p.pauseVideo&&p.pauseVideo()})})
+    Object.assign(a,{mute:()=>p.mute&&p.mute(),unmute:()=>p.unMute&&p.unMute(),get:()=>p.getCurrentTime?p.getCurrentTime():0,seek:x=>p.seekTo&&p.seekTo(x,true),play:()=>p.playVideo&&p.playVideo(),pause:()=>p.pauseVideo&&p.pauseVideo()})})
    .catch(()=>{ytReady=null;vmsg(t("v_blocked","YouTube"))});return a}
 let fbReady=null;
 function fbPlayer(url){vmsg(t("v_loading"));const a={get:()=>0,seek:()=>{},play:()=>{},pause:()=>{}};
@@ -821,7 +823,7 @@ function fbPlayer(url){vmsg(t("v_loading"));const a={get:()=>0,seek:()=>{},play:
     loadScript("https://connect.facebook.net/"+(S.lang==="ro"?"ro_RO":"en_US")+"/sdk.js").catch(no);setTimeout(()=>no(),9000)});
   fbReady.then(()=>{$("#vplayer").innerHTML=`<div><div class="fb-video" data-href="${esc(url)}" data-allowfullscreen="true" data-width="auto"></div></div>`;
     FB.Event.subscribe("xfbml.ready",msg=>{if(msg.type!=="video")return;const p=msg.instance;
-      Object.assign(a,{get:()=>p.getCurrentPosition()||0,seek:x=>p.seek(x),play:()=>p.play(),pause:()=>p.pause()})});
+      Object.assign(a,{mute:()=>p.mute(),unmute:()=>p.unmute(),get:()=>p.getCurrentPosition()||0,seek:x=>p.seek(x),play:()=>p.play(),pause:()=>p.pause()})});
     FB.XFBML.parse($("#vplayer"))})
    .catch(()=>{fbReady=null;vmsg(t("v_blocked","Facebook"))});return a}
 function mountVideo(){const V=S.video;VP=null;
@@ -962,7 +964,7 @@ function renderVideo(){const V=$("#view"),Vd=S.video;
    :`<p class="empty">${t("v_no_clips")}</p>`}</div>`;
   const lib=playerLib();
   const libc=`<div class="card c-lib"><h3>${t("lib")}</h3>${lib.length?`<div class="libg">${lib.map(x=>`<button class="libb" data-lib="${x.team}|${esc(x.no)}" style="--tc:${S.teams[x.team].color}"><b>#${esc(x.no)}</b> ${esc(pname(x.team,x.no))}<span>${x.ids.length}</span></button>`).join("")}</div><p class="hint">${t("lib_hint")}</p>`:`<p class="hint">${t("lib_empty")}</p>`}</div>`;
-  V.innerHTML=`<div class="vleft">${tag}${libc}${sync}${src}</div><div class="vright">${clips}</div>`;
+  V.innerHTML=`<div class="vleft">${tag}${recCard("video")}${libc}${sync}${src}</div><div class="vright">${clips}</div>`;bindRec("video");
   V.querySelectorAll("[data-lib]").forEach(b=>b.onclick=()=>{const[tm,no]=b.dataset.lib.split("|");const x=lib.find(y=>y.team===tm&&y.no===no);if(x)libSheet(tm,no,x.ids)});
   $("#vgo").onclick=()=>{const r=parseVideo($("#vurl").value);if(!r)return toast(t("v_bad"));setSource({...r,file:null})};
   $("#vfile").onchange=ev=>{const f=ev.target.files[0];if(!f)return;VFILE=f;setSource({src:"file",url:"",id:"",file:{name:f.name,size:f.size}})};
@@ -1228,6 +1230,8 @@ function guideSections(){const lv=S.config.level==="custom"?S.config.base:S.conf
    <p>${G("Filtrezi pe echipă, fază sau jucător și apeși „Rulează toate”. Filtrul pe jucător = toate fazele lui, gata de arătat.","Filter by team, event or player and tap “Play all”. The player filter gives all of their actions, ready to show.")}</p>
    <h4>${G("6. Biblioteca pe jucători","6. Player library")}</h4>
    <p>${G("Fiecare jucător implicat are un buton cu numărul lui de clipuri: evenimentele din jurnal (inclusiv ca assist, jucător faultat sau intrat pe teren) și marcajele tactice în care apare. Îl atingi și îi rulezi toate fazele, în ordinea din meci. Flux recomandat: notezi live (în aplicație sau pe hârtie, pozată la final), sincronizezi după meci cu „Aici” și fiecare jucător își are biblioteca gata.","Each player involved gets a button with their number of clips: logged events (including as assist, fouled player or substitute coming on) and tactical tags they appear in. Tap it to play all their actions in match order. Recommended workflow: log live (in the app, or on paper photographed at the end), sync after the match with Here, and every player's library is ready.")}</p>
+   <h4>${G("7. Comentariul vocal","7. Voice commentary")}</h4>
+   <p>${G("În loc să apeși butoane, vorbești. Alegi echipa urmărită, pornești înregistrarea și spui scurt: „10, pasă greșită”, „45, șut pe poartă”, „gol, 45, assist 10”, „iese 20 intră 17”. Pentru adversar începi cu „ei”: „ei, gol”, „ei 9, galben”. Pe ecranul Meci minutul se ia din cronometru; pe tabul Video, din video (sunetul video-ului se oprește cât înregistrezi). Înregistrarea se salvează pe bucăți de 5 minute, deci nu se pierde dacă se închide pagina. După meci apeși „Transformă comentariul”: AI-ul transcrie, potrivește numerele cu lotul și îți arată lista de verificat. Ce bifezi intră în jurnal și devine clip.","Instead of tapping buttons, you talk. Choose the team followed, start recording and say briefly: \u201c10, bad pass\u201d, \u201c45, shot on target\u201d, \u201cgoal, 45, assist 10\u201d, \u201c20 off 17 on\u201d. For the opponent start with \u201cthey\u201d: \u201cthey, goal\u201d, \u201cthey 9, yellow\u201d. On the Match screen the minute comes from the clock; on the Video tab from the video (the video is muted while you record). The recording is saved in 5-minute pieces, so nothing is lost if the page closes. After the match tap \u201cConvert commentary\u201d: the AI transcribes it, matches the numbers to the squad and shows you a list to check. What you tick goes into the log and becomes a clip.")}</p>
    <p class="note">${G("Pe YouTube și Facebook clipurile sunt marcaje: aplicația sare la secundă și se oprește singură. Tăierea efectivă din MP4 vine într-o etapă următoare.","On YouTube and Facebook the clips are marks: the app jumps to the second and stops by itself. Actually cutting files from an MP4 comes in a later stage.")}</p>`},
   {id:"pro",title:G("Tactică – cele 4 momente ale jocului","Tactics – the 4 moments of the game"),body:`
    <p>${G("Fiecare marcaj e un clip cu: <b>moment</b> → <b>zonă</b> → <b>descriptori</b> → <b>rezultat</b> → <b>jucători</b>. Alegi întâi echipa analizată – poate fi și adversarul.","Each tag is a clip with: <b>moment</b> → <b>zone</b> → <b>descriptors</b> → <b>outcome</b> → <b>players</b>. First choose the team analysed – it can be the opponent.")}</p>
@@ -1376,6 +1380,122 @@ function applyImport(D){const ORD={GK:0,DF:1,MF:2,FW:3};let nPl=0;
     evs.push(x)});
   S.events=evs;S.pro=[];S.clock={p:0,running:false,acc:0,since:0};P=null;IMP=null;IMP_FILES=[];
   persist();closeSheet();S.tab="log";render();window.scrollTo(0,0);toast(ti("done",nPl,evs.length))}
+/* ================= Voice commentary: analyst speaks short notes → events (via /api/voice) ================= */
+const VTX={ro:{title:"Comentariu vocal",desc:"Pornești înregistrarea și spui scurt ce se întâmplă: „10, pasă greșită”, „45, șut pe poartă”, „gol, 45, assist 10”. Pentru adversar spui întâi „ei”: „ei, gol”, „ei 9, galben”. După meci apeși „Transformă comentariul” și verifici lista.",
+  team:"Echipa urmărită",start:"🎙 Pornește înregistrarea",stop:"■ Oprește înregistrarea",rec:"Înregistrez… {0}",segs:"{0} bucăți netransformate · {1} min",
+  process:"Transformă comentariul",processing:"Transform… bucata {0} din {1}",none:"Nu ai înregistrări netransformate.",clear:"Șterge înregistrările",cleared:"Înregistrări șterse.",
+  nomic:"Nu am acces la microfon. Permite microfonul pentru acest site și încearcă din nou.",nosupport:"Browserul acesta nu poate înregistra sunet.",
+  live_hint:"Momentul fiecărei fraze se ia din cronometru: pornește cronometrul la fluier, apoi înregistrarea. Ține ecranul aprins.",
+  video_hint:"Momentul se ia din video. Sunetul video-ului se oprește cât înregistrezi; dacă stream-ul merge pe alt dispozitiv, folosește căști.",
+  review:"Verifică comentariul",add:"Adaugă în meci",added:"Am adăugat {0} evenimente din comentariu.",err:"Nu am putut transforma comentariul: {0}",
+  nothing:"n-am găsit evenimente în înregistrare",no_clock:"Pornește întâi cronometrul (Start) – fără el nu știu minutul.",no_video:"Încarcă întâi video-ul și setează startul Reprizei 1.",
+  ev_hint:"Debifează ce n-a fost înțeles corect. Între ghilimele e ce ai spus.",unknown:"jucător neînțeles"},
+ en:{title:"Voice commentary",desc:"Start recording and say briefly what happens: “10, bad pass”, “45, shot on target”, “goal, 45, assist 10”. For the opponent say “they” first: “they, goal”, “they 9, yellow”. After the match tap “Convert commentary” and check the list.",
+  team:"Team followed",start:"🎙 Start recording",stop:"■ Stop recording",rec:"Recording… {0}",segs:"{0} pieces not converted · {1} min",
+  process:"Convert commentary",processing:"Converting… piece {0} of {1}",none:"No recordings left to convert.",clear:"Delete recordings",cleared:"Recordings deleted.",
+  nomic:"No access to the microphone. Allow the microphone for this site and try again.",nosupport:"This browser can't record audio.",
+  live_hint:"Each note is timed from the clock: start the clock at the whistle, then the recording. Keep the screen on.",
+  video_hint:"Each note is timed from the video. The video's sound is muted while recording; if the stream plays on another device, use headphones.",
+  review:"Check the commentary",add:"Add to the match",added:"Added {0} events from the commentary.",err:"Couldn't convert the commentary: {0}",
+  nothing:"no events found in the recording",no_clock:"Start the clock first (Start) – without it I don't know the minute.",no_video:"Load the video first and set the 1st half kick-off.",
+  ev_hint:"Untick anything that wasn't understood correctly. The quoted text is what you said.",unknown:"player not understood"}};
+function tv(k,...a){const v=VTX[S.lang||"ro"][k]??VTX.ro[k]??k;return String(v).replace(/\{(\d)\}/g,(m,i)=>a[i])}
+const idb=(()=>{let db;const open=()=>db?Promise.resolve(db):new Promise((ok,no)=>{const r=indexedDB.open("match-analyst",1);r.onupgradeneeded=()=>r.result.createObjectStore("audio");r.onsuccess=()=>ok(db=r.result);r.onerror=()=>no(r.error)});
+  const tx=(m,f)=>open().then(d=>new Promise((ok,no)=>{const t=d.transaction("audio",m),q=f(t.objectStore("audio"));t.oncomplete=()=>ok(q&&q.result);t.onerror=()=>no(t.error)}));
+  return{put:(k,v)=>tx("readwrite",s=>s.put(v,k)),get:k=>tx("readonly",s=>s.get(k)),clear:()=>tx("readwrite",s=>s.clear())}})();
+if(!S.voice)S.voice=[];
+let REC=null,VREV=null,WAKE=null;
+const SEG_MS=300000; /* 5-minute pieces: small enough to send, safe if the phone reloads */
+function pickMime(){if(!window.MediaRecorder)return null;for(const m of["audio/webm;codecs=opus","audio/mp4","audio/webm","audio/ogg;codecs=opus"])if(MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(m))return m;return""}
+async function recStart(mode){const mime=pickMime();if(mime===null||!navigator.mediaDevices)return toast(tv("nosupport"));
+  if(mode==="clock"&&!S.clock.running)return toast(tv("no_clock"));
+  if(mode==="video"&&(!VP||!Object.keys(S.video.k).length))return toast(tv("no_video"));
+  let stream;try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}})}catch(e){return toast(tv("nomic"))}
+  REC={stream,mode,mime,team:S.voiceTeam||S.side,seg:null,t0:Date.now(),timer:null};
+  if(mode==="video"&&VP.mute)VP.mute();
+  try{WAKE=await navigator.wakeLock.request("screen")}catch(e){}
+  newSeg();REC.timer=setInterval(recTick,1000);recRender()}
+function newSeg(){const mr=new MediaRecorder(REC.stream,REC.mime?{mimeType:REC.mime,audioBitsPerSecond:32000}:{});
+  const seg={id:"v"+Date.now().toString(36)+Math.random().toString(36).slice(2,4),mode:REC.mode,team:REC.team,t0:Date.now(),samples:[],chunks:[],mime:(mr.mimeType||REC.mime||"audio/webm").split(";")[0]};
+  mr.ondataavailable=e=>{if(e.data&&e.data.size)seg.chunks.push(e.data)};
+  mr.onstop=async()=>{const blob=new Blob(seg.chunks,{type:seg.mime});seg.chunks=null;
+    try{await idb.put(seg.id,blob)}catch(e){}
+    S.voice.push({id:seg.id,mode:seg.mode,team:seg.team,samples:seg.samples,dur:Math.round((Date.now()-seg.t0)/1000),size:blob.size,done:false});persist();recRender()};
+  mr.start(5000);REC.mr=mr;REC.seg=seg;sample()}
+/* every second: where are we in the match (clock) or in the video, for this moment of the audio */
+function sample(){const g=REC&&REC.seg;if(!g)return;const a=Date.now()-g.t0;
+  if(REC.mode==="clock")g.samples.push([a,Math.round(gameSec()*10)/10,S.clock.p]);else g.samples.push([a,Math.round((VP?VP.get():0)*10)/10,0])}
+function recTick(){if(!REC)return;sample();if(Date.now()-REC.seg.t0>=SEG_MS){REC.mr.stop();newSeg()}
+  const el=$("#recst");if(el){const s=Math.floor((Date.now()-REC.t0)/1000);el.textContent=tv("rec",fmtT(s))}}
+function recStop(){if(!REC)return;clearInterval(REC.timer);sample();REC.mr.stop();REC.stream.getTracks().forEach(t=>t.stop());
+  if(REC.mode==="video"&&VP&&VP.unmute)VP.unmute();try{WAKE&&WAKE.release()}catch(e){}WAKE=null;REC=null;recRender()}
+function segAt(seg,t){const a=t*1000,X=seg.samples;if(!X.length)return null;let i=0;while(i<X.length-1&&X[i+1][0]<=a)i++;
+  const s0=X[i],s1=X[i+1]||null,sp=X[i-1]||null;let v=s0[1];
+  if(s1&&s1[0]>s0[0])v=s0[1]+(s1[1]-s0[1])*(a-s0[0])/(s1[0]-s0[0]);
+  else if(!s1&&sp&&s0[0]>sp[0]&&s0[1]>sp[1])v=s0[1]+(a-s0[0])/1000; /* after the last sample: still running */
+  return{v,p:s0[2]}}
+async function toWav16k(blob){const ctx=new(window.AudioContext||window.webkitAudioContext)();const dec=await ctx.decodeAudioData(await blob.arrayBuffer());try{ctx.close()}catch(e){}
+  const rate=16000,len=Math.max(1,Math.ceil(dec.duration*rate)),off=new(window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,len,rate);
+  const src=off.createBufferSource();src.buffer=dec;src.connect(off.destination);src.start();const d=(await off.startRendering()).getChannelData(0);
+  const out=new DataView(new ArrayBuffer(44+d.length*2)),w=(o,s)=>{for(let i=0;i<s.length;i++)out.setUint8(o+i,s.charCodeAt(i))};
+  w(0,"RIFF");out.setUint32(4,36+d.length*2,true);w(8,"WAVE");w(12,"fmt ");out.setUint32(16,16,true);out.setUint16(20,1,true);out.setUint16(22,1,true);
+  out.setUint32(24,rate,true);out.setUint32(28,rate*2,true);out.setUint16(32,2,true);out.setUint16(34,16,true);w(36,"data");out.setUint32(40,d.length*2,true);
+  for(let i=0;i<d.length;i++){const v=Math.max(-1,Math.min(1,d[i]));out.setInt16(44+i*2,v<0?v*0x8000:v*0x7fff,true)}
+  return new Blob([out],{type:"audio/wav"})}
+const VTYPES=["goal","pen_goal","own_goal","pen_miss","yellow","red","sub","shot","save","corner","free_kick","foul","offside","pass","cross","dribble","tackle","interception","clearance","loss"];
+function voiceEvent(e,seg){if(!e||!VTYPES.includes(e.type))return null;const team=e.team==="opp"?other(seg.team):seg.team;
+  const at=segAt(seg,Math.max(0,(+e.t||0)-2)); /* people speak ~2 s after the action */
+  if(!at)return null;const R=roster(team),num=v=>String(v??"").replace(/\D/g,""),has=n=>n&&R.some(p=>p.no===n);
+  const no=num(e.no),x={t:e.type,team,pid:has(no)?no:null,zone:null,text:String(e.text||"").slice(0,120),ok:true,vt:null};
+  if(seg.mode==="video"){x.vt=Math.round(at.v*10)/10;const m=minuteAtVT(x.vt);if(!m)return null;x.s=m.s;x.min=m.min;x.add=m.add;x.period=SPORT.periods[periodAtVT(x.vt)].id}
+  else{const per=SPORT.periods[Math.min(at.p,SPORT.periods.length-1)],el=Math.max(0,at.v-per.start*60),m=Math.floor(el/60);x.s=Math.round(at.v);x.period=per.id;
+    if(m>=per.len){x.min=per.start+per.len;x.add=m-per.len+1}else{x.min=per.start+m+1;x.add=0}}
+  const d=byId(e.type);if(d&&d.outcomes&&d.outcomes.includes(e.outcome))x.outcome=e.outcome;
+  if(e.type==="goal"){const a=num(e.assist_no);if(has(a)&&a!==x.pid){x.p2=a;x.p2team=team}}
+  if(e.type==="sub"){const i=num(e.in_no);x.inPid=has(i)?i:null}
+  return x}
+async function recProcess(){const todo=S.voice.filter(s=>!s.done);if(!todo.length)return toast(tv("none"));
+  if(location.protocol!=="https:")return toast(tv("err",ti("off")));
+  const btn=$("#recgo"),all=[];btn.disabled=true;
+  try{for(let i=0;i<todo.length;i++){btn.textContent=tv("processing",i+1,todo.length);const seg=todo[i];const raw=await idb.get(seg.id);if(!raw||!raw.size)continue;
+      const wav=await toWav16k(raw),opp=other(seg.team);
+      const r=await fetch("/api/voice",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({audio:{type:"audio/wav",data:await b64(wav)},
+        own:{name:S.teams[seg.team].name,players:roster(seg.team)},opp:{name:S.teams[opp].name,players:roster(opp)}})});
+      const j=await r.json().catch(()=>({error:"parse"}));
+      if(!r.ok||!j.data)throw new Error(IT[S.lang||"ro"][j.error]?ti(j.error):(j.detail||j.error||r.status));
+      (Array.isArray(j.data.events)?j.data.events:[]).forEach(e=>{const x=voiceEvent(e,seg);if(x)all.push(x)})}
+    if(!all.length)throw new Error(tv("nothing"));
+    all.sort((a,b)=>(a.vt??a.s)-(b.vt??b.s));VREV={ev:all,segs:todo.map(s=>s.id)};voiceSheet()}
+  catch(e){toast(tv("err",e.message||e))}
+  finally{btn.disabled=false;btn.textContent=tv("process")}}
+function voiceSheet(){const R=VREV;
+  openSheet(`<h2>${tv("review")}</h2><p>${tv("ev_hint")}</p>
+   <div>${R.ev.map((x,i)=>{const d=byId(x.t);return`<label class="tick" style="display:flex!important;margin:4px 0!important;padding:8px;align-items:flex-start"><input type="checkbox" data-x="vk" data-v="${i}" ${x.ok?"checked":""}>
+     <span><b>${fmtMin(x.min,x.add)}</b> · ${esc(evLabel(x.t))}${x.outcome?" ("+esc(outLabel(d,x.outcome))+")":""} · ${esc(S.teams[x.team].name)} · ${x.pid?esc(plabel(x.team,x.pid)):`<i>${tv("unknown")}</i>`}${x.p2?" · assist #"+esc(x.p2):""}${x.t==="sub"?" → "+(x.inPid?esc(plabel(x.team,x.inPid)):"?"):""}
+     ${x.text?`<br><span class="hint">„${esc(x.text)}”</span>`:""}</span></label>`}).join("")}</div>
+   <div class="grid2 sbar"><button class="btn" data-x="close">${t("cancel")}</button><button class="btn primary" data-x="vadd">${tv("add")} (${R.ev.filter(x=>x.ok).length})</button></div>`,
+  {vk:(v,b)=>{R.ev[+v].ok=b.checked;const k=$("#sheet").scrollTop;voiceSheet();$("#sheet").scrollTop=k},vadd:voiceAdd})}
+function voiceAdd(){const R=VREV,yel={};let n=0;
+  ["home","away"].forEach(s=>{const y=lineup(s).yellows;for(const k in y)yel[s+k]=1});
+  R.ev.filter(x=>x.ok).forEach((x,i)=>{let tp=x.t;if(tp==="sub"&&(!x.pid||!x.inPid))return;
+    if(tp==="yellow"&&x.pid){if(yel[x.team+x.pid])tp="second_yellow";yel[x.team+x.pid]=1}
+    const e={t:tp,team:x.team,pid:x.pid,min:x.min,add:x.add,s:x.s,period:x.period,zone:null,vt:x.vt,inc:!x.pid&&tp!=="sub"&&cfg(tp).player==="req",
+      id:"vc"+Date.now().toString(36)+i+Math.random().toString(36).slice(2,5)};
+    if(x.outcome)e.outcome=x.outcome;if(x.p2){e.p2=x.p2;e.p2team=x.p2team}if(x.inPid)e.inPid=x.inPid;S.events.push(e);n++});
+  S.voice.forEach(s=>{if(R.segs.includes(s.id))s.done=true});VREV=null;persist();closeSheet();render();toast(tv("added",n))}
+function recCard(mode){const pend=S.voice.filter(s=>!s.done),mins=Math.round(pend.reduce((a,s)=>a+(s.dur||0),0)/60),tm=S.voiceTeam||S.side;
+  return`<div class="card c-rec"><h3>${tv("title")}</h3><p class="hint" style="margin-top:0">${tv("desc")}</p>
+   <label style="margin-top:0">${tv("team")}</label><div class="toggle" style="margin-top:0">${["home","away"].map(x=>`<button data-vteam="${x}" aria-pressed="${x===tm}" ${REC?"disabled":""}><i class="swatch" style="background:${S.teams[x].color}"></i>${esc(S.teams[x].name)}</button>`).join("")}</div>
+   ${REC?`<button class="btn block recon" id="recbtn">${tv("stop")}</button><div class="hint" id="recst" style="text-align:center;margin-top:6px">${tv("rec",fmtT((Date.now()-REC.t0)/1000))}</div>`
+     :`<button class="btn primary block" id="recbtn">${tv("start")}</button>`}
+   <p class="hint">${mode==="video"?tv("video_hint"):tv("live_hint")}</p>
+   ${pend.length?`<div class="row"><button class="btn primary" id="recgo">${tv("process")}</button><span class="hint" style="align-self:center">${tv("segs",pend.length,mins)}</span></div>`:""}
+   ${S.voice.length&&!REC?`<div class="row" style="margin-top:6px"><button class="btn sm danger" id="recclr">${tv("clear")}</button></div>`:""}</div>`}
+function bindRec(mode){const on=(id,f)=>{const el=$(id);if(el)el.onclick=f};
+  document.querySelectorAll("[data-vteam]").forEach(b=>b.onclick=()=>{S.voiceTeam=b.dataset.vteam;persist();recRender()});
+  on("#recbtn",()=>REC?recStop():recStart(mode));on("#recgo",recProcess);
+  on("#recclr",async()=>{try{await idb.clear()}catch(e){}S.voice=[];persist();recRender();toast(tv("cleared"))})}
+function recRender(){if(S.tab==="match"&&!P&&!SWAP)renderMatch();else if(S.tab==="video")renderVideo()}
 
 function setTab(x){if(x!=="match"){P=null;SWAP=false;SEL=null}S.tab=x;persist();render();window.scrollTo(0,0)}
 function render(){document.documentElement.lang=S.lang;renderBoard();
