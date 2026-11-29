@@ -1,6 +1,6 @@
 // Match Analyst – citirea foii de joc cu Gemini (Cloudflare Pages Function: POST /api/sheet)
 // Cheia stă doar pe server, în variabila secretă GEMINI_API_KEY din Cloudflare.
-const MODELS = ["gemini-3.6-flash", "gemini-3-flash-preview", "gemini-2.5-flash"];
+const MODELS = ["gemini-4-hydrogen", "gemini-3.6-flash", "gemini-3-flash-preview", "gemini-2.5-flash"];
 const ALLOWED = /^https:\/\/(match-analyst\.aplicatii-utile\.ro|([a-z0-9-]+\.)?match-analyst\.pages\.dev)$/;
 
 const PROMPT = `You read football (soccer) match sheets: screenshots, PDFs or pasted text, often in Romanian
