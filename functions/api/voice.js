@@ -6,7 +6,11 @@ const TYPES = `goal (gol) · pen_goal (gol din penalty) · own_goal (autogol) ·
 sub (schimbare: "iese X intră Y" → no = X, in_no = Y) · shot (șut; outcome: on = pe poartă, off = pe lângă, blocked = blocat, post = bară) · save (paradă, apărare portar) ·
 corner · free_kick (lovitură liberă) · foul (fault) · offside (ofsaid) · pass (pasă; outcome: ok = reușită / pasă cheie / pasă bună, fail = pasă greșită) ·
 cross (centrare; ok / fail) · dribble (dribling; okm = reușit, failm = ratat) · tackle (tackling, deposedare; okm = reușit, failm = ratat) ·
-interception (interceptare) · clearance (degajare) · loss (minge pierdută, a pierdut mingea)`;
+interception (interceptare) · clearance (degajare) · loss (minge pierdută, a pierdut mingea) ·
+handball (henț) · offside_won (ofsaid provocat) · key_pass (pasă cheie, pasă decisivă) · through_pass (pasă printre, în adâncime) ·
+press_pass (pasă sub presiune) · wrong_pass (pasă greșită) · recovery (recuperare, a câștigat mingea) · duel (duel; okm = câștigat, failm = pierdut) ·
+pen_won (penalty câștigat, faultat în careu) · pen_comm (penalty comis, a făcut penalty)
+Prefer the specific pass types (key_pass, through_pass, press_pass, wrong_pass) over "pass" when the analyst says them.`;
 
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json" } });
 const squad = t => `${t?.name || "?"}: ${(Array.isArray(t?.players) ? t.players : []).slice(0, 40).map(p => `#${String(p.no).slice(0, 3)} ${String(p.name).slice(0, 40)}`).join(", ")}`;
