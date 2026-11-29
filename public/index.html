@@ -213,6 +213,8 @@ nav.tabs button[aria-current="page"]{color:var(--ink);box-shadow:inset 0 3px 0 v
 #view.vgrid .vleft,#view.vgrid .vright{display:contents}
 .c-tag{order:1}.c-clips{order:2}.c-lib{order:3}.c-src{order:4}.c-sync{order:5}
 .c-rec{order:1}
+.pnh{font:600 13px var(--cond);color:var(--muted);margin:2px 0 4px}.evbar.sp3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.ev.big{padding:16px 12px;font-size:17px;justify-content:center}
 .lsw{margin-top:12px}.lsw button{flex:1}
 .note .btn{margin-left:6px}
 #view.secd .vleft>*{order:1}.vnav{order:0!important;margin-top:12px}.vnav button{flex:1;min-width:0}
@@ -287,10 +289,10 @@ nav.tabs button[aria-current="page"]{color:var(--ink);box-shadow:inset 0 3px 0 v
   <main id="view"></main>
 </div>
 <nav class="tabs"><div>
+  <button data-tab="setup"></button>
   <button data-tab="match"></button>
   <button data-tab="video"></button>
   <button data-tab="log"></button>
-  <button data-tab="setup"></button>
   <button data-tab="config"></button>
   <button data-tab="export"></button>
   <button data-tab="guide"></button>
@@ -315,7 +317,7 @@ ro:{tab_match:"Meci",tab_video:"Video",tab_pro:"Tactică",tab_guide:"Ghid",
  v_pick:"Alege jucătorul",v_clips:"Clipuri",v_all_teams:"Ambele echipe",v_all_ev:"Toate fazele",v_all_pl:"Toți jucătorii",
  v_play_all:"Rulează toate ({0})",v_stop:"Oprește",v_no_clips:"Niciun clip încă. Marchează pe video sau înregistrează în ecranul Meci și setează sincronizarea.",
  v_start:"Început",v_end:"Final",v_adj_hint:"− mai devreme, + mai târziu",v_len:"Clip: {0} s înainte · {1} s după",v_changed:"Video nou: sincronizarea a fost resetată.",v_nosync:"fără sincronizare",
- demo_btn:"Încarcă meciul de test",ls_clock:"⏱ Live (cronometru)",ls_video:"▶ După video",ls_need:"Ca să notezi după video, pune video-ul și setează startul reprizelor în Video → Sursă.",ls_go:"Mergi la Sursă",v_sec_mark:"Marcare",v_sec_players:"Jucători",v_sec_tac:"Tactică",v_sec_src:"Sursă",
+ demo_btn:"Încarcă meciul de test",pn_card:"Cartonaș",pn_pen:"Penalty",pn_won:"Câștigat",pn_comm:"Comis",pn_wonf:"Câștigată",pn_commf:"Comisă",pn_lost:"Pierdut",pn_sp:"Faze fixe",pn_fk:"Lovitură liberă",pn_corner:"Corner",pn_other:"Altele",pn_2y:"Al doilea galben",ls_clock:"⏱ Live (cronometru)",ls_video:"▶ După video",ls_need:"Ca să notezi după video, pune video-ul și setează startul reprizelor în Video → Sursă.",ls_go:"Mergi la Sursă",v_sec_mark:"Marcare",v_sec_players:"Jucători",v_sec_tac:"Tactică",v_sec_src:"Sursă",
  taste_t:"Analiză video completă",taste_d:"În planul Date vezi ca clipuri golurile și cartonașele din foaia de joc. Cu Analiză video primești în plus:",
  taste_1:"toate fazele ca clipuri: marcate live, pe video sau din comentariul vocal",taste_2:"biblioteca fiecărui jucător",taste_3:"analiză tactică: cele 4 momente ale jocului și fazele fixe, cu filtre încrucișate",taste_4:"tăierea clipurilor din MP4 (în curând)",
  taste_btn:"Activează Analiză video",taste_note:"Deocamdată se activează gratuit, și din Setări → Plan; abonamentul vine odată cu conturile.",taste_clips:"Goluri și cartonașe",
@@ -360,7 +362,7 @@ ro:{tab_match:"Meci",tab_video:"Video",tab_pro:"Tactică",tab_guide:"Ghid",
  coach_l:"antrenor",referee_l:"arbitru",pen:"(pen.)",og:"(autogol)",stats_h:"Statistici ({0} – {1})",card_y:"G",card_r:"R",card_2:"G2/R",
  csv_head:"Minut,Perioada,Echipa,Numar,Jucator,Eveniment,Rezultat,Parte corp,Zona,Jucator 2,Echipa jucator 2,Intra,Incomplet",yes:"da",
  thirds:["treimea defensivă","mijlocul terenului","treimea ofensivă"],lanes:["bandă stânga","semi-spațiu stânga","centru","semi-spațiu dreapta","bandă dreapta"],
- ev:{goal:"Gol",pen_goal:"Gol penalty",own_goal:"Autogol",pen_miss:"Penalty ratat",yellow:"Galben",red:"Roșu",sub:"Schimbare",shot:"Șut",save:"Paradă",corner:"Corner",
+ ev:{pen_won:"Penalty câștigat",pen_comm:"Penalty comis",recovery:"Recuperare",duel:"Duel",goal:"Gol",pen_goal:"Gol penalty",own_goal:"Autogol",pen_miss:"Penalty ratat",yellow:"Galben",red:"Roșu",sub:"Schimbare",shot:"Șut",save:"Paradă",corner:"Corner",
   free_kick:"Lov. liberă",foul:"Fault",offside:"Ofsaid",goal_kick:"Lov. de poartă",throw_in:"Aruncare",pass:"Pasă",cross:"Centrare",dribble:"Dribling",tackle:"Tackling",
   interception:"Interceptare",clearance:"Degajare",loss:"Minge pierdută",second_yellow:"Al doilea galben (eliminat)"},
  p2:{assist:"Assist",fouled:"Jucător faultat",receiver:"Primitor"},
@@ -379,7 +381,7 @@ en:{tab_match:"Match",tab_video:"Video",tab_pro:"Tactics",tab_guide:"Guide",
  v_pick:"Pick the player",v_clips:"Clips",v_all_teams:"Both teams",v_all_ev:"All events",v_all_pl:"All players",
  v_play_all:"Play all ({0})",v_stop:"Stop",v_no_clips:"No clips yet. Tag on the video, or log on the Match screen and set the sync.",
  v_start:"Start",v_end:"End",v_adj_hint:"− earlier, + later",v_len:"Clip: {0} s before · {1} s after",v_changed:"New video: the sync was reset.",v_nosync:"not synced",
- demo_btn:"Load the test match",ls_clock:"⏱ Live (clock)",ls_video:"▶ From video",ls_need:"To log from the video, add the video and set the kick-off of each half in Video → Source.",ls_go:"Go to Source",v_sec_mark:"Tagging",v_sec_players:"Players",v_sec_tac:"Tactics",v_sec_src:"Source",
+ demo_btn:"Load the test match",pn_card:"Card",pn_pen:"Penalty",pn_won:"Won",pn_comm:"Conceded",pn_wonf:"Won",pn_commf:"Conceded",pn_lost:"Lost",pn_sp:"Set pieces",pn_fk:"Free kick",pn_corner:"Corner",pn_other:"Other",pn_2y:"Second yellow",ls_clock:"⏱ Live (clock)",ls_video:"▶ From video",ls_need:"To log from the video, add the video and set the kick-off of each half in Video → Source.",ls_go:"Go to Source",v_sec_mark:"Tagging",v_sec_players:"Players",v_sec_tac:"Tactics",v_sec_src:"Source",
  taste_t:"Full video analysis",taste_d:"On the Data plan you see the goals and cards from the match sheet as clips. Video analysis adds:",
  taste_1:"every action as a clip: tagged live, on the video or from voice commentary",taste_2:"a library for every player",taste_3:"tactical analysis: the 4 moments of the game and set pieces, with cross-filters",taste_4:"cutting clips from an MP4 (coming soon)",
  taste_btn:"Turn on Video analysis",taste_note:"For now it's free to turn on, also from Settings → Plan; the subscription comes with accounts.",taste_clips:"Goals and cards",
@@ -424,7 +426,7 @@ en:{tab_match:"Match",tab_video:"Video",tab_pro:"Tactics",tab_guide:"Guide",
  coach_l:"coach",referee_l:"referee",pen:"(pen.)",og:"(o.g.)",stats_h:"Statistics ({0} – {1})",card_y:"Y",card_r:"R",card_2:"Y2/R",
  csv_head:"Minute,Period,Team,Number,Player,Event,Outcome,Body part,Zone,Player 2,Player 2 team,On,Incomplete",yes:"yes",
  thirds:["defensive third","middle third","attacking third"],lanes:["left wing","left half-space","centre","right half-space","right wing"],
- ev:{goal:"Goal",pen_goal:"Penalty goal",own_goal:"Own goal",pen_miss:"Missed penalty",yellow:"Yellow",red:"Red",sub:"Substitution",shot:"Shot",save:"Save",corner:"Corner",
+ ev:{pen_won:"Penalty won",pen_comm:"Penalty conceded",recovery:"Ball won",duel:"Duel",goal:"Goal",pen_goal:"Penalty goal",own_goal:"Own goal",pen_miss:"Missed penalty",yellow:"Yellow",red:"Red",sub:"Substitution",shot:"Shot",save:"Save",corner:"Corner",
   free_kick:"Free kick",foul:"Foul",offside:"Offside",goal_kick:"Goal kick",throw_in:"Throw-in",pass:"Pass",cross:"Cross",dribble:"Dribble",tackle:"Tackle",
   interception:"Interception",clearance:"Clearance",loss:"Ball lost",second_yellow:"Second yellow (sent off)"},
  p2:{assist:"Assist",fouled:"Fouled player",receiver:"Receiver"},
@@ -450,11 +452,12 @@ const CATALOG=[
   {id:"pass",color:"#5DADE2",outcomes:["ok","fail"],p2:{key:"receiver",team:"own"}},
   {id:"cross",color:"#48C9B0",outcomes:["ok","fail"]},
   {id:"dribble",color:"#F1948A",outcomes:["okm","failm"]},{id:"tackle",color:"#AF7AC5",outcomes:["okm","failm"]},
-  {id:"interception",color:"#76D7C4"},{id:"clearance",color:"#BFC9CA"},{id:"loss",color:"#E74C3C"}];
+  {id:"interception",color:"#76D7C4"},{id:"clearance",color:"#BFC9CA"},{id:"loss",color:"#E74C3C"},
+  {id:"pen_won",color:"#2E86C1"},{id:"pen_comm",color:"#C0392B"},{id:"recovery",color:"#27AE60"},{id:"duel",color:"#D68910",outcomes:["okm","failm"]}];
 const DERIVED={second_yellow:{id:"second_yellow",color:"#D2352B"}};
-const CORE=["goal","pen_goal","own_goal","pen_miss","yellow","red","sub"];
-const L2=["shot","save","corner","free_kick","foul","offside","goal_kick"];
-const L4=["pass","cross","dribble","tackle","interception","clearance","loss"];
+const CORE=["goal","pen_goal","own_goal","pen_miss","yellow","red","sub","pen_won","pen_comm"];
+const L2=["shot","save","corner","free_kick","foul","offside","goal_kick","throw_in"];
+const L4=["pass","cross","dribble","tackle","interception","clearance","loss","recovery","duel"];
 const ASSIST_FROM=["corner","free_kick","cross","pass"];
 
 function preset(level){const ev={};
@@ -486,6 +489,7 @@ if(!S.lang)S.lang=navLang;
 if(!S.perm)S.perm={home:[],away:[]};
 delete S.pos;
 if(!S.config.ev)S.config.ev=preset(S.config.base||4);
+{const pr=preset(S.config.base||4);for(const id in pr)if(!S.config.ev[id])S.config.ev[id]=pr[id]} /* new event types for older saved settings */
 /* older versions stored outcome / body part as Romanian text: convert to keys */
 const RO_OUT={"Apărat":"saved","Pe lângă":"off","Bară":"post","Pe poartă":"on","Blocat":"blocked","Reușită":"ok","Ratată":"fail","Reușit":"okm","Ratat":"failm"};
 const RO_BODY={"Picior drept":"right","Picior stâng":"left","Cap":"head","Altă parte":"other"};
@@ -566,8 +570,8 @@ const byVideo=()=>S.tab==="match"&&S.logSrc==="video"&&isFull();
 function stamp(){if(byVideo()){if(!VP||!Object.keys(S.video.k).length){toast(t("ls_need"));return null}
     const vt=Math.round(VP.get()*10)/10,m=minuteAtVT(vt);if(!m){toast(t("v_need_sync"));return null}return{min:m.min,add:m.add,s:m.s,vt}}
   const m=nowMinute();return{min:m.min,add:m.add,s:gameSec(),vt:null}}
-function startEvent(id){if(roster(S.side).length<SPORT.starters){toast(t("fill_roster"));return}
-  const st=stamp();if(!st)return;P={t:id,team:S.side,min:st.min,add:st.add,s:st.s,vt:st.vt,zone:null,pid:null};
+function startEvent(id,team,preOut){team=team||S.side;if(roster(team).length<SPORT.starters){toast(t("fill_roster"));return}
+  const st=stamp();if(!st)return;P={t:id,team,min:st.min,add:st.add,s:st.s,vt:st.vt,zone:null,pid:null,preOut:preOut||null};
   if(cfg(id).player==="none"&&!cfg(id).zone)return proceed();renderMatch()}
 function cancelEvent(){P=null;renderMatch()}
 function chooseZone(z){if(!P)return;P.zone=z;if(cfg(P.t).player==="none"){P.pid=null;return proceed()}renderMatch()}
@@ -579,8 +583,8 @@ function choosePlayer(no,k){
   P.pid=no;P.inc=false;proceed()}
 function noPlayer(){if(!P||P.t==="sub")return;P.pid=null;P.inc=cfg(P.t).player==="req";proceed()}
 function proceed(){const c=cfg(P.t),d=byId(P.t);if(d.sub)return subSheet();
-  const needs=(c.outcome&&d.outcomes)||(c.body&&d.body)||(c.p2&&d.p2);
-  if(needs)return detailsSheet({outcome:c.outcome&&d.outcomes?d.outcomes[0]:null,body:null,p2:suggestP2()?.pid||""});commit()}
+  const needs=(c.outcome&&d.outcomes&&!P.preOut)||(c.body&&d.body)||(c.p2&&d.p2);
+  if(needs)return detailsSheet({outcome:P.preOut||(c.outcome&&d.outcomes?d.outcomes[0]:null),body:null,p2:suggestP2()?.pid||""});commit(P.preOut?{outcome:P.preOut}:{})}
 function suggestP2(){if(!P||P.t!=="goal")return null;
   for(let i=S.events.length-1;i>=0;i--){const e=S.events[i];if(e.team!==P.team)continue;
     if(ASSIST_FROM.includes(e.t)&&e.pid&&e.pid!==P.pid&&(P.s-e.s)<=60)return{pid:e.pid,why:`${evLabel(e.t)} ${fmtMin(e.min,e.add)}`};return null}return null}
@@ -675,6 +679,7 @@ function renderMatch(){const V=$("#view");
    <div class="sectionh">${t("bench")} <small>${t("subs_used",L.subs,SPORT.maxSubs)}</small></div><div class="bench">${bench||`<span class="hint">${t("no_bench")}</span>`}</div>${isFull()?recCard(byVideo()?"video":"clock"):""}`}`;
   V.querySelectorAll("[data-side]").forEach(b=>b.onclick=()=>{S.side=b.dataset.side;persist();renderMatch()});
   V.querySelectorAll("[data-ev]").forEach(b=>b.onclick=()=>startEvent(b.dataset.ev));
+  V.querySelectorAll("[data-pn]").forEach(b=>b.onclick=()=>panelClick(b.dataset.pn));
   V.querySelectorAll("[data-lm]").forEach(b=>b.onclick=()=>proStart(b.dataset.lm,S.side,byVideo()?"video":"live"));
   V.querySelectorAll("[data-z]").forEach(b=>b.onclick=()=>chooseZone(+b.dataset.z));
   V.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>choosePlayer(b.dataset.p,+b.dataset.k));
@@ -977,9 +982,30 @@ const isFull=()=>S.plan!=="date";
 const SP_EV=["corner","free_kick","throw_in"];
 const curLevel=()=>S.config.level==="custom"?S.config.base:S.config.level;
 /* the one marking panel, used on Match and on Video */
-function markPanel(ctx){const L=curLevel(),defs=activeDefs().filter(d=>!(L>=2&&SP_EV.includes(d.id))),mom=proLive()?MOM.filter(M=>M.id!=="set_piece"):[],evk=ctx==="match"?"ev":"vev";
-  return`${mom.length?`<div class="mbar" aria-label="${esc(tp("live"))}">${mom.map(M=>`<button data-lm="${M.id}" style="--mc:${M.color}">${esc(LL(M.l))}</button>`).join("")}</div>`:""}
-   <div class="evbar">${defs.map(d=>`<button class="${CORE.includes(d.id)?"core":""}" data-${evk}="${d.id}"><i style="background:${d.color}"></i>${esc(evLabel(d.id))}</button>`).join("")}${L>=2?`<button data-lm="set_piece"><i style="background:${MOMBY.set_piece.color}"></i>${esc(LL(MOMBY.set_piece.l))}</button>`:""}</div>`}
+const PANEL_TOP=["goal","yellow","red","second_yellow","sub","pen_won","pen_comm"],PANEL_HIDE=[...PANEL_TOP,"corner","free_kick","throw_in","goal_kick"],PANEL_LAST=["own_goal","pen_goal","pen_miss"];
+/* the one marking panel: 1) goal · card · penalty · sub  2) moments of the game  3) set pieces  4–5) the rest */
+function markPanel(ctx){const L=curLevel(),on=id=>cfg(id).on,mom=proLive()?MOM.filter(M=>M.id!=="set_piece"):[];
+  const b=(k,label,color,cls)=>`<button class="${cls||""}" data-pn="${k}"><i style="background:${color}"></i>${esc(label)}</button>`;
+  const top=[on("goal")?b("goal",evLabel("goal"),"#FFFFFF","core"):"",b("card",t("pn_card"),"#F2C230","core"),
+    on("pen_won")||on("pen_comm")?b("pen",t("pn_pen"),"#2E86C1","core"):"",on("sub")?b("sub",evLabel("sub"),"#3B82C4","core"):""].join("");
+  const rest=activeDefs().filter(d=>!PANEL_HIDE.includes(d.id)).sort((a,c)=>PANEL_LAST.includes(a.id)-PANEL_LAST.includes(c.id));
+  return`<div class="evbar">${top}</div>
+   ${mom.length?`<div class="mbar" aria-label="${esc(tp("live"))}">${mom.map(M=>`<button data-lm="${M.id}" style="--mc:${M.color}">${esc(LL(M.l))}</button>`).join("")}</div>`:""}
+   ${L>=2?`<div class="pnh">${t("pn_sp")}</div><div class="evbar sp3">${b("fk",t("pn_fk"),"#C77DBA")}${b("corner",t("pn_corner"),"#E08E3C")}${b("other",t("pn_other"),"#A0A0A0")}</div>`:""}
+   ${rest.length?`<div class="evbar">${rest.map(d=>b("ev:"+d.id,evLabel(d.id),d.color)).join("")}</div>`:""}`}
+function optSheet(title,items){openSheet(`<h2>${esc(title)}</h2><div class="grid2">${items.map((it,i)=>`<button class="ev big" data-x="op" data-v="${i}"><i style="background:${it[2]||"#A0A0A0"}"></i>${esc(it[0])}</button>`).join("")}</div>
+  <button class="btn block" style="margin-top:12px" data-x="close">${t("cancel")}</button>`,{op:v=>{closeSheet();items[+v][1]()}})}
+/* set pieces: on level 4 they open the tactical window (type + for/against already chosen); otherwise a simple event for the team that takes it */
+function spGo(kind,won){if(proLive())return proStart("set_piece",S.side,byVideo()?"video":"live",{sp_type:kind==="corner"?"Corner":"FK_Direct",sp_side:won?"Attacking":"Defending"});
+  startEvent(kind,won?S.side:other(S.side))}
+function panelClick(k){
+  if(k==="card")return optSheet(t("pn_card"),[[evLabel("yellow"),()=>startEvent("yellow"),"#F2C230"],[t("pn_2y"),()=>startEvent("second_yellow"),"#E67E22"],[evLabel("red"),()=>startEvent("red"),"#D2352B"]]);
+  if(k==="pen")return optSheet(t("pn_pen"),[[t("pn_won"),()=>startEvent("pen_won"),"#2E86C1"],[t("pn_comm"),()=>startEvent("pen_comm"),"#C0392B"]]);
+  if(k==="fk")return optSheet(t("pn_fk"),[[t("pn_wonf"),()=>spGo("free_kick",true),"#C77DBA"],[t("pn_commf"),()=>spGo("free_kick",false),"#7D3C98"]]);
+  if(k==="corner")return optSheet(t("pn_corner"),[[t("pn_won"),()=>spGo("corner",true),"#E08E3C"],[t("pn_comm"),()=>spGo("corner",false),"#A04000"]]);
+  if(k==="other")return optSheet(t("pn_other"),[[evLabel("goal_kick"),()=>startEvent("goal_kick"),"#A0A0A0"],[evLabel("throw_in"),()=>startEvent("throw_in"),"#A0A0A0"]]);
+  if(k==="ev:duel")return optSheet(evLabel("duel"),[[t("pn_won"),()=>startEvent("duel",null,"okm"),"#27AE60"],[t("pn_lost"),()=>startEvent("duel",null,"failm"),"#C0392B"]]);
+  startEvent(k.startsWith("ev:")?k.slice(3):k)}
 /* set piece tag → also counts as corner / free kick / throw-in in the event log and stats */
 const SP_MAP={Corner:"corner",FK_Direct:"free_kick",FK_Indirect:"free_kick",Throw_In:"throw_in"};
 function spLink(p){S.events=S.events.filter(e=>e.link!==p.id);if(!p||p.m!=="set_piece"||p.del)return;const tp_=SP_MAP[p.d.sp_type];if(!tp_)return;
@@ -1136,13 +1162,13 @@ function proRegain(p,L){if(p.m!=="att_def")return null;L=L||proSorted();const i=
     if(q.m==="def_att"){const a=proVT(p),b=proVT(q);let d=a!=null&&b!=null?b-a:(p.s!=null&&q.s!=null?q.s-p.s:null);return d!=null&&d>=0&&d<=60?Math.round(d):null}
     if(q.m==="att_def")return null}return null}
 
-function proStart(mid,team,src){if(roster(team).length<SPORT.starters)return toast(t("fill_roster"));
+function proStart(mid,team,src,pre){if(roster(team).length<SPORT.starters)return toast(t("fill_roster"));
   const d={id:null,m:mid,team,vt:null,s:null,period:null,min:null,add:0,zone:null,d:{},out:null,pl:[],note:""};
   if(src==="video"){if(!VP)return toast(tp("need_video"));d.vt=Math.round(VP.get()*10)/10;const m=minuteAtVT(d.vt);
     if(m){d.s=m.s;d.min=m.min;d.add=m.add;d.period=SPORT.periods[periodAtVT(d.vt)].id}
     if(S.proPause!==false){VP.pause();PRESUME=true}}
   else{const m=nowMinute();d.s=gameSec();d.min=m.min;d.add=m.add;d.period=SPORT.periods[S.clock.p].id}
-  if(mid==="set_piece")d.d.sp_side="Attacking";
+  if(mid==="set_piece")d.d.sp_side="Attacking";if(pre)Object.assign(d.d,pre);
   PD=d;proSheet()}
 function proEdit(id){const p=S.pro.find(x=>x.id===id);if(!p)return;PD=JSON.parse(JSON.stringify(p));proSheet()}
 function zgrid(sel,act,counts){const sh=ZSHORT[S.lang]||ZSHORT.ro;const max=counts?Math.max(1,...Object.values(counts)):1;
@@ -1274,8 +1300,10 @@ function guideSections(){return[
    <ul><li>${G("Schimbi echipa din cele două butoane de deasupra terenului.","Switch team with the two buttons above the pitch.")}</li>
    <li>${G("<b>Notezi după meci, la video?</b> (planul Analiză video) Sus alegi <b>▶ După video</b>: apare filmarea deasupra terenului și minutul se ia din video. Totul se notează tot aici, pe Meci; tabul Video doar arată și sortează clipurile.","<b>Logging after the match, from the video?</b> (Video analysis plan) At the top choose <b>▶ From video</b>: the footage appears above the pitch and the minute comes from the video. Everything is still logged here on Match; the Video tab only shows and sorts the clips.")}</li>
    <li>${G("Ai greșit? „Anulează ultimul”, sau corectezi oricând în <b>Jurnal</b>.","Made a mistake? “Undo last”, or fix it any time in the <b>Log</b>.")}</li></ul>
+   <p>${G("<b>Primul rând</b>: Gol, <b>Cartonaș</b> (alegi galben, al doilea galben sau roșu), <b>Penalty</b> (câștigat sau comis), Schimbare. Dedesubt, la nivelul 4, cele 4 momente ale jocului.","<b>First row</b>: Goal, <b>Card</b> (choose yellow, second yellow or red), <b>Penalty</b> (won or conceded), Substitution. Below it, on level 4, the 4 moments of the game.")}</p>
    <h4>${G("Faze fixe","Set pieces")}</h4>
-   <p>${G("Butonul <b>Fază fixă</b>: alegi corner, lovitură liberă sau aruncare și dacă e <b>a noastră</b> (pentru) sau <b>a lor</b> (împotrivă). Așa le ai și pe ale adversarului.","The <b>Set piece</b> button: choose corner, free kick or throw-in and whether it's <b>ours</b> (for) or <b>theirs</b> (against). That way you also have the opponent's.")}</p>
+   <p>${G("<b>Lovitură liberă</b> și <b>Corner</b>: alegi <b>câștigat</b> (a noastră) sau <b>comis</b> (a lor), așa le ai și pe ale adversarului. La <b>Altele</b> găsești lovitura de poartă și aruncarea de la margine. La nivelul 4 se deschide și fereastra cu detalii (execuție, rezultat).","<b>Free kick</b> and <b>Corner</b>: choose <b>won</b> (ours) or <b>conceded</b> (theirs), so you also have the opponent's. <b>Other</b> holds the goal kick and the throw-in. On level 4 the details window opens too (delivery, outcome).")}</p>
+   <p>${G("Mai jos sunt restul acțiunilor: șut, pasă, fault, dribling, tackling, <b>recuperare</b>, <b>duel</b> (câștigat sau pierdut) și altele.","Below are the other actions: shot, pass, foul, dribble, tackle, <b>ball won</b>, <b>duel</b> (won or lost) and more.")}</p>
    ${GIMG("setpiece",G("Fereastra Fază fixă","The set piece window"))}
    <h4>${G("Fără să te uiți în telefon: comentariul vocal (planul Analiză video)","Without looking at the phone: voice commentary (Video analysis plan)")}</h4>
    <p>${G("Alegi echipa ta, apeși <b>Pornește înregistrarea</b> și vorbești scurt: <i>„10, pasă greșită”</i>, <i>„gol, 45, assist 10”</i>, <i>„iese 20 intră 17”</i>. Pentru adversar începi cu <b>„ei”</b>: <i>„ei, gol”</i>. După meci apeși <b>Transformă comentariul</b> și verifici lista.","Choose your team, tap <b>Start recording</b> and speak briefly: <i>“10, bad pass”</i>, <i>“goal, 45, assist 10”</i>, <i>“20 off 17 on”</i>. For the opponent start with <b>“they”</b>: <i>“they, goal”</i>. After the match tap <b>Convert commentary</b> and check the list.")}</p>
