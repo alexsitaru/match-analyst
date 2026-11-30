@@ -228,7 +228,7 @@ nav.tabs button[aria-current="page"]{color:var(--ink);box-shadow:inset 0 3px 0 v
 .pnh{font:600 13px var(--cond);color:var(--muted);margin:2px 0 4px}.evbar.sp3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .ev.big{padding:16px 12px;font-size:17px;justify-content:center}
 .lsw{margin-top:12px}.lsw button{flex:1}
-.c-lang h3{font-size:16px;margin-bottom:6px}.mlist{max-height:260px;overflow:auto}.mrow{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}.mrow .mo{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;background:none;border:0;padding:4px 6px;cursor:pointer;font:inherit;color:inherit;border-radius:6px}.mrow .mo:hover{background:var(--bg)}.mrow .mo .hint{margin:0}.mrow.cur{box-shadow:inset 3px 0 0 var(--green)}.c-lang .seg{display:inline-flex}.c-lang .seg button{padding:6px 16px}
+.c-lang h3{font-size:16px;margin-bottom:6px}.mlist{max-height:260px;overflow:auto}.pcards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}.pcard{border:2px solid var(--line);border-radius:12px;padding:10px}.pcard[data-pc]{cursor:pointer}.pcard.act{border-color:var(--accent)}.pcard.sel{border-color:var(--ink)}.pcard .ph{display:flex;justify-content:space-between;gap:4px;align-items:baseline}.pcard .ph span{font-size:12px;color:var(--accent);font-weight:700}.pcard .pp{font-weight:700;margin:2px 0 6px}.pcard ul{margin:0;padding-left:16px;font-size:13px;line-height:1.35}.pbuy{border-top:1px solid var(--line);margin-top:12px;padding-top:12px}.mrow{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}.mrow .mo{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;background:none;border:0;padding:4px 6px;cursor:pointer;font:inherit;color:inherit;border-radius:6px}.mrow .mo:hover{background:var(--bg)}.mrow .mo .hint{margin:0}.mrow.cur{box-shadow:inset 3px 0 0 var(--accent)}.c-lang .seg{display:inline-flex}.c-lang .seg button{padding:6px 16px}
 .note .btn{margin-left:6px}
 #view.secd .vleft>*{order:1}.vnav{order:0!important;margin-top:12px}.vnav button{flex:1;min-width:0}
 .taste ul{margin:4px 0 10px;padding-left:20px}.taste li{margin:3px 0}.recon{background:var(--red);border-color:var(--red);color:#fff}
@@ -1129,7 +1129,7 @@ function loginHtml(){return`<label for="a_em">E-mail</label><input id="a_em" typ
   <div class="grid2" style="margin-top:12px"><button class="btn primary" id="a_in">${LC("Intră","Sign in")}</button><button class="btn" id="a_new">${LC("Cont nou","New account")}</button></div>
   <button class="btn sm" style="margin-top:8px" id="a_forgot">${LC("Am uitat parola","Forgot password")}</button><p id="a_msg" class="hint" style="margin-bottom:0"></p>
   <p class="hint">${LC("Același cont merge și la celelalte aplicații de pe aplicatii-utile.ro.","The same account works for the other apps on aplicatii-utile.ro.")}</p>`}
-function aMsg(x,ok){const el=$("#a_msg");if(el){el.textContent=x;el.style.color=ok?"var(--green)":"var(--red)"}else toast(x)}
+function aMsg(x,ok){const el=$("#a_msg");if(el){el.textContent=x;el.style.color=ok?"var(--accent)":"var(--red)"}else toast(x)}
 const aVal=()=>({em:(($("#a_em")||{}).value||"").trim(),pw:($("#a_pw")||{}).value||""});
 async function intra(){const v=aVal();if(!v.em||!v.pw)return aMsg(LC("Scrie e-mailul și parola.","Type the e-mail and the password."));aMsg(LC("Se verifică…","Checking…"),true);
   const {data,error}=await sb.auth.signInWithPassword({email:v.em,password:v.pw});if(error)return aMsg(trCont(error.message));await intraInCont(data.user)}
@@ -1161,6 +1161,8 @@ async function intraInCont(user){sbUser=user;
     if(prim)S.cloud={mhash:{},mupd:{},clubHash:nou?clubHash():null,clubUpd:nou?info.updated_at:null,membri:[]};
     Object.assign(S.cloud,{clubId:info.club_id,rol:info.rol,plan:info.plan,max:info.max_membri,numeClub:info.nume,email:user.email,valabilPana:info.valabil_pana});
     persist();render();await sync();
+    if(PLATA_INTOARCERE==="ok"){toast(LC("Mulțumim! Plata a fost primită; abonamentul se activează în câteva secunde.","Thank you! Payment received; the subscription activates in a few seconds."));setTimeout(async()=>{await sync();render()},6000)}
+    else if(PLATA_INTOARCERE==="anulat")toast(LC("Plata a fost anulată.","The payment was cancelled."));
   }catch(e){console.error("cont",e);const m=trCont(e.message||e);toast(m);aMsg(m);
     if(/INVITATIE|ALT_CLUB|COLEGI|PLIN/.test(String(e.message))){invitatie=null;try{localStorage.removeItem("ma_invitatie")}catch(x){}}render()}}
 
@@ -1223,6 +1225,32 @@ function matchesCard(){if(!conectat())return`<div class="card c-ml"><h3>☁️ $
     ${S.demo?`<p class="hint" style="margin-top:0">${LC("Meciul de test nu se salvează în cont.","The test match is not saved to the account.")}</p>`:""}<div id="mlist">${mlHtml()}</div></div>`}
 function bindMatches(){const g=$("#gocont");if(g)g.onclick=()=>setTab("config");if(conectat()){if(ML===null)loadML();else bindML()}}
 
+/* ---------- payments (Stripe, one-off for 1 month or 1 year; the club owner buys) ---------- */
+const PRET={antrenor:{1:50,12:400},club:{1:199,12:1600}};
+const PLATI_VIZIBILE=(()=>{try{const q=new URLSearchParams(location.search);if(q.has("plati-test"))localStorage.setItem("ma_plati_test",q.get("plati-test")==="0"?"0":"1");return !PERIOADA_TEST||localStorage.getItem("ma_plati_test")==="1"}catch(e){return !PERIOADA_TEST}})();
+const PLATA_INTOARCERE=(()=>{try{const v=new URLSearchParams(location.search).get("plata");if(v)history.replaceState(null,"",location.pathname+location.hash);return v}catch(e){return null}})();
+let planCumpar="antrenor";
+const PLAN_INFO=()=>[
+  ["free",LC("Date","Data"),"0 lei",[LC("Notare, statistici, export","Logging, statistics, export"),LC("Video: goluri și cartonașe","Video: goals and cards"),LC("Tabla tactică: 3 situații","Tactics board: 3 situations"),LC("Probă: 20 min voce + 2 foi","Trial: 20 min voice + 2 sheets")]],
+  ["antrenor",LC("Antrenor","Coach"),LC("50 lei / lună","50 lei / month"),[LC("Video complet, clipuri pe jucători","Full video, clips per player"),LC("Tactică, desen pe video, tabla completă","Tactics, drawing on video, full board"),LC("5 meciuri cu AI pe lună","5 AI matches a month"),LC("1 utilizator","1 user")]],
+  ["club","Club",LC("199 lei / lună","199 lei / month"),[LC("Tot ce are Antrenor","Everything in Coach"),LC("Până la 6 oameni în staff","Up to 6 staff members"),LC("25 meciuri cu AI pe lună, la comun","25 AI matches a month, shared"),LC("Meciuri și tablă comune","Shared matches and board")]]];
+const poateCumpara=()=>PLATI_VIZIBILE&&conectat()&&S.cloud.rol==="patron";
+function abonamentHtml(){const act=S.cloud.valabilPana?S.cloud.plan:"free";
+  const carduri=PLAN_INFO().map(([k,tl,pr,l])=>{const e=act===k,sel=k!=="free"&&planCumpar===k&&poateCumpara();
+    return`<div class="pcard ${e?"act":""} ${sel?"sel":""}" ${k!=="free"&&poateCumpara()?`data-pc="${k}"`:""}><div class="ph"><b>${tl}</b>${e?`<span>${LC("planul tău","your plan")}</span>`:""}</div><div class="pp">${pr}</div>
+      <ul>${l.map(x=>`<li>${x}</li>`).join("")}</ul>${k!=="free"?`<div class="hint" style="margin:6px 0 0">${PRET[k][12]} lei / ${LC("an","year")}</div>`:""}</div>`}).join("");
+  const pp=PRET[planCumpar],eco=pp[1]*12-pp[12];
+  const cump=poateCumpara()?`<div class="pbuy"><b>${S.cloud.valabilPana?LC("Prelungește sau schimbă planul","Extend or change the plan"):LC("Cumpără un abonament","Buy a subscription")}: ${planCumpar==="club"?"Club":LC("Antrenor","Coach")}</b>
+      <div class="hint" style="margin:2px 0 8px">${LC("Atinge un plan de mai sus ca să-l alegi.","Tap a plan above to choose it.")}</div>
+      <div class="grid2"><button class="btn" data-buy="1">${LC("1 lună","1 month")} – ${pp[1]} lei</button><button class="btn primary" data-buy="12">${LC("1 an","1 year")} – ${pp[12]} lei</button></div>
+      <p class="hint">${LC("La 1 an economisești","With 1 year you save")} ${eco} lei. ${LC("Plată unică cu cardul, prin Stripe. Nu se reînnoiește singur: te anunțăm înainte să expire. Dacă mai ai zile rămase, se adaugă la perioada nouă. Factura vine pe e-mail.","One-off card payment through Stripe. It does not renew by itself: we let you know before it expires. Any days left are added to the new period. The invoice comes by e-mail.")}</p></div>`
+    :S.cloud.rol!=="patron"?`<p class="hint">${LC("Abonamentul îl cumpără cel care a făcut clubul.","The club owner buys the subscription.")}</p>`:"";
+  return`<div class="card c-abon"><h3>${LC("Abonament","Subscription")}</h3><div class="pcards">${carduri}</div>${cump}</div>`}
+async function cumpara(luni){try{toast(LC("Deschid plata…","Opening the payment…"));const ses=(await sb.auth.getSession()).data.session;if(!ses)return toast(LC("Intră din nou în cont.","Sign in again."));
+  const r=await fetch(SUPA_URL+"/functions/v1/match-plata",{method:"POST",headers:{Authorization:"Bearer "+ses.access_token,apikey:SUPA_KEY,"Content-Type":"application/json"},body:JSON.stringify({plan:planCumpar,luni})});
+  const j=await r.json().catch(()=>({}));if(!r.ok||!j.url)return toast(j.error||LC("Nu am putut deschide plata.","Could not open the payment."));location.href=j.url}
+  catch(e){toast(trCont(e.message))}}
+
 /* account card (Settings) */
 function contCard(){if(!sb)return`<div class="card"><h3>${LC("Cont","Account")}</h3><p class="hint" style="margin:0">${LC("Intrarea în cont merge când ai internet.","Signing in works when you are online.")}</p></div>`;
   if(!sbUser)return`<div class="card c-cont"><h3>${LC("Cont","Account")}</h3><p class="hint" style="margin-top:0">${LC("Cu cont, meciurile, echipele și tabla tactică se salvează în siguranță și lucrezi împreună cu colegii din staff.","With an account, matches, teams and the tactics board are saved safely and you work together with your staff.")}</p>${loginHtml()}</div>`;
@@ -1236,8 +1264,11 @@ function contCard(){if(!sb)return`<div class="card"><h3>${LC("Cont","Account")}<
    <div class="card"><h3>${LC("Staff-ul (colegii din club)","Staff (club colleagues)")}</h3>
     ${pat?`${membri||`<p class="hint">${LC("Doar tu, deocamdată.","Just you, for now.")}</p>`}<p class="hint">${(c.membri||[]).length||1} ${LC("din","of")} ${c.max||1} ${LC("oameni","people")}. ${LC("Toți văd și lucrează pe aceleași meciuri, echipe și situații de pe tablă.","Everyone sees and works on the same matches, teams and board situations.")}</p>
       ${(c.max||1)>1?`<button class="btn primary block" id="cinv">＋ ${LC("Invită un coleg","Invite a colleague")}</button>`:`<p class="hint">${LC("Pentru colegi ai nevoie de planul Club (până la 6 oameni).","For colleagues you need the Club plan (up to 6 people).")}</p>`}`
-     :`<p class="hint">${LC("Faci parte din clubul lui","You are in the club of")} ${esc(c.numeClub||"")}. ${LC("Meciurile se salvează pentru tot clubul.","Matches are saved for the whole club.")}</p><button class="btn danger block" id="cleave">${LC("Ieși din club","Leave the club")}</button>`}</div>`}
+     :`<p class="hint">${LC("Faci parte din clubul lui","You are in the club of")} ${esc(c.numeClub||"")}. ${LC("Meciurile se salvează pentru tot clubul.","Matches are saved for the whole club.")}</p><button class="btn danger block" id="cleave">${LC("Ieși din club","Leave the club")}</button>`}</div>
+   ${PLATI_VIZIBILE||c.valabilPana?abonamentHtml():""}`}
 function bindCont(){const on=(id,f)=>{const el=$(id);if(el)el.onclick=f};
+  document.querySelectorAll("[data-pc]").forEach(b=>b.onclick=()=>{planCumpar=b.dataset.pc;render()});
+  document.querySelectorAll("[data-buy]").forEach(b=>b.onclick=()=>cumpara(+b.dataset.buy));
   on("#a_in",intra);on("#a_new",contNou);on("#a_forgot",uitat);on("#csync",()=>sync());on("#cout",iesi);
   on("#cinv",async()=>{try{const cod=await rpc("ma_invita");const link=location.origin+"/#invitatie-"+cod;
     openSheet(`<h2>${LC("Invită un coleg","Invite a colleague")}</h2><p>${LC("Trimite-i linkul (merge o singură dată, 7 zile). Își face cont cu e-mailul lui și intră direct în club.","Send them the link (works once, for 7 days). They make an account with their own e-mail and join the club straight away.")}</p>
