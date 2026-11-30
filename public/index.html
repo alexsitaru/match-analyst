@@ -228,7 +228,7 @@ nav.tabs button[aria-current="page"]{color:var(--ink);box-shadow:inset 0 3px 0 v
 .pnh{font:600 13px var(--cond);color:var(--muted);margin:2px 0 4px}.evbar.sp3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .ev.big{padding:16px 12px;font-size:17px;justify-content:center}
 .lsw{margin-top:12px}.lsw button{flex:1}
-.c-lang h3{font-size:16px;margin-bottom:6px}.c-lang .seg{display:inline-flex}.c-lang .seg button{padding:6px 16px}
+.c-lang h3{font-size:16px;margin-bottom:6px}.mlist{max-height:260px;overflow:auto}.mrow{display:flex;gap:8px;align-items:center;border-bottom:1px solid var(--line);padding:6px 0}.mrow .mo{flex:1;display:flex;flex-direction:column;align-items:flex-start;gap:1px;text-align:left;background:none;border:0;padding:4px 6px;cursor:pointer;font:inherit;color:inherit;border-radius:6px}.mrow .mo:hover{background:var(--bg)}.mrow .mo .hint{margin:0}.mrow.cur{box-shadow:inset 3px 0 0 var(--green)}.c-lang .seg{display:inline-flex}.c-lang .seg button{padding:6px 16px}
 .note .btn{margin-left:6px}
 #view.secd .vleft>*{order:1}.vnav{order:0!important;margin-top:12px}.vnav button{flex:1;min-width:0}
 .taste ul{margin:4px 0 10px;padding-left:20px}.taste li{margin:3px 0}.recon{background:var(--red);border-color:var(--red);color:#fff}
@@ -255,7 +255,7 @@ nav.tabs button[aria-current="page"]{color:var(--ink);box-shadow:inset 0 3px 0 v
   /* Teams on a laptop: setup, match sheet and match details on the left, the two squads on the right */
   body.st .wrap{max-width:1320px}body.st nav.tabs div{max-width:1320px}
   body.st #view{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:20px;align-items:start}body.st #view>*{min-width:0}
-  body.st .c-lang.wide{grid-column:1/-1}body.st .sbtns{margin-top:12px}
+  body.st .c-lang.wide{grid-column:1/-1}body.st .c-ml{grid-column:1/-1}body.st .sbtns{margin-top:12px}
   /* Match → live (clock) on a laptop: buttons on the left, pitch on the right */
   body.ml .wrap{max-width:1320px}body.ml nav.tabs div{max-width:1320px}
   body.ml #view{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"a p" "b p";column-gap:24px;align-items:start}
@@ -333,6 +333,7 @@ nav.tabs button[aria-current="page"]{color:var(--ink);box-shadow:inset 0 3px 0 v
 #home .hlang{display:flex;gap:8px;justify-content:center}#home .hlang button{background:none;border:0;color:inherit;opacity:.6;font:600 14px var(--body);cursor:pointer;padding:6px}#home .hlang button.sel{opacity:1;text-decoration:underline}
 #home .hf{font-size:12px;opacity:.6;text-align:center;line-height:1.5}#home .hf a{color:inherit}
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" async onload="window.initCont&&initCont()"></script>
 </head>
 <body>
 <div id="home" hidden></div>
@@ -541,7 +542,7 @@ function preset(level){const ev={};
 /* ================= Storage ================= */
 const KEY="ssr.v2.state",TKEY="ssr.v1.teams",PKEY="ssr.v2.templates";
 function load(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}}
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}if(typeof syncSoon==="function")syncSoon()}
 function store(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}
 const blankTeam=(n,c)=>({name:n,color:c,coach:"",formation:"4-4-2",text:""});
 const navLang=(navigator.language||"ro").toLowerCase().startsWith("ro")?"ro":"en";
@@ -840,7 +841,7 @@ function showHome(){const H=$("#home"),has=S.events.length>0;
   H.innerHTML=`<div class="hw"><div class="hl"><img src="/icon-192.png" alt=""><h1>Match Analyst</h1></div><p class="hs">${t("h_sub")}</p>
    <ul>${[["✍️",1],["📄",2],["🎬",3],["👤",4]].map(([i,n])=>`<li><i>${i}</i><span><b>${t("h_f"+n)}</b>${t("h_f"+n+"d")}</span></li>`).join("")}</ul>
    <div class="hb">${has?`<button class="go" id="hback">${t("h_back")}</button>`:""}<button class="${has?"":"go"}" id="hdemo">${t("h_demo")}</button><button id="hstart">${t("h_start")}</button>
-   ${isApp()?"":`<button id="hinst">📲 ${t("inst_t")}</button>`}</div>
+   ${isApp()?"":`<button id="hinst">📲 ${t("inst_t")}</button>`}${sbUser?"":`<button id="hacc">👤 ${LC("Intră în cont","Sign in")}</button>`}</div>
    <div class="hlang"><button data-hl="ro" class="${S.lang==="ro"?"sel":""}">Română</button><button data-hl="en" class="${S.lang==="en"?"sel":""}">English</button></div>
    <p class="hf">${t("h_foot")}</p></div>`;
   H.hidden=false;H.scrollTop=0;document.body.style.overflow="hidden";
@@ -848,7 +849,7 @@ function showHome(){const H=$("#home"),has=S.events.length>0;
   $("#hdemo").onclick=go(()=>{if(S.events.length)askDemo();else loadDemo()});
   $("#hstart").onclick=go(()=>setTab("setup"));
   const b=$("#hback");if(b)b.onclick=go(()=>setTab(S.tab==="video"?"video":"match"));
-  const i=$("#hinst");if(i)i.onclick=installGo;
+  const i=$("#hinst");if(i)i.onclick=installGo;const ha=$("#hacc");if(ha)ha.onclick=go(()=>setTab("config"));
   H.querySelectorAll("[data-hl]").forEach(x=>x.onclick=()=>{setLang(x.dataset.hl);showHome()})}
 function hideHome(){$("#home").hidden=true;document.body.style.overflow="";S.seen=1;persist()}
 function langCard(){return`${installCard()}<div class="card c-lang ${isApp()?"wide":""}"><h3>${t("language")} / ${S.lang==="ro"?"Language":"Limbă"}</h3>
@@ -867,13 +868,13 @@ function teamCard(side){const T=S.teams[side];const opts=TEAMS.map((x,i)=>`<opti
    <div class="hint">${esc(t("players_hint",SPORT.starters))}</div>
    <div class="err" id="err-${side}"></div><div class="row"><button class="btn" data-save="${side}">${t("save_team")}</button></div></div>`}
 function renderSetup(){const I=S.info;
-  $("#view").innerHTML=`${langCard()}${importCard()}<div class="card"><h3>${t("match_card")}</h3><label>${t("competition")}</label><input type="text" data-i="competition" value="${esc(I.competition)}">
+  $("#view").innerHTML=`${langCard()}${matchesCard()}${importCard()}<div class="card"><h3>${t("match_card")}</h3><label>${t("competition")}</label><input type="text" data-i="competition" value="${esc(I.competition)}">
    <div class="two"><div><label>${t("date")}</label><input type="date" data-i="date" value="${esc(I.date)}"></div><div><label>${t("referee")}</label><input type="text" data-i="referee" value="${esc(I.referee)}"></div></div>
    <label>${t("venue")}</label><input type="text" data-i="venue" value="${esc(I.venue)}"></div>
    ${teamCard("home")}${teamCard("away")}${tbCard()}
    <div class="sbtns"><div class="row"><button class="btn primary" id="go" style="flex:1">${t("go_match")}</button><button class="btn danger" id="reset">${t("new_match")}</button></div>
    <div class="row"><button class="btn block" id="demo">${t("demo_btn")}</button></div></div>`;
-  const V=$("#view");bindLang();bindImport();
+  const V=$("#view");bindLang();bindImport();bindMatches();
   V.querySelectorAll("[data-i]").forEach(el=>el.oninput=()=>{S.info[el.dataset.i]=el.value;persist()});
   V.querySelectorAll("[data-f]").forEach(el=>{const[side,f]=el.dataset.f.split(".");
     const h=()=>{if(f==="text"&&S.events.some(e=>e.team===side)&&!el.dataset.w){el.dataset.w=1;toast(t("warn_events"))}
@@ -885,7 +886,7 @@ function renderSetup(){const I=S.info;
   $("#go").onclick=()=>{if(validate("home")&validate("away"))setTab("match")};
   $("#reset").onclick=()=>openSheet(`<h2>${t("new_q")}</h2><p>${t("new_desc")}</p>
    <div class="grid2"><button class="btn" data-x="close">${t("cancel")}</button><button class="btn danger" data-x="ok">${t("delete_match")}</button></div>`,
-   {ok:()=>{S.events=[];S.pro=[];S.draws=[];S.demo=false;S.clock={p:0,running:false,acc:0,since:0};P=null;persist();closeSheet();render();toast(t("new_ready"))}});
+   {ok:()=>{S.events=[];S.pro=[];S.draws=[];S.demo=false;S.mid=newMid();S.clock={p:0,running:false,acc:0,since:0};ML=null;P=null;persist();closeSheet();render();toast(t("new_ready"))}});
   validate("home");validate("away")}
 function validate(side){const{players,errs}=parsePlayers(S.teams[side].text);
   if(players.length<SPORT.starters)errs.push(t("err_count",players.length,SPORT.starters));
@@ -901,7 +902,7 @@ function renderConfig(){const C=S.config;const lv=C.level;
       ${d.outcomes?`<label class="tick"><input type="checkbox" data-c="${d.id}.outcome" ${c.outcome?"checked":""}>${t("result")}</label>`:""}
       ${d.body?`<label class="tick"><input type="checkbox" data-c="${d.id}.body" ${c.body?"checked":""}>${t("body")}</label>`:""}
       ${d.p2?`<label class="tick"><input type="checkbox" data-c="${d.id}.p2" ${c.p2?"checked":""}>${esc(p2Label(d))}</label>`:""}</div>`:""}</div>`}).join("");
-  $("#view").innerHTML=`${langCard()}<div class="card"><h3>${t("plan")}</h3><div class="seg">${[["date","plan_date"],["video","plan_video"]].map(([k,l])=>`<button data-plan="${k}" class="${(S.plan||"video")===k?"sel":""}">${t(l)}</button>`).join("")}</div>
+  $("#view").innerHTML=`${contCard()}${langCard()}<div class="card"><h3>${t("plan")}</h3><div class="seg">${[["date","plan_date"],["video","plan_video"]].map(([k,l])=>`<button data-plan="${k}" class="${(S.plan||"video")===k?"sel":""}">${t(l)}</button>`).join("")}</div>
    <p class="hint" style="margin-top:8px">${t(S.plan==="date"?"plan_d_date":"plan_d_video")}</p><p class="hint">${t("plan_note")}</p></div><div class="card"><h3>${t("coverage")}</h3>
    <div class="levels">${[1,2,3,4].map(n=>`<button data-lv="${n}" class="${lv===n?"sel":""}">${t("level",n)}</button>`).join("")}</div>
    <p class="hint" style="margin-top:8px">${lv==="custom"?esc(t("custom_from",C.base,t("lv"+C.base))):esc(t("lv"+lv))}</p></div>
@@ -911,7 +912,7 @@ function renderConfig(){const C=S.config;const lv=C.level;
    <div class="row"><button class="btn primary" id="cadd">${t("add_event")}</button></div></div>
    <div class="card"><h3>${t("templates")}</h3><label>${t("save_tpl")}</label><div class="row" style="margin-top:0"><input type="text" id="tn" placeholder="${esc(t("ph_tpl"))}" style="flex:1"><button class="btn" id="tsave">${t("save")}</button></div>
    ${TPL.map((x,i)=>`<div class="tpl"><span>${esc(x.name)}</span><span class="row" style="margin:0"><button class="btn sm" data-tl="${i}">${t("use")}</button><button class="btn sm danger" data-td="${i}">${t("delete")}</button></span></div>`).join("")||`<p class="hint">${t("no_tpl")}</p>`}</div>`;
-  const V=$("#view");bindLang();
+  const V=$("#view");bindLang();bindCont();
   V.querySelectorAll("[data-plan]").forEach(b=>b.onclick=()=>{S.plan=b.dataset.plan;persist();renderConfig()});
   V.querySelectorAll("[data-lv]").forEach(b=>b.onclick=()=>{const n=+b.dataset.lv;const ev=preset(n);
     C.custom.forEach(d=>ev[d.id]=C.ev[d.id]||{on:true,player:"opt",zone:n>=4,outcome:!!d.outcomes,body:false,p2:false});
@@ -1090,6 +1091,164 @@ const DEMO_EVENTS=[["goal","home","10",1],["yellow","away","27",18],["goal","hom
   ["sub","home","20",63,{inPid:"17"}],["sub","home","8",63,{inPid:"28"}],["goal","home","45",66],["yellow","away","9",70],
   ["sub","home","13",75,{inPid:"88"}],["sub","away","99",78,{inPid:"77"}],["goal","away","10",79],
   ["sub","home","10",81,{inPid:"11"}],["sub","home","45",81,{inPid:"77"}]];
+/* ================= Account (Supabase, the same account as the other apps on aplicatii-utile.ro) =================
+   A club = the coach's staff (up to 6 people on the Club plan). Matches, saved teams and tactics-board situations
+   live in the club, so every member sees them on any device. The demo match is never uploaded. */
+const PERIOADA_TEST=true; /* until payments: everyone keeps both plans (switch in Settings); at launch → false */
+const SUPA_URL="https://ukyrcbgwecsgnkuheidz.supabase.co",SUPA_KEY="sb_publishable_k6327JR6f2rKWwf7gwsucA_TDZPy68U";
+let sb=null,sbUser=null,syncing=false,syncAgain=false,syncTimer=null,stare="",contPornit=false,invitatie=null,ML=null;
+const LC=(ro,en)=>S.lang==="en"?en:ro;
+try{const m=location.hash.match(/^#invitatie-([a-z0-9]+)/i);if(m){localStorage.setItem("ma_invitatie",m[1]);history.replaceState(null,"",location.pathname)}invitatie=localStorage.getItem("ma_invitatie")}catch(e){}
+const newMid=()=>"m"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+if(!S.mid)S.mid=newMid();
+const conectat=()=>!!(sbUser&&S.cloud&&S.cloud.clubId);
+const estePatron=()=>!conectat()||S.cloud.rol==="patron";
+function matchData(){return{v:1,info:S.info,teams:S.teams,events:S.events,pro:S.pro||[],draws:S.draws||[],video:S.video||{},perm:S.perm,clock:{...S.clock,running:false}}}
+const matchEmpty=()=>!S.events.length&&!(S.pro||[]).length&&!(S.draws||[]).length;
+const clubHash=()=>JSON.stringify([TEAMS,S.boards||[]]);
+function trCont(m){m=String(m||"");
+  if(/Invalid login credentials/i.test(m))return LC("E-mail sau parolă greșită.","Wrong e-mail or password.");
+  if(/already registered|already exists/i.test(m))return LC("Există deja un cont cu acest e-mail. Apasă „Intră”.","There is already an account with this e-mail. Tap “Sign in”.");
+  if(/Email not confirmed/i.test(m))return LC("Confirmă întâi adresa de e-mail (verifică și Spam).","Confirm your e-mail first (check Spam too).");
+  if(/at least 6|Password should be/i.test(m))return LC("Parola trebuie să aibă cel puțin 6 caractere.","The password needs at least 6 characters.");
+  if(/rate limit|too many/i.test(m))return LC("Prea multe încercări. Mai încearcă peste câteva minute.","Too many attempts. Try again in a few minutes.");
+  if(/invalid.*email|valid email/i.test(m))return LC("Adresa de e-mail nu pare corectă.","The e-mail address does not look right.");
+  if(/INVITATIE_INVALIDA/.test(m))return LC("Invitația nu mai e valabilă (a expirat sau a fost folosită). Cere alta.","The invitation is no longer valid (expired or used). Ask for a new one.");
+  if(/ESTI_IN_ALT_CLUB/.test(m))return LC("Faci deja parte din alt club. Ieși întâi din el (Setări → Cont).","You are already in another club. Leave it first (Settings → Account).");
+  if(/AI_COLEGI/.test(m))return LC("Ai deja colegi în clubul tău, așa că nu poți intra în altul.","You already have colleagues in your club, so you cannot join another one.");
+  if(/CLUB_PLIN/.test(m))return LC("Clubul e complet pentru planul lui. Planul Club are până la 6 oameni.","The club is full for its plan. The Club plan has up to 6 people.");
+  if(/fetch|network|Failed to|Load failed/i.test(m))return LC("Nu mă pot conecta. Verifică internetul.","Cannot connect. Check the internet.");
+  return LC("A apărut o problemă: ","Something went wrong: ")+m}
+const stareTxt=()=>({lucru:LC("⟳ se salvează","⟳ saving"),ok:LC("✓ salvat în cont","✓ saved to the account"),offline:LC("● fără internet","● offline"),eroare:LC("⚠ nesalvat","⚠ not saved")})[stare]||"";
+function setStare(s){stare=s;document.querySelectorAll(".syncst").forEach(el=>el.textContent=stareTxt())}
+async function rpc(fn,args){const r=await sb.rpc(fn,args||{});if(r.error)throw r.error;return r.data}
+
+/* sign in / new account / forgotten password */
+function loginHtml(){return`<label for="a_em">E-mail</label><input id="a_em" type="email" autocomplete="email" inputmode="email">
+  <label for="a_pw">${LC("Parolă","Password")}</label><input id="a_pw" type="password" autocomplete="current-password" placeholder="${LC("minim 6 caractere","at least 6 characters")}">
+  <div class="grid2" style="margin-top:12px"><button class="btn primary" id="a_in">${LC("Intră","Sign in")}</button><button class="btn" id="a_new">${LC("Cont nou","New account")}</button></div>
+  <button class="btn sm" style="margin-top:8px" id="a_forgot">${LC("Am uitat parola","Forgot password")}</button><p id="a_msg" class="hint" style="margin-bottom:0"></p>
+  <p class="hint">${LC("Același cont merge și la celelalte aplicații de pe aplicatii-utile.ro.","The same account works for the other apps on aplicatii-utile.ro.")}</p>`}
+function aMsg(x,ok){const el=$("#a_msg");if(el){el.textContent=x;el.style.color=ok?"var(--green)":"var(--red)"}else toast(x)}
+const aVal=()=>({em:(($("#a_em")||{}).value||"").trim(),pw:($("#a_pw")||{}).value||""});
+async function intra(){const v=aVal();if(!v.em||!v.pw)return aMsg(LC("Scrie e-mailul și parola.","Type the e-mail and the password."));aMsg(LC("Se verifică…","Checking…"),true);
+  const {data,error}=await sb.auth.signInWithPassword({email:v.em,password:v.pw});if(error)return aMsg(trCont(error.message));await intraInCont(data.user)}
+async function contNou(){const v=aVal();if(!v.em||v.pw.length<6)return aMsg(LC("Scrie e-mailul și o parolă de minim 6 caractere.","Type the e-mail and a password of at least 6 characters."));aMsg(LC("Se creează contul…","Creating the account…"),true);
+  const {data,error}=await sb.auth.signUp({email:v.em,password:v.pw,options:{emailRedirectTo:location.origin}});if(error)return aMsg(trCont(error.message));
+  if(data.session)await intraInCont(data.user);else aMsg(LC("Ți-am trimis un e-mail de confirmare. Apasă linkul din el (verifică și Spam), apoi intră aici.","We sent you a confirmation e-mail. Tap the link in it (check Spam too), then sign in here."),true)}
+async function uitat(){const v=aVal();if(!v.em)return aMsg(LC("Scrie întâi adresa de e-mail.","Type the e-mail address first."));
+  const {error}=await sb.auth.resetPasswordForEmail(v.em,{redirectTo:location.origin});aMsg(error?trCont(error.message):LC("Ți-am trimis pe e-mail un link pentru parolă nouă.","We e-mailed you a link for a new password."),!error)}
+function parolaNoua(){openSheet(`<h2>${LC("Parolă nouă","New password")}</h2><label for="npw">${LC("Scrie parola nouă (minim 6 caractere)","Type the new password (at least 6 characters)")}</label><input id="npw" type="password" autocomplete="new-password">
+  <div class="row"><button class="btn primary" data-x="ok">${LC("Salvează parola","Save the password")}</button></div>`,{ok:async()=>{const {error}=await sb.auth.updateUser({password:$("#npw").value});if(error)return toast(trCont(error.message));closeSheet();toast(LC("Parola a fost schimbată.","Password changed."))}})}
+function intreaba(titlu,text,da,nu){return new Promise(res=>{openSheet(`<h2>${esc(titlu)}</h2><p>${esc(text)}</p><button class="btn primary block" data-x="da">${esc(da)}</button><button class="btn block" style="margin-top:8px" data-x="nu">${esc(nu||t("cancel"))}</button>`,
+  {da:()=>{closeSheet();res(true)},nu:()=>{closeSheet();res(false)}})})}
+
+async function initCont(){if(contPornit||!window.supabase||!window.supabase.createClient)return;contPornit=true;
+  sb=window.supabase.createClient(SUPA_URL,SUPA_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,storageKey:"ma-auth"}});
+  sb.auth.onAuthStateChange((ev,ses)=>{if(ev==="PASSWORD_RECOVERY")setTimeout(parolaNoua,300);if(ev==="SIGNED_IN"&&ses&&!sbUser)intraInCont(ses.user)});
+  let ses=null;try{ses=(await sb.auth.getSession()).data.session}catch(e){}
+  if(ses)await intraInCont(ses.user);else if(S.tab==="config"||S.tab==="setup")render()}
+
+async function intraInCont(user){sbUser=user;
+  try{let info=await rpc("ma_info");
+    if(invitatie){
+      if(info&&info.rol==="patron"&&!(await intreaba(LC("Intri în clubul care te-a invitat?","Join the club that invited you?"),LC("Clubul tău de acum se închide. Meciul de pe acest dispozitiv îl poți păstra.","Your current club will be closed. You can keep the match on this device."),LC("Da, intru în club","Yes, join the club"))))
+        {invitatie=null;try{localStorage.removeItem("ma_invitatie")}catch(e){}}
+      if(invitatie){await rpc("ma_accepta_invitatie",{p_cod:invitatie});invitatie=null;try{localStorage.removeItem("ma_invitatie")}catch(e){}info=await rpc("ma_info");toast(LC("Ai intrat în club.","You joined the club."))}}
+    let nou=false;
+    if(!info){await rpc("ma_creeaza_club",{p_nume:S.teams.home.name||"",p_echipe:TEAMS,p_situatii:S.boards||[]});info=await rpc("ma_info");nou=true}
+    const prim=!S.cloud||S.cloud.clubId!==info.club_id;
+    if(prim)S.cloud={mhash:{},mupd:{},clubHash:nou?clubHash():null,clubUpd:nou?info.updated_at:null,membri:[]};
+    Object.assign(S.cloud,{clubId:info.club_id,rol:info.rol,plan:info.plan,max:info.max_membri,numeClub:info.nume,email:user.email,valabilPana:info.valabil_pana});
+    persist();render();await sync();
+  }catch(e){console.error("cont",e);const m=trCont(e.message||e);toast(m);aMsg(m);
+    if(/INVITATIE|ALT_CLUB|COLEGI|PLIN/.test(String(e.message))){invitatie=null;try{localStorage.removeItem("ma_invitatie")}catch(x){}}render()}}
+
+async function iesi(){if(sb)await sb.auth.signOut();sbUser=null;S.cloud=null;ML=null;persist();render();toast(LC("Ai ieșit din cont. Meciul rămâne pe acest dispozitiv.","Signed out. The match stays on this device."))}
+
+/* saving: the current match, then the club's saved teams and board situations */
+function syncSoon(){try{if(!conectat())return}catch(e){return}clearTimeout(syncTimer);syncTimer=setTimeout(sync,3000)}
+async function sync(){if(!sb||!conectat())return;if(!navigator.onLine){setStare("offline");return}
+  if(syncing){syncAgain=true;return}syncing=true;setStare("lucru");let schimbat=false;
+  try{const c=S.cloud;c.mhash=c.mhash||{};c.mupd=c.mupd||{};
+    /* 1. the match open on this device */
+    if(!S.demo&&!matchEmpty()){const js=JSON.stringify(matchData());
+      if(c.mhash[S.mid]!==js){const r=await sb.from("ma_meciuri").upsert({id:S.mid,club_id:c.clubId,data:JSON.parse(js),sters:false}).select("updated_at").single();if(r.error)throw r.error;
+        c.mhash[S.mid]=js;c.mupd[S.mid]=r.data.updated_at;ML=null}
+      else{const r=await sb.from("ma_meciuri").select("data,updated_at,sters").eq("id",S.mid).maybeSingle();
+        if(r.data&&!r.data.sters&&r.data.updated_at>(c.mupd[S.mid]||"")){applyMatch(r.data.data);c.mhash[S.mid]=JSON.stringify(matchData());c.mupd[S.mid]=r.data.updated_at;schimbat=true}}}
+    /* 2. the club: saved teams + tactics board (shared by everyone in the club) */
+    const info=await rpc("ma_info");
+    if(!info||info.club_id!==c.clubId){S.cloud=null;persist();toast(LC("Nu mai faci parte din club.","You are no longer in the club."));render();return}
+    Object.assign(c,{rol:info.rol,plan:info.plan,max:info.max_membri,numeClub:info.nume,valabilPana:info.valabil_pana});
+    const h=clubHash();
+    if(c.clubHash!==null&&h!==c.clubHash){c.clubUpd=await rpc("ma_salveaza_club",{p_nume:null,p_echipe:TEAMS,p_situatii:S.boards||[]});c.clubHash=h}
+    else if(c.clubHash===null||info.updated_at>(c.clubUpd||"")){const r=await sb.from("ma_cluburi").select("echipe,situatii,updated_at").eq("id",c.clubId).maybeSingle();
+      if(r.data){if(c.clubHash===null){/* first time on this device: keep both */const tn=new Set(r.data.echipe.map(x=>(x.name||"").toLowerCase()));TEAMS=[...r.data.echipe,...TEAMS.filter(x=>!tn.has((x.name||"").toLowerCase()))];
+          const bi=new Set(r.data.situatii.map(x=>x.id));S.boards=[...r.data.situatii,...(S.boards||[]).filter(x=>!bi.has(x.id))]}
+        else{TEAMS=r.data.echipe;S.boards=r.data.situatii}
+        store(TKEY,TEAMS);c.clubHash=clubHash();c.clubUpd=r.data.updated_at;schimbat=true;
+        if(c.clubHash!==JSON.stringify([r.data.echipe,r.data.situatii])){c.clubUpd=await rpc("ma_salveaza_club",{p_nume:null,p_echipe:TEAMS,p_situatii:S.boards});}}}
+    if(c.rol==="patron"){const m=await sb.from("ma_membri").select("user_id,rol,email").eq("club_id",c.clubId);if(!m.error)c.membri=m.data}
+    try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}setStare("ok");
+    if(schimbat&&!P&&!document.querySelector("#sheet.open")&&!TB)render();
+  }catch(e){console.error("sync",e);setStare(/fetch|network|Failed|Load failed/i.test(String(e.message))?"offline":"eroare")}
+  finally{syncing=false;if(syncAgain){syncAgain=false;setTimeout(sync,500)}}}
+setInterval(()=>{if(document.visibilityState==="visible")sync()},60000);
+addEventListener("online",()=>sync());
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")sync()});
+
+/* the club's matches */
+function applyMatch(d){S.info=d.info||S.info;S.teams=d.teams||S.teams;S.events=d.events||[];S.pro=d.pro||[];S.draws=d.draws||[];
+  S.video=d.video||{src:"",k:{}};S.video.k=S.video.k||{};S.perm=d.perm||{home:[],away:[]};S.clock={...(d.clock||{p:0,acc:0}),running:false,since:0};S.demo=false;P=null;SWAP=false}
+async function loadML(){if(!conectat())return;try{
+  const r=await sb.from("ma_meciuri").select("id,updated_at,creat_de,info:data->info,h:data->teams->home->name,a:data->teams->away->name").eq("sters",false).order("updated_at",{ascending:false}).limit(100);
+  if(r.error)throw r.error;ML=r.data}catch(e){ML=[];toast(trCont(e.message))}
+  const el=$("#mlist");if(el)el.innerHTML=mlHtml(),bindML()}
+const fmtD=s=>{try{return new Date(s).toLocaleDateString(S.lang==="en"?"en-GB":"ro-RO",{day:"2-digit",month:"short",year:"numeric"})}catch(e){return""}};
+function mlHtml(){if(ML===null)return`<p class="hint">${LC("Se încarcă…","Loading…")}</p>`;
+  if(!ML.length)return`<p class="hint">${LC("Niciun meci salvat încă. Meciul la care lucrezi se salvează singur în cont.","No saved matches yet. The match you are working on saves itself to the account.")}</p>`;
+  return`<div class="mlist">${ML.map(m=>`<div class="mrow ${m.id===S.mid?"cur":""}"><button class="mo" data-mo="${m.id}"><b>${esc(m.h||"?")} – ${esc(m.a||"?")}</b>
+    <span class="hint">${esc([m.info&&m.info.competition,m.info&&m.info.date?fmtD(m.info.date):""].filter(Boolean).join(" · "))}${m.id===S.mid?" · "+LC("deschis acum","open now"):""}</span></button>
+    ${m.id===S.mid?"":`<button class="btn sm danger" data-md="${m.id}" aria-label="${t("delete")}">🗑</button>`}</div>`).join("")}</div>`}
+function bindML(){document.querySelectorAll("[data-mo]").forEach(b=>b.onclick=()=>openMatch(b.dataset.mo));
+  document.querySelectorAll("[data-md]").forEach(b=>b.onclick=async()=>{if(!(await intreaba(LC("Ștergi meciul?","Delete the match?"),LC("Dispare din cont pentru tot clubul.","It disappears from the account for the whole club."),t("delete"))))return;
+    const r=await sb.from("ma_meciuri").update({sters:true}).eq("id",b.dataset.md);if(r.error)return toast(trCont(r.error.message));ML=ML.filter(x=>x.id!==b.dataset.md);const el=$("#mlist");if(el)el.innerHTML=mlHtml(),bindML()})}
+async function openMatch(id){if(id===S.mid)return setTab("match");
+  await sync();toast(LC("Deschid meciul…","Opening the match…"));
+  const r=await sb.from("ma_meciuri").select("data,updated_at").eq("id",id).maybeSingle();if(r.error||!r.data)return toast(trCont(r.error?r.error.message:"?"));
+  applyMatch(r.data.data);S.mid=id;S.cloud.mhash[id]=JSON.stringify(matchData());S.cloud.mupd[id]=r.data.updated_at;persist();if(VP)mountVideo();setTab("match")}
+function matchesCard(){if(!conectat())return`<div class="card c-ml"><h3>☁️ ${LC("Meciurile mele","My matches")}</h3><p class="hint" style="margin-top:0">${LC("Intră în cont ca meciurile, echipele și tabla tactică să se salveze și să le vezi pe orice dispozitiv, împreună cu colegii din staff.","Sign in so matches, teams and the tactics board are saved and you see them on any device, together with your staff.")}</p><button class="btn block" id="gocont">${LC("Intră în cont","Sign in")}</button></div>`;
+  return`<div class="card c-ml"><h3 style="display:flex;justify-content:space-between;align-items:center;gap:8px">☁️ ${LC("Meciurile clubului","The club's matches")} <span class="hint syncst" style="margin:0;font:500 13px var(--body)">${stareTxt()}</span></h3>
+    ${S.demo?`<p class="hint" style="margin-top:0">${LC("Meciul de test nu se salvează în cont.","The test match is not saved to the account.")}</p>`:""}<div id="mlist">${mlHtml()}</div></div>`}
+function bindMatches(){const g=$("#gocont");if(g)g.onclick=()=>setTab("config");if(conectat()){if(ML===null)loadML();else bindML()}}
+
+/* account card (Settings) */
+function contCard(){if(!sb)return`<div class="card"><h3>${LC("Cont","Account")}</h3><p class="hint" style="margin:0">${LC("Intrarea în cont merge când ai internet.","Signing in works when you are online.")}</p></div>`;
+  if(!sbUser)return`<div class="card c-cont"><h3>${LC("Cont","Account")}</h3><p class="hint" style="margin-top:0">${LC("Cu cont, meciurile, echipele și tabla tactică se salvează în siguranță și lucrezi împreună cu colegii din staff.","With an account, matches, teams and the tactics board are saved safely and you work together with your staff.")}</p>${loginHtml()}</div>`;
+  if(!conectat())return`<div class="card c-cont"><h3>${LC("Cont","Account")}</h3><p>${LC("Ești în cont ca","Signed in as")} <b>${esc(sbUser.email)}</b>. ${LC("Se pregătește clubul…","Setting up the club…")}</p></div>`;
+  const c=S.cloud,pat=c.rol==="patron",PN={free:LC("Date","Data"),antrenor:LC("Antrenor","Coach"),club:"Club"};
+  const membri=(c.membri||[]).map(m=>`<div class="tpl"><span><b>${esc(m.email||LC("coleg","colleague"))}</b> <small class="hint">· ${m.rol==="patron"?LC("a făcut clubul","club owner"):LC("coleg","colleague")}${m.user_id===sbUser.id?" · "+LC("tu","you"):""}</small></span>${pat&&m.rol!=="patron"?`<button class="btn sm danger" data-scoate="${m.user_id}">${LC("Scoate","Remove")}</button>`:""}</div>`).join("");
+  return`<div class="card c-cont"><h3>${LC("Cont","Account")}</h3><p style="margin:0">${LC("În cont ca","Signed in as")} <b>${esc(sbUser.email)}</b></p>
+    <p class="hint" style="margin:4px 0 0">${pat?LC("ai făcut clubul","you own the club"):LC("coleg în club","colleague in the club")} · <span class="syncst">${stareTxt()}</span></p>
+    <p style="margin:10px 0 0">${LC("Plan","Plan")}: <b>${PN[c.plan]||c.plan}</b>${c.valabilPana?` · ${LC("până la","until")} ${fmtD(c.valabilPana)}`:PERIOADA_TEST?` · ${LC("perioadă de test, totul deschis","test period, everything open")}`:""}</p>
+    <div class="grid2" style="margin-top:12px"><button class="btn" id="csync">${LC("Salvează acum","Save now")}</button><button class="btn" id="cout">${LC("Ieși din cont","Sign out")}</button></div></div>
+   <div class="card"><h3>${LC("Staff-ul (colegii din club)","Staff (club colleagues)")}</h3>
+    ${pat?`${membri||`<p class="hint">${LC("Doar tu, deocamdată.","Just you, for now.")}</p>`}<p class="hint">${(c.membri||[]).length||1} ${LC("din","of")} ${c.max||1} ${LC("oameni","people")}. ${LC("Toți văd și lucrează pe aceleași meciuri, echipe și situații de pe tablă.","Everyone sees and works on the same matches, teams and board situations.")}</p>
+      ${(c.max||1)>1?`<button class="btn primary block" id="cinv">＋ ${LC("Invită un coleg","Invite a colleague")}</button>`:`<p class="hint">${LC("Pentru colegi ai nevoie de planul Club (până la 6 oameni).","For colleagues you need the Club plan (up to 6 people).")}</p>`}`
+     :`<p class="hint">${LC("Faci parte din clubul lui","You are in the club of")} ${esc(c.numeClub||"")}. ${LC("Meciurile se salvează pentru tot clubul.","Matches are saved for the whole club.")}</p><button class="btn danger block" id="cleave">${LC("Ieși din club","Leave the club")}</button>`}</div>`}
+function bindCont(){const on=(id,f)=>{const el=$(id);if(el)el.onclick=f};
+  on("#a_in",intra);on("#a_new",contNou);on("#a_forgot",uitat);on("#csync",()=>sync());on("#cout",iesi);
+  on("#cinv",async()=>{try{const cod=await rpc("ma_invita");const link=location.origin+"/#invitatie-"+cod;
+    openSheet(`<h2>${LC("Invită un coleg","Invite a colleague")}</h2><p>${LC("Trimite-i linkul (merge o singură dată, 7 zile). Își face cont cu e-mailul lui și intră direct în club.","Send them the link (works once, for 7 days). They make an account with their own e-mail and join the club straight away.")}</p>
+      <input type="text" readonly value="${esc(link)}" id="invl"><div class="grid2" style="margin-top:10px"><button class="btn primary" data-x="sh">${LC("Trimite","Share")}</button><button class="btn" data-x="cp">${LC("Copiază","Copy")}</button></div>
+      <button class="btn block" style="margin-top:8px" data-x="close">${t("cancel")}</button>`,{sh:async()=>{try{await navigator.share({title:"Match Analyst",text:LC("Intră în clubul meu din Match Analyst:","Join my club on Match Analyst:"),url:link})}catch(e){}},
+      cp:async()=>{try{await navigator.clipboard.writeText(link);toast(LC("Link copiat.","Link copied."))}catch(e){$("#invl").select()}}})}catch(e){toast(trCont(e.message))}});
+  document.querySelectorAll("[data-scoate]").forEach(b=>b.onclick=async()=>{if(!(await intreaba(LC("Scoți colegul din club?","Remove the colleague?"),LC("Nu mai vede meciurile clubului.","They will no longer see the club's matches."),LC("Scoate","Remove"))))return;
+    const r=await sb.from("ma_membri").delete().eq("user_id",b.dataset.scoate).eq("club_id",S.cloud.clubId);if(r.error)return toast(trCont(r.error.message));await sync();render()});
+  on("#cleave",async()=>{if(!(await intreaba(LC("Ieși din club?","Leave the club?"),LC("Nu mai vezi meciurile clubului. Data viitoare când intri în cont îți faci un club nou.","You will no longer see the club's matches. Next time you sign in you get a new club of your own."),LC("Ies din club","Leave"))))return;
+    const r=await sb.from("ma_membri").delete().eq("user_id",sbUser.id);if(r.error)return toast(trCont(r.error.message));S.cloud=null;persist();await intraInCont(sbUser)});}
+
 /* free trial (Data plan): 20 min of voice commentary + 2 sheet reads, counted on this device until accounts exist */
 const TR_KEY="ma_trial",TR_VOICE=1200,TR_SCANS=2;let TRIAL=load(TR_KEY,{voice:0,scans:0});
 const trSave=()=>store(TR_KEY,TRIAL),trVoiceLeft=()=>Math.max(0,TR_VOICE-TRIAL.voice),trScansLeft=()=>Math.max(0,TR_SCANS-TRIAL.scans);
@@ -1681,6 +1840,7 @@ function guideSections(){return[
    <p><b>${G("Merge fără internet?","Does it work offline?")}</b><br>${G("Notarea meciului da. Video-urile de pe YouTube/Facebook și citirea automată au nevoie de internet.","Logging the match does. YouTube/Facebook videos and the automatic reading need the internet.")}</p>
    <p><b>${G("Cum o pun pe telefon ca aplicație?","How do I put it on my phone as an app?")}</b><br>${G("Apeși <b>Instalează</b> sus pe ecranul Echipe (sau în Setări). Pe iPhone (Safari): Partajează → „Adaugă pe ecranul principal”.","Tap <b>Install</b> at the top of the Teams screen (or in Settings). On iPhone (Safari): Share → “Add to Home Screen”.")}</p>
    <p><b>${G("Video-ul de pe Facebook nu pornește.","The Facebook video won't play.")}</b><br>${G("Trebuie să fie public, pe o pagină publică.","It must be public, on a public page.")}</p>
+   <p><b>${G("Cum îmi salvez meciurile și cum lucrez cu colegii?","How do I save my matches and work with my colleagues?")}</b><br>${G("În <b>Setări → Cont</b> intri cu e-mail și parolă (același cont ca la celelalte aplicații de pe aplicatii-utile.ro). De atunci meciul la care lucrezi se salvează singur în cont, iar în <b>Echipe → Meciurile clubului</b> le vezi pe toate și le deschizi pe orice dispozitiv. La <b>Staff</b> apeși <b>Invită un coleg</b> și îi trimiți linkul: își face cont și vede aceleași meciuri, echipe salvate și situații de pe tablă (planul Club are până la 6 oameni). Meciul de test nu se salvează în cont.","In <b>Settings → Account</b> sign in with e-mail and password (the same account as the other apps on aplicatii-utile.ro). From then on the match you are working on saves itself, and in <b>Teams → The club's matches</b> you see them all and open them on any device. Under <b>Staff</b> tap <b>Invite a colleague</b> and send the link: they make an account and see the same matches, saved teams and board situations (the Club plan has up to 6 people). The test match is not saved to the account.")}</p>
    <p><b>${G("Am notat ceva greșit. Cum corectez?","I logged something wrong. How do I fix it?")}</b><br>${G("În <b>Jurnal</b> atingi evenimentul: poți schimba minutul, echipa, faza, rezultatul, jucătorul, assistul (sau cine intră la schimbare), apoi <b>Salvează</b>. Clipul și statisticile se refac singure. <b>Șterge</b> îl scoate de tot.","In the <b>Log</b> tap the event: you can change the minute, team, action, outcome, player, assist (or who comes on for a substitution), then <b>Save</b>. The clip and the statistics update by themselves. <b>Delete</b> removes it completely.")}</p>
    <p><b>${G("Unde e butonul Fault?","Where is the Foul button?")}</b><br>${G("Faultul se notează la <b>Faze fixe → Lovitură liberă</b>: câștigată (faultat jucătorul nostru) sau comisă (am făcut noi fault). Așa ai și faultul, și faza fixă, fără să notezi de două ori.","Fouls are logged under <b>Set pieces → Free kick</b>: won (our player was fouled) or conceded (we committed the foul). That gives you both the foul and the set piece without logging twice.")}</p>
    <p><b>${G("Pot să-mi fac butoanele mele?","Can I make my own buttons?")}</b><br>${G("Da: sub teren, <b>＋ Butoanele mele</b> (vezi „Butoanele tale” la pasul 2).","Yes: below the pitch, <b>＋ My buttons</b> (see “Your own buttons” in step 2).")}</p>
@@ -1805,7 +1965,7 @@ function applyImport(D){const ORD={GK:0,DF:1,MF:2,FW:3},wasDemo=!!D.demo;let nPl
     if(tp==="sub"){x.inPid=impNo(P,e.in_no,e.in_name);if(!x.inPid||!pid)return}
     const a=(tp==="goal")&&impNo(P,e.assist_no,"");if(a&&a!==pid){x.p2=a;x.p2team=e.team}
     evs.push(x)});
-  S.events=evs;S.pro=[];S.clock={p:0,running:false,acc:0,since:0};P=null;IMP=null;IMP_FILES=[];S.demo=wasDemo;if(!wasDemo)S.draws=[];
+  S.events=evs;S.pro=[];S.clock={p:0,running:false,acc:0,since:0};P=null;IMP=null;IMP_FILES=[];S.demo=wasDemo;if(!wasDemo){S.draws=[];S.mid=newMid();ML=null}
   persist();closeSheet();S.tab="log";render();window.scrollTo(0,0);toast(ti("done",nPl,evs.length))}
 
 /* ================= Voice commentary: analyst speaks short notes → events (via /api/voice) ================= */
@@ -1942,6 +2102,7 @@ setInterval(()=>{if(!S.clock.running)return;const c=$("#clk");if(c)c.textContent
   if(p)p.textContent=`${perLabel(SPORT.periods[S.clock.p].id)} · ${t("min")} ${fmtMin(m.min,m.add)}`},500);
 mountVideo();render();
 showHome();
+if(window.supabase)initCont();
 try{if("serviceWorker" in navigator&&location.protocol==="https:")navigator.serviceWorker.register("/sw.js").catch(()=>{})}catch(e){}
 
 </script>
