@@ -412,7 +412,7 @@ ro:{tab_match:"Meci",tab_video:"Video",tab_pro:"Tactică",tab_guide:"Ghid",
  bench:"Rezerve",subs_used:"schimbări {0}/{1}",no_bench:"Nicio rezervă.",out:"(ieșit)",undo_last:"Anulează ultimul",undone:"Anulat: {0}",
  sent_off:"Jucătorul a fost eliminat.",pending_tag:"de completat",result:"Rezultat",body:"Partea corpului",none:"Fără",save:"Salvează",
  suggestion:"Sugestie: {0}, din {1}.",sub_out:"Iese {0}",who_in:"Cine intră? ({0})",subs_warn:"Echipa a folosit deja {0} schimbări (limita: {1}).",no_subs_left:"Nu mai sunt rezerve disponibile.",
- quick_hint:"alege ce a făcut",close:"Închide",
+ quick_hint:"alege ce a făcut",auto_sub:"{0} Schimbare {1}: iese #{2}, intră #{3}",auto_red:"{0} Eliminat la {1}: #{2}",auto_many:"Echipele s-au actualizat pe teren: {0} schimbări / eliminări.",close:"Închide",
  fix_player:"Completează jucătorul",ed_title:"Corectează evenimentul",ed_team:"Echipa",ed_ev:"Faza",ed_out:"Rezultat",ed_pl:"Jucătorul",ed_out_pl:"Iese",ed_in_pl:"Intră",ed_save:"Salvează",ed_saved:"Eveniment corectat.",ed_sub_need:"La schimbare alege cine iese și cine intră.",minute_fix:"Minut corect",save_minute:"Salvează minutul",delete:"Șterge",bad_minute:"Minut invalid. Folosește 23 sau 45+2.",
  deleted:"Eveniment șters.",assigned:"Jucător completat.",player_missing:"jucător necompletat",sub_desc:"Intră {0} · Iese {1}",
  end_q:"Închei {0}?",end_desc:"Cronometrul trece la {0} și pornește de la {1}:00.",end_btn:"Închei perioada",last_period:"Este ultima perioadă.",
@@ -482,7 +482,7 @@ en:{tab_match:"Match",tab_video:"Video",tab_pro:"Tactics",tab_guide:"Guide",
  bench:"Substitutes",subs_used:"subs {0}/{1}",no_bench:"No substitutes.",out:"(off)",undo_last:"Undo last",undone:"Undone: {0}",
  sent_off:"This player has been sent off.",pending_tag:"to complete",result:"Outcome",body:"Body part",none:"None",save:"Save",
  suggestion:"Suggestion: {0}, from {1}.",sub_out:"Off: {0}",who_in:"Who comes on? ({0})",subs_warn:"The team has already made {0} substitutions (limit: {1}).",no_subs_left:"No substitutes available.",
- quick_hint:"choose what they did",close:"Close",
+ quick_hint:"choose what they did",auto_sub:"{0} Substitution {1}: #{2} off, #{3} on",auto_red:"{0} Sent off ({1}): #{2}",auto_many:"The teams on the pitch were updated: {0} substitutions / send-offs.",close:"Close",
  fix_player:"Assign the player",ed_title:"Fix the event",ed_team:"Team",ed_ev:"Action",ed_out:"Outcome",ed_pl:"Player",ed_out_pl:"Off",ed_in_pl:"On",ed_save:"Save",ed_saved:"Event fixed.",ed_sub_need:"For a substitution pick who goes off and who comes on.",minute_fix:"Correct minute",save_minute:"Save minute",delete:"Delete",bad_minute:"Invalid minute. Use 23 or 45+2.",
  deleted:"Event deleted.",assigned:"Player assigned.",player_missing:"player not assigned",sub_desc:"On {0} · Off {1}",
  end_q:"End {0}?",end_desc:"The clock moves to {0} and starts at {1}:00.",end_btn:"End period",last_period:"This is the last period.",
@@ -609,10 +609,16 @@ const roster=side=>parsePlayers(S.teams[side].text).players;
 function pname(side,no){const p=roster(side).find(p=>p.no===no);return p?p.name:"?"}
 const plabel=(side,no)=>no?`#${no} ${pname(side,no)}`:t("player_missing");
 
-function lineup(side){const r=roster(side),n=SPORT.starters;
+/* the pitch shows the team as it is at the current moment (clock or video): substitutions and red cards
+   from the report or the log happen by themselves when the time passes their minute. at=null → whole match */
+const tKey=x=>x.min*1000+(x.add||0);
+function nowAt(){if(P)return{min:P.min,add:P.add};
+  if(byVideo()){if(!VP||!Object.keys(S.video.k).length)return null;try{const vt=VP.get(),m=minuteAtVT(vt);if(m)return m;
+    const ps=SPORT.periods.filter(p=>S.video.k[p.id]!=null&&S.video.k[p.id]<=vt);if(!ps.length)return{min:0,add:0};const p=ps[ps.length-1];return{min:p.start+p.len,add:99}}catch(e){return null}}return nowMinute()}
+function lineup(side,at){if(at===undefined)at=nowAt();const r=roster(side),n=SPORT.starters,lim=at?tKey(at):Infinity;
   const slots=r.slice(0,n).map(p=>p.no),bench=r.slice(n).map(p=>p.no);
   const out=new Set(),sentOff=new Set(),cameIn=new Set(),yellows={},goals={};let subs=0;
-  for(const e of S.events){if(e.team!==side)continue;
+  for(const e of sortedEvents()){if(e.team!==side||tKey(e)>lim)continue;
     if(e.t==="sub"&&e.pid&&e.inPid){const i=slots.indexOf(e.pid);if(i>-1)slots[i]=e.inPid;out.add(e.pid);cameIn.add(e.inPid);subs++}
     if(e.t==="yellow"&&e.pid)yellows[e.pid]=(yellows[e.pid]||0)+1;
     if((e.t==="red"||e.t==="second_yellow")&&e.pid)sentOff.add(e.pid);
@@ -774,7 +780,7 @@ function renderBoard(){const s=score(),h=S.teams.home,a=S.teams.away,p=SPORT.per
    <div class="clockrow"><div><div class="clock" id="clk">${clockText()}</div><div class="period" id="per">${esc(perLabel(p.id))} · ${t("min")} ${fmtMin(m.min,m.add)}</div></div>
    <div class="cbtns"><button class="cbtn ${S.clock.running?"":"go"}" id="ss">${S.clock.running?t("pause"):t("start")}</button><button class="cbtn" id="np">${t("end_period")}</button></div></div>`;
   $("#ss").onclick=toggleClock;$("#np").onclick=nextPeriod}
-function renderMatch(){const V=$("#view");
+function renderMatch(){const V=$("#view");SUBSEEN=null;
   if(roster("home").length<SPORT.starters||roster("away").length<SPORT.starters){
     V.innerHTML=`<p class="empty">${esc(t("need_roster",SPORT.starters))}</p><button class="btn primary block" id="gs">${t("go_setup")}</button>`;$("#gs").onclick=()=>setTab("setup");return}
   if(P&&P.team!==S.side)S.side=P.team;
@@ -1235,6 +1241,14 @@ async function sync(){if(!sb||!conectat())return;if(!navigator.onLine){setStare(
   }catch(e){console.error("sync",e);setStare(/fetch|network|Failed|Load failed/i.test(String(e.message))?"offline":"eroare")}
   finally{syncing=false;if(syncAgain){syncAgain=false;setTimeout(sync,500)}}}
 setInterval(()=>{if(document.visibilityState==="visible")sync()},60000);
+/* watch the time: when a substitution (or red card) from the log is reached, the pitch changes and a short note says so */
+let SUBSEEN=null;
+setInterval(()=>{if(S.tab!=="match"||P||PD||$("#sheet").classList.contains("open"))return;
+  const at=nowAt(),lim=at?tKey(at):Infinity,done=S.events.filter(e=>(e.t==="sub"||e.t==="red"||e.t==="second_yellow")&&tKey(e)<=lim),ids=done.map(e=>e.id).join(",");
+  if(SUBSEEN===null){SUBSEEN=ids;return}if(ids===SUBSEEN)return;
+  const old=new Set(SUBSEEN.split(","));SUBSEEN=ids;
+  const nw=done.filter(e=>!old.has(e.id)).map(e=>e.t==="sub"?t("auto_sub",fmtMin(e.min,e.add),S.teams[e.team].name,e.pid,e.inPid):t("auto_red",fmtMin(e.min,e.add),S.teams[e.team].name,e.pid));if(nw.length)toast(nw.length>3?t("auto_many",nw.length):nw.join(" · "),5000);
+  renderMatch()},1000);
 addEventListener("online",()=>sync());
 document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible")sync()});
 
@@ -1928,6 +1942,7 @@ function guideSections(){return[
    ${GIMG("match",G("Ecranul Meci","The Match screen"))}
    <ul><li>${G("Poți începe și invers: apeși întâi <b>jucătorul</b> pe teren și îți apare <b>același panou</b>, cu butoanele în aceleași locuri. Alegi ce a făcut și gata (la video, filmarea se oprește din momentul în care atingi jucătorul).","You can also do it the other way round: tap the <b>player</b> on the pitch first and you get <b>the same panel</b>, with the buttons in the same places. Pick what they did and you're done (on video, the video stops the moment you tap the player).")}</li>
    <li>${G("Schimbi echipa din cele două butoane de deasupra terenului.","Switch team with the two buttons above the pitch.")}</li>
+   <li>${G("Pe teren vezi echipa <b>așa cum e în minutul curent</b> (al ceasului sau al video-ului). Schimbările și eliminările din raport sau din jurnal se fac singure când trece minutul lor, cu un mesaj scurt pe ecran. Dacă dai video-ul înapoi, jucătorii revin.","The pitch shows the team <b>as it is at the current minute</b> (of the clock or the video). Substitutions and send-offs from the report or the log happen by themselves when their minute passes, with a short note on screen. If you rewind the video, the players come back.")}</li>
    <li>${G("<b>Notezi după meci, la video?</b> (planul Analiză video) Sus alegi <b>▶ Notez pe video</b>: apare filmarea deasupra terenului și minutul se ia din video. Ceasul de sus arată atunci minutul din video, deci se oprește odată cu filmarea. Bifa <b>Oprește video-ul cât completez</b> oprește filmarea când apeși un buton și o pornește singură după ce salvezi sau renunți. Totul se notează tot aici, pe Meci; tabul Video doar arată și sortează clipurile. Butonul <b>🎬 Vezi clipurile</b> (sub butoane) te duce direct la ele; la final de meci, <b>Final perioadă</b> după repriza a doua te întreabă același lucru.","<b>Logging after the match, from the video?</b> (Video analysis plan) At the top choose <b>▶ Log on video</b>: the footage appears above the pitch and the minute comes from the video. The clock at the top then shows the minute from the video, so it stops when the footage stops. The <b>Pause the video while I fill in</b> tick pauses the footage when you tap a button and restarts it by itself once you save or cancel. Everything is still logged here on Match; the Video tab only shows and sorts the clips. The <b>🎬 See the clips</b> button (under the buttons) takes you straight there; at full time, <b>End period</b> after the 2nd half asks you the same.")}</li>
    <li>${G("Ai greșit? „Anulează ultimul”, sau corectezi oricând în <b>Jurnal</b>.","Made a mistake? “Undo last”, or fix it any time in the <b>Log</b>.")}</li></ul>
    <p>${G("<b>Primul rând</b>: Gol, <b>Cartonaș</b> (alegi galben, al doilea galben sau roșu), <b>Penalty</b> (câștigat sau comis), Schimbare. <b>Al doilea rând</b>: gol din penalty, autogol, penalty ratat și <b>Ofsaid</b> (prins în ofsaid, la atac, sau ofsaid provocat, la apărare). Dedesubt, la nivelul 4, cele 4 momente ale jocului.","<b>First row</b>: Goal, <b>Card</b> (choose yellow, second yellow or red), <b>Penalty</b> (won or conceded), Substitution. <b>Second row</b>: penalty goal, own goal, missed penalty and <b>Offside</b> (caught offside when attacking, or offside won when defending). Below, on level 4, the 4 moments of the game.")}</p>
@@ -2224,7 +2239,7 @@ function voiceSheet(){const R=VREV;
    <div class="grid2 sbar"><button class="btn" data-x="close">${t("cancel")}</button><button class="btn primary" data-x="vadd">${tv("add")} (${R.ev.filter(x=>x.ok).length})</button></div>`,
   {vk:(v,b)=>{R.ev[+v].ok=b.checked;const k=$("#sheet").scrollTop;voiceSheet();$("#sheet").scrollTop=k},vadd:voiceAdd})}
 function voiceAdd(){const R=VREV,yel={};let n=0;
-  ["home","away"].forEach(s=>{const y=lineup(s).yellows;for(const k in y)yel[s+k]=1});
+  ["home","away"].forEach(s=>{const y=lineup(s,null).yellows;for(const k in y)yel[s+k]=1});
   R.ev.filter(x=>x.ok).forEach((x,i)=>{let tp=x.t;if(tp==="sub"&&(!x.pid||!x.inPid))return;
     if(tp==="yellow"&&x.pid){if(yel[x.team+x.pid])tp="second_yellow";yel[x.team+x.pid]=1}
     const e={t:tp,team:x.team,pid:x.pid,min:x.min,add:x.add,s:x.s,period:x.period,zone:null,vt:x.vt,inc:!x.pid&&tp!=="sub"&&cfg(tp).player==="req",
