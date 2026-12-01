@@ -9,7 +9,7 @@ Return ONLY JSON with exactly this shape:
 {"competition":"","date":"YYYY-MM-DD or empty","score":{"home":0,"away":0},
  "home":{"name":"","coach":"","players":[{"no":"10","name":"Surname Firstname","starter":true,"pos":"GK|DF|MF|FW|"}]},
  "away":{"name":"","coach":"","players":[]},
- "events":[{"type":"goal|pen_goal|own_goal|pen_miss|yellow|red|sub","team":"home|away","no":"","name":"","min":0,"add":0,"in_no":"","in_name":"","assist_no":""}]}
+ "events":[{"type":"goal|pen_goal|own_goal|pen_miss|yellow|red|sub|shot|save|corner|free_kick|foul|handball|offside|pass|key_pass|wrong_pass|cross|dribble|tackle|interception|clearance|loss|recovery|duel|pen_won|pen_comm|note","team":"home|away","no":"","name":"","min":0,"add":0,"in_no":"","in_name":"","assist_no":"","text":""}]}
 Rules:
 - home = the team shown on the left / first; away = right / second. Keep the same side for every screenshot.
 - Shirt numbers are strings. Names exactly as written (keep diacritics).
@@ -21,7 +21,16 @@ Rules:
 - Substitutions ("Schimbări"): no/name = player going OFF (red arrow / first listed), in_no/in_name = player coming ON (green arrow / second listed).
 - Stoppage time "45+2" -> min 45, add 2. Otherwise add 0.
 - If the same event appears in several screenshots, list it only once.
-- score = the final score if shown, otherwise count the goals.`;
+- score = the final score if shown, otherwise count the goals.
+HANDWRITTEN COACH NOTES (photo of a notebook / paper, or typed lines) are also possible, often short and messy, e.g.
+"23 gol 10 cap", "35' galben 4 ei", "60 sch 7 iese 15 intra", "67 pierdere centru", "72", "81 faza buna dreapta".
+- One event per line. The number at the start is the minute. "ei"/"adv"/"lor" = the opponent (team "away"); otherwise team "home".
+- Map the words to the closest type (gol=goal, galben=yellow, rosu=red, sch/schimbare=sub, sut=shot, parada=save, corner/colt=corner,
+  lovitura libera/fault=free_kick, ofsaid=offside, pierdere/minge pierduta=loss, recuperare=recovery, centrare=cross, henț=handball,
+  pasa cheie=key_pass, pasa gresita=wrong_pass, duel=duel, penalty castigat=pen_won, penalty comis=pen_comm).
+- If you cannot understand the words, or there is only a minute, still return the line as type "note" with the minute and
+  "text" = the words you could read (empty if none). Never drop a line that has a minute.
+- For notes, players and teams may be missing: leave "players" empty.`;
 
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json" } });
 
