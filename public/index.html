@@ -430,7 +430,7 @@ ro:{tab_match:"Meci",tab_video:"Video",tab_pro:"Tactică",tab_guide:"Ghid",
  players_hint:"Un jucător pe rând: număr, apoi nume (sau doar inițiale, pentru juniori). Primii {0} sunt titulari, în ordinea formației: portar, fundași, mijlocași, atacanți. Restul sunt rezerve.",
  save_team:"Salvează echipa",go_match:"Mergi la meci",new_match:"Meci nou",warn_events:"Atenție: meciul are deja evenimente pentru această echipă.",
  team_loaded:"Echipă încărcată.",team_updated:"Echipă actualizată.",team_saved:"Echipă salvată.",
- new_q:"Începi un meci nou?",new_desc:"Se șterg evenimentele și cronometrul. Echipele și setările rămân.",delete_match:"Șterge meciul",new_ready:"Meci nou pregătit.",
+ new_q:"Începi un meci nou?",new_desc:"Începi un meci curat: fără evenimente, fără video și fără sincronizare. Meciul de acum rămâne în cont, la Meciurile clubului (dacă ești intrat în cont).",new_keep:"Meci nou cu aceleași echipe",new_empty:"Meci nou, cu echipele goale",delete_match:"Șterge meciul",new_ready:"Meci nou pregătit.",
  err_line:"Rândul {0} („{1}”) trebuie să înceapă cu numărul.",err_dup:"Numărul {0} apare de două ori.",err_count:"Sunt {0} jucători; trebuie cel puțin {1} titulari.",
  language:"Limbă",coverage:"Nivel de acoperire",level:"Nivel {0}",custom_from:"Personalizat, pornit de la Nivelul {0}. {1}",
  lv1:"Rezultat: scor, marcatori, assisturi, cartonașe, schimbări.",lv2:"Echipă: plus cornere, faulturi, șuturi, ofsaiduri, lovituri libere, fără jucător.",
@@ -500,7 +500,7 @@ en:{tab_match:"Match",tab_video:"Video",tab_pro:"Tactics",tab_guide:"Guide",
  players_hint:"One player per line: number, then name (or initials only, for youth teams). The first {0} are starters, in formation order: goalkeeper, defenders, midfielders, forwards. The rest are substitutes.",
  save_team:"Save team",go_match:"Go to match",new_match:"New match",warn_events:"Note: this match already has events for this team.",
  team_loaded:"Team loaded.",team_updated:"Team updated.",team_saved:"Team saved.",
- new_q:"Start a new match?",new_desc:"Events and the clock are cleared. Teams and settings are kept.",delete_match:"Delete match",new_ready:"New match ready.",
+ new_q:"Start a new match?",new_desc:"You start a clean match: no events, no video and no sync. The current match stays in the account, under the club's matches (if you are signed in).",new_keep:"New match with the same teams",new_empty:"New match with empty teams",delete_match:"Delete match",new_ready:"New match ready.",
  err_line:"Line {0} (\"{1}\") must start with the shirt number.",err_dup:"Number {0} appears twice.",err_count:"There are {0} players; at least {1} starters are needed.",
  language:"Language",coverage:"Coverage level",level:"Level {0}",custom_from:"Custom, based on Level {0}. {1}",
  lv1:"Result: score, scorers, assists, cards, substitutions.",lv2:"Team: plus corners, fouls, shots, offsides and free kicks, without players.",
@@ -913,6 +913,10 @@ function teamCard(side){const T=S.teams[side];const opts=TEAMS.map((x,i)=>`<opti
    <label>${t("players")}</label><textarea data-f="${side}.text" placeholder="1 Popescu&#10;2 Ionescu&#10;…">${esc(T.text)}</textarea>
    <div class="hint">${esc(t("players_hint",SPORT.starters))}</div>
    <div class="err" id="err-${side}"></div><div class="row"><button class="btn" data-save="${side}">${t("save_team")}</button></div></div>`}
+/* new match: always without the old events, video and sync; teams kept (same club next week) or emptied */
+function newMatch(empty){S.events=[];S.pro=[];S.draws=[];S.pres=[];S.presOpen=null;S.demo=false;S.mid=newMid();S.clock={p:0,running:false,acc:0,since:0};
+  S.video={src:"",url:"",id:"",file:null,k:{}};VFILE=null;try{stopClip();mountVideo()}catch(e){}if(empty){const F=freshState();S.teams=F.teams;S.info=F.info}
+  ML=null;P=null;persist();closeSheet();render();toast(t("new_ready"))}
 function renderSetup(){const I=S.info;
   $("#view").innerHTML=`${langCard()}${matchesCard()}${importCard()}<div class="card"><h3>${t("match_card")}</h3><label>${t("competition")}</label><input type="text" data-i="competition" value="${esc(I.competition)}">
    <div class="two"><div><label>${t("date")}</label><input type="date" data-i="date" value="${esc(I.date)}"></div><div><label>${t("referee")}</label><input type="text" data-i="referee" value="${esc(I.referee)}"></div></div>
@@ -931,8 +935,8 @@ function renderSetup(){const I=S.info;
   $("#demo").onclick=askDemo;$("#tbgo").onclick=()=>tbOpen(null);
   $("#go").onclick=()=>{if(validate("home")&validate("away"))setTab("match")};
   $("#reset").onclick=()=>openSheet(`<h2>${t("new_q")}</h2><p>${t("new_desc")}</p>
-   <div class="grid2"><button class="btn" data-x="close">${t("cancel")}</button><button class="btn danger" data-x="ok">${t("delete_match")}</button></div>`,
-   {ok:()=>{S.events=[];S.pro=[];S.draws=[];S.pres=[];S.presOpen=null;S.demo=false;S.mid=newMid();S.clock={p:0,running:false,acc:0,since:0};ML=null;P=null;persist();closeSheet();render();toast(t("new_ready"))}});
+   <button class="btn primary block" data-x="keep">${t("new_keep")}</button><button class="btn block" style="margin-top:8px" data-x="empty">${t("new_empty")}</button><button class="btn block" style="margin-top:8px" data-x="close">${t("cancel")}</button>`,
+   {keep:()=>newMatch(false),empty:()=>newMatch(true)});
   validate("home");validate("away")}
 function validate(side){const{players,errs}=parsePlayers(S.teams[side].text);
   if(players.length<SPORT.starters)errs.push(t("err_count",players.length,SPORT.starters));
