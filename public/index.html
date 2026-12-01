@@ -772,7 +772,8 @@ function describe(e){const d=byId(e.t);let det=e.pid||cfg(e.t).player!=="none"?p
 
 /* ================= Render ================= */
 /* "log on video": the board follows the video, so it stops when the video stops (no separate stopwatch) */
-const boardOnVideo=()=>S.tab==="match"&&byVideo();
+/* the board shows the video time when you log on video, and on every other tab too once a synced video exists and the live clock is not running */
+const boardOnVideo=()=>S.tab==="match"?byVideo():!!(S.video.src&&Object.keys(S.video.k||{}).length&&!S.clock.running);
 function vBoard(){if(!VP)return null;const x=VP.get(),i=periodAtVT(x);if(i==null)return null;const m=minuteAtVT(x),sec=Math.max(0,m.s);
   return{txt:`${String(Math.floor(sec/60)).padStart(2,"0")}:${String(Math.floor(sec%60)).padStart(2,"0")}`,per:`${perLabel(SPORT.periods[i].id)} · ${t("min")} ${fmtMin(m.min,m.add)}`}}
 function renderBoard(){const s=score(),h=S.teams.home,a=S.teams.away,p=SPORT.periods[S.clock.p],m=nowMinute();
