@@ -21,20 +21,20 @@ Rules:
 - Substitutions ("Schimbări"): no/name = player going OFF (red arrow / first listed), in_no/in_name = player coming ON (green arrow / second listed).
 - Stoppage time "45+2" -> min 45, add 2. Otherwise add 0.
 - If the same event appears in several screenshots, list it only once.
-- score = the final score if shown, otherwise count the goals.
-HANDWRITTEN COACH NOTES (photo of a notebook / paper, or typed lines) are also possible, often short and messy, e.g.
-"23 gol 10 cap", "35' galben 4 ei", "60 sch 7 iese 15 intra", "67 pierdere centru", "72", "81 faza buna dreapta".
-- One event per line. The number at the start is the minute. "ei"/"adv"/"lor" = the opponent (team "away"); otherwise team "home".
-- Map the words to the closest type (gol=goal, galben=yellow, rosu=red, sch/schimbare=sub, sut=shot, parada=save, corner/colt=corner,
-  lovitura libera/fault=free_kick, ofsaid=offside, pierdere/minge pierduta=loss, recuperare=recovery, centrare=cross, henț=handball,
-  pasa cheie=key_pass, pasa gresita=wrong_pass, duel=duel, penalty castigat=pen_won, penalty comis=pen_comm).
-- If you cannot understand the words, or there is only a minute, still return the line as type "note" with the minute and
-  "text" = the words you could read (empty if none). Never drop a line that has a minute.
-- For notes, players and teams may be missing: leave "players" empty.
-- IMPORTANT for notes: every line that starts with a minute MUST give exactly one event, in the same order. Do not skip lines.
-  Example input "31 pierdere centru\n44\n67 faza buna dreapta 11\n81 xqz" gives:
-  {"type":"loss","team":"home","min":31,"text":"centru"}, {"type":"note","team":"home","min":44,"text":""},
-  {"type":"note","team":"home","min":67,"no":"11","text":"faza buna dreapta"}, {"type":"note","team":"home","min":81,"text":"xqz"}.`;
+- score = the final score if shown, otherwise count the goals.`;
+
+const NOTES_PROMPT = `You read a football coach's short notes taken on the bench: a photo of handwriting on paper, or typed lines.
+Usually one line per moment: a minute, then maybe a few words and a shirt number, e.g. "23 gol 10 cap", "35' galben 4 ei", "60 sch 7 iese 15 intra", "67 pierdere centru", "72", "81 faza buna dreapta".
+Return ONLY JSON: {"home":{"name":"","players":[]},"away":{"name":"","players":[]},"events":[{"type":"","team":"home|away","no":"","min":0,"add":0,"in_no":"","text":""}]}
+Rules:
+- EVERY line that starts with a minute gives EXACTLY ONE event, in the same order. Never skip a line. Count them.
+- "ei", "adv", "lor", "ad" = the opponent: team "away". Otherwise team "home".
+- type, from the words: gol=goal, penalty gol=pen_goal, autogol=own_goal, penalty ratat=pen_miss, galben=yellow, rosu=red, sch/schimbare=sub (no = player off, in_no = player on),
+  sut=shot, parada=save, corner/colt=corner, lovitura libera/fault=free_kick, ofsaid=offside, henț/hent=handball, pierdere/minge pierduta=loss, recuperare=recovery,
+  centrare=cross, dribling=dribble, deposedare/tackling=tackle, interceptare=interception, degajare=clearance, pasa cheie=key_pass, pasa gresita=wrong_pass,
+  duel=duel, penalty castigat/obtinut=pen_won, penalty comis/dat=pen_comm.
+- If the words do not clearly match a type, or there is only a minute: type "note".
+- "text" = the remaining words you could read (place, idea), short. "no" = a shirt number if written. "45+2" -> min 45, add 2.`;
 
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json" } });
 
@@ -49,7 +49,8 @@ export async function onRequestPost({ request, env }) {
     .filter(f => f && typeof f.data === "string" && /^(image\/(png|jpeg|webp)|application\/pdf)$/.test(f.type));
   const text = String(body.text || "").slice(0, 20000);
   if (!files.length && !text.trim()) return json({ error: "empty" }, 400);
-  const parts = [{ text: PROMPT + (text.trim() ? "\n\nPASTED TEXT:\n" + text : "") },
+  const notes = body.mode === "notes";
+  const parts = [{ text: (notes ? NOTES_PROMPT : PROMPT) + (text.trim() ? "\n\nPASTED TEXT:\n" + text : "") },
     ...files.map(f => ({ inline_data: { mime_type: f.type, data: f.data } }))];
   const tried = [];
   for (const model of MODELS) {
@@ -64,7 +65,7 @@ export async function onRequestPost({ request, env }) {
     const txt = (j?.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("");
     try {
       return json({ model, data: JSON.parse(txt.replace(/^\s*```(json)?/, "").replace(/```\s*$/, "")) });
-    } catch { return json({ error: "parse", raw: txt.slice(0, 400) }, 200); // 200: Cloudflare înlocuiește răspunsurile 502 cu pagina lui de eroare }
+    } catch { return json({ error: "parse", raw: txt.slice(0, 400) }, 200); }
   }
   return json({ error: tried.some(x => x.endsWith("429")) ? "quota" : tried.some(x => /: 5\d\d$/.test(x)) ? "busy" : "no_model", detail: tried.join(", ") }, 200); // 200: Cloudflare înlocuiește răspunsurile 502 cu pagina lui de eroare
 }

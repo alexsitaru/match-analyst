@@ -53,7 +53,7 @@ Return ONLY JSON: {"events":[{"t":0,"team":"own|opp","no":"","type":"","outcome"
     const txt = (j?.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("");
     try {
       return json({ model, data: JSON.parse(txt.replace(/^\s*```(json)?/, "").replace(/```\s*$/, "")) });
-    } catch { return json({ error: "parse", raw: txt.slice(0, 400) }, 200); // 200: Cloudflare înlocuiește răspunsurile 502 cu pagina lui de eroare }
+    } catch { return json({ error: "parse", raw: txt.slice(0, 400) }, 200); }
   }
   return json({ error: tried.some(x => x.endsWith("429")) ? "quota" : tried.some(x => /: 5\d\d$/.test(x)) ? "busy" : "no_model", detail: tried.join(", ") }, 200); // 200: Cloudflare înlocuiește răspunsurile 502 cu pagina lui de eroare
 }
