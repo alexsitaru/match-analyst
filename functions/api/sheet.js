@@ -33,6 +33,10 @@ Rules:
   sut=shot, parada=save, corner/colt=corner, lovitura libera/fault=free_kick, ofsaid=offside, henț/hent=handball, pierdere/minge pierduta=loss, recuperare=recovery,
   centrare=cross, dribling=dribble, deposedare/tackling=tackle, interceptare=interception, degajare=clearance, pasa cheie=key_pass, pasa gresita=wrong_pass,
   duel=duel, penalty castigat/obtinut=pen_won, penalty comis/dat=pen_comm.
+- The notes may also be in Italian or English: "loro"/"avv"/"them"/"opp" = opponent (team "away"). gol=goal, rigore segnato=pen_goal, autogol/own goal=own_goal, rigore sbagliato=pen_miss,
+  giallo/ammonito/yellow=yellow, rosso/espulso/red=red, cambio/sostituzione/sub=sub (esce=off, entra=on), tiro/shot=shot, parata/save=save, angolo/corner=corner, punizione/fallo/free kick=free_kick,
+  fuorigioco/offside=offside, fallo di mano/handball=handball, palla persa/lost=loss, recupero/won=recovery, cross=cross, dribbling=dribble, contrasto/tackle=tackle, intercetto=interception,
+  spazzata=clearance, passaggio chiave=key_pass, passaggio sbagliato=wrong_pass, duello=duel, rigore ottenuto=pen_won, rigore concesso=pen_comm.
 - If the words do not clearly match a type, or there is only a minute: type "note".
 - "text" = the remaining words you could read (place, idea), short. "no" = a shirt number if written. "45+2" -> min 45, add 2.`;
 
