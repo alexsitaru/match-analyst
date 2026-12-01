@@ -48,12 +48,12 @@ Return ONLY JSON: {"events":[{"t":0,"team":"own|opp","no":"","type":"","outcome"
       body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { temperature: 0, responseMimeType: "application/json" } })
     });
     const j = await r.json().catch(() => null);
-    if (r.status === 404 || r.status === 429) { tried.push(`${model}: ${r.status}`); continue; }
+    if (r.status === 404 || r.status === 429 || r.status >= 500) { tried.push(`${model}: ${r.status}`); continue; }
     if (!r.ok) return json({ error: "gemini", status: r.status, detail: j?.error?.message || "" }, 200); // 200: Cloudflare înlocuiește răspunsurile 502 cu pagina lui de eroare
     const txt = (j?.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("");
     try {
       return json({ model, data: JSON.parse(txt.replace(/^\s*```(json)?/, "").replace(/```\s*$/, "")) });
     } catch { return json({ error: "parse", raw: txt.slice(0, 400) }, 200); // 200: Cloudflare înlocuiește răspunsurile 502 cu pagina lui de eroare }
   }
-  return json({ error: tried.some(x => x.endsWith("429")) ? "quota" : "no_model", detail: tried.join(", ") }, 200); // 200: Cloudflare înlocuiește răspunsurile 502 cu pagina lui de eroare
+  return json({ error: tried.some(x => x.endsWith("429")) ? "quota" : tried.some(x => /: 5\d\d$/.test(x)) ? "busy" : "no_model", detail: tried.join(", ") }, 200); // 200: Cloudflare înlocuiește răspunsurile 502 cu pagina lui de eroare
 }
