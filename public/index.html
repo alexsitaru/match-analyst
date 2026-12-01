@@ -1286,7 +1286,7 @@ function mlHtml(){if(ML===null)return`<p class="hint">${LC("Se încarcă…","Lo
 function bindML(){document.querySelectorAll("[data-mo]").forEach(b=>b.onclick=()=>openMatch(b.dataset.mo));
   document.querySelectorAll("[data-md]").forEach(b=>b.onclick=async()=>{if(!(await intreaba(LC("Ștergi meciul?","Delete the match?"),LC("Notițele meciului se șterg definitiv din cont, pentru tot clubul. Video-ul și fișierele de pe calculator nu sunt atinse.","The match notes are deleted for good from the account, for the whole club. The video and the files on your computer are not touched."),t("delete"))))return;
     const r=await sb.from("ma_meciuri").update({sters:true}).eq("id",b.dataset.md);if(r.error)return toast(trCont(r.error.message));ML=ML.filter(x=>x.id!==b.dataset.md);const el=$("#mlist");if(el)el.innerHTML=mlHtml(),bindML()})}
-async function openMatch(id){if(id===S.mid)return setTab("match");
+async function openMatch(id){if(id===S.mid&&!S.demo)return setTab("match");
   await sync();toast(LC("Deschid meciul…","Opening the match…"));
   const r=await sb.from("ma_meciuri").select("data,updated_at").eq("id",id).maybeSingle();if(r.error||!r.data)return toast(trCont(r.error?r.error.message:"?"));
   applyMatch(r.data.data);S.mid=id;S.cloud.mhash[id]=JSON.stringify(matchData());S.cloud.mupd[id]=r.data.updated_at;persist();if(VP)mountVideo();setTab("match")}
@@ -1363,13 +1363,13 @@ const DEMO_VOICE=[[12,"key_pass","home","44",{p2:"45"},"44, pasă cheie, 45"],[2
   [58,"duel","home","13",{outcome:"okm"},"13, duel câștigat"],[71,"shot","home","45",{outcome:"off"},"45, șut pe lângă"]];
 function demoVoice(){VREV={demo:true,segs:[],ev:DEMO_VOICE.map(([min,tp,team,no,x,text])=>({t:tp,team,pid:no,min,add:0,s:(min-1)*60+30,period:periodOfMin(min),vt:null,ok:true,text,
   ...(x.outcome?{outcome:x.outcome}:{}),...(x.p2?{p2:x.p2,p2team:team}:{})}))};voiceSheet()}
-function loadDemo(){const N=["Popescu","Ionescu","Stan","Dumitru","Matei","Constantin","Marin","Rusu","Lungu","Toma","Ilie","Barbu","Moldovan","Nistor","Pavel","Radu"];
+function loadDemo(){try{if(!S.demo&&conectat())sync()}catch(e){}/* save the real match before the test match replaces it */const N=["Popescu","Ionescu","Stan","Dumitru","Matei","Constantin","Marin","Rusu","Lungu","Toma","Ilie","Barbu","Moldovan","Nistor","Pavel","Radu"];
   const r=o=>N.map((n,i)=>`${i+1} ${N[(i+o)%N.length]}`).join("\n");
   S.teams.home={name:"CS Drobeta",color:"#1D4E9E",coach:"",formation:"4-3-3",text:DEMO_HOME};
   S.teams.away={name:"CSM Târgu Jiu",color:"#C8102E",coach:"",formation:"3-5-2",text:DEMO_AWAY};
   S.perm={home:[],away:[]};S.info={...S.info,competition:S.lang==="ro"?"Meci de test":"Test match"};S.clock={p:0,running:false,acc:0,since:0};S.side="home";P=null;
   const ev=(tp,team,pid,min,x={})=>({t:tp,team,pid,min,add:x.add||0,s:(min-1+(x.add||0))*60+30,zone:null,inc:false,period:periodOfMin(min),id:"demo"+min+tp+Math.random().toString(36).slice(2,6),vt:null,...x});
-  S.events=DEMO_EVENTS.map(a=>ev(...a));S.pro=[];S.draws=[];S.pres=[];S.presOpen=null;S.demo=true;S.demoVoice=false;
+  S.events=DEMO_EVENTS.map(a=>ev(...a));S.pro=[];S.draws=[];S.pres=[];S.presOpen=null;S.demo=true;S.mid=newMid();S.demoVoice=false;
   S.video={...parseVideo(DEMO_URL),file:null,k:{R1:839,R2:4672}};
   S.pro=[];VF={team:"",ev:"",pid:""};
   persist();closeSheet();stopClip();mountVideo();S.tab="video";render();window.scrollTo(0,0);toast(t("demo_ok"))}
