@@ -3,7 +3,7 @@
 const MODELS = ["gemini-4-hydrogen", "gemini-3.6-flash", "gemini-3-flash-preview", "gemini-2.5-flash"];
 const ALLOWED = /^https:\/\/(match-analyst\.aplicatii-utile\.ro|([a-z0-9-]+\.)?match-analyst\.pages\.dev)$/;
 
-const PROMPT = `You read football (soccer) match sheets: screenshots, PDFs or pasted text, often in Romanian
+const PROMPT = `You read football (soccer) match sheets OR a coach's short handwritten/typed notes: screenshots, photos, PDFs or pasted text, often in Romanian
 (e.g. "Hai la fotbal", FRF, AJF websites). Extract ONLY what is clearly visible. Never invent players, numbers or minutes.
 Return ONLY JSON with exactly this shape:
 {"competition":"","date":"YYYY-MM-DD or empty","score":{"home":0,"away":0},
@@ -30,7 +30,11 @@ HANDWRITTEN COACH NOTES (photo of a notebook / paper, or typed lines) are also p
   pasa cheie=key_pass, pasa gresita=wrong_pass, duel=duel, penalty castigat=pen_won, penalty comis=pen_comm).
 - If you cannot understand the words, or there is only a minute, still return the line as type "note" with the minute and
   "text" = the words you could read (empty if none). Never drop a line that has a minute.
-- For notes, players and teams may be missing: leave "players" empty.`;
+- For notes, players and teams may be missing: leave "players" empty.
+- IMPORTANT for notes: every line that starts with a minute MUST give exactly one event, in the same order. Do not skip lines.
+  Example input "31 pierdere centru\n44\n67 faza buna dreapta 11\n81 xqz" gives:
+  {"type":"loss","team":"home","min":31,"text":"centru"}, {"type":"note","team":"home","min":44,"text":""},
+  {"type":"note","team":"home","min":67,"no":"11","text":"faza buna dreapta"}, {"type":"note","team":"home","min":81,"text":"xqz"}.`;
 
 const json = (o, s = 200) => new Response(JSON.stringify(o), { status: s, headers: { "content-type": "application/json" } });
 
