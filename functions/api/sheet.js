@@ -47,11 +47,11 @@ export async function onRequestPost({ request, env }) {
     });
     const j = await r.json().catch(() => null);
     if (r.status === 404 || r.status === 429) { tried.push(`${model}: ${r.status}`); continue; } // model lipsă sau fără cotă: încerc următorul
-    if (!r.ok) return json({ error: "gemini", status: r.status, detail: j?.error?.message || "" }, 502);
+    if (!r.ok) return json({ error: "gemini", status: r.status, detail: j?.error?.message || "" }, 200); // 200: Cloudflare înlocuiește răspunsurile 502 cu pagina lui de eroare
     const txt = (j?.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("");
     try {
       return json({ model, data: JSON.parse(txt.replace(/^\s*```(json)?/, "").replace(/```\s*$/, "")) });
-    } catch { return json({ error: "parse", raw: txt.slice(0, 400) }, 502); }
+    } catch { return json({ error: "parse", raw: txt.slice(0, 400) }, 200); // 200: Cloudflare înlocuiește răspunsurile 502 cu pagina lui de eroare }
   }
-  return json({ error: tried.some(x => x.endsWith("429")) ? "quota" : "no_model", detail: tried.join(", ") }, 502);
+  return json({ error: tried.some(x => x.endsWith("429")) ? "quota" : "no_model", detail: tried.join(", ") }, 200); // 200: Cloudflare înlocuiește răspunsurile 502 cu pagina lui de eroare
 }
