@@ -206,3 +206,16 @@ grant execute on function public._ma_club_meu(), public._ma_rol() to authenticat
 alter function public._ma_max_membri(text) set search_path = public;
 revoke execute on function public._ma_club_meu(), public._ma_rol(), public._ma_meci_inainte() from public, anon;
 grant execute on function public._ma_club_meu(), public._ma_rol() to authenticated;
+
+-- 8. Ștergere definitivă (01.12.2026): „Șterge meciul” pune sters=true, iar rândul se șterge de tot
+create or replace function public._ma_meci_sterge_definitiv() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  delete from public.ma_meciuri where id = new.id;
+  return null;
+end $$;
+revoke all on function public._ma_meci_sterge_definitiv() from public, anon, authenticated;
+drop trigger if exists ma_meci_sterge_definitiv on public.ma_meciuri;
+create trigger ma_meci_sterge_definitiv after update of sters on public.ma_meciuri
+  for each row when (new.sters) execute function public._ma_meci_sterge_definitiv();
+delete from public.ma_meciuri where sters;

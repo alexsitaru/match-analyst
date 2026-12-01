@@ -1266,7 +1266,7 @@ function mlHtml(){if(ML===null)return`<p class="hint">${LC("Se încarcă…","Lo
     <span class="hint">${esc([m.info&&m.info.competition,m.info&&m.info.date?fmtD(m.info.date):""].filter(Boolean).join(" · "))}${m.id===S.mid?" · "+LC("deschis acum","open now"):""}</span></button>
     ${m.id===S.mid?"":`<button class="btn sm danger" data-md="${m.id}" aria-label="${t("delete")}">🗑</button>`}</div>`).join("")}</div>`}
 function bindML(){document.querySelectorAll("[data-mo]").forEach(b=>b.onclick=()=>openMatch(b.dataset.mo));
-  document.querySelectorAll("[data-md]").forEach(b=>b.onclick=async()=>{if(!(await intreaba(LC("Ștergi meciul?","Delete the match?"),LC("Dispare din cont pentru tot clubul.","It disappears from the account for the whole club."),t("delete"))))return;
+  document.querySelectorAll("[data-md]").forEach(b=>b.onclick=async()=>{if(!(await intreaba(LC("Ștergi meciul?","Delete the match?"),LC("Notițele meciului se șterg definitiv din cont, pentru tot clubul. Video-ul și fișierele de pe calculator nu sunt atinse.","The match notes are deleted for good from the account, for the whole club. The video and the files on your computer are not touched."),t("delete"))))return;
     const r=await sb.from("ma_meciuri").update({sters:true}).eq("id",b.dataset.md);if(r.error)return toast(trCont(r.error.message));ML=ML.filter(x=>x.id!==b.dataset.md);const el=$("#mlist");if(el)el.innerHTML=mlHtml(),bindML()})}
 async function openMatch(id){if(id===S.mid)return setTab("match");
   await sync();toast(LC("Deschid meciul…","Opening the match…"));
